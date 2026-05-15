@@ -2,14 +2,17 @@
 
 ## Overview
 
-Rubric Maker is a **client-side single-page application**. There is no backend, no database, and no network requests at runtime (except for the optional Common Standards Project API and Microsoft Graph). All state is stored in the browser's `localStorage`.
+Rubric Maker is a **client-side single-page application**. All state is stored in the browser's `localStorage`. An optional Supabase sync layer can mirror data to a PostgreSQL backend for cross-device sync and colleague sharing.
 
 ```
 Browser
   └── React SPA (Vite bundle)
         ├── React Router 6        — client-side routing
         ├── AppContext             — global state (rubrics, students, grades)
-        ├── localStorage           — persistence layer
+        ├── localStorage           — primary, synchronous persistence
+        ├── StorageSync            — optional background Supabase mirror
+        │     ├── SupabaseAdapter  — Supabase client wrapper
+        │     └── AttachmentSync   — file upload/download via Supabase Storage
         ├── Tiptap                 — rich-text editing
         ├── PDF.js / Mammoth       — document rendering
         ├── Tesseract.js           — OCR (in a Web Worker)
@@ -17,7 +20,8 @@ Browser
         └── i18next                — UI translations
 ```
 
-External APIs (both optional):
+External services (all optional):
+- **Supabase** — PostgreSQL + Storage for cross-device sync and sharing
 - **Common Standards Project API** — fetches educational standards for the standards picker
 - **Microsoft Graph API** — accesses OneDrive files via Azure MSAL authentication
 
@@ -43,6 +47,7 @@ src/
 │   └── ...                  # Other modals and shared components
 │
 ├── pages/                   # One file per route
+│   ├── PrivacyPage.tsx      # GDPR/AVG in-app privacy documentation (/privacy)
 │   ├── RubricBuilder.tsx    # Create / edit a rubric
 │   ├── RubricList.tsx       # List all rubrics
 │   ├── GradeStudent.tsx     # Main grading interface
@@ -71,7 +76,13 @@ src/
 ├── services/
 │   ├── standardsApi.ts       # Common Standards Project API client
 │   ├── microsoftGraph.ts     # Microsoft Graph API client
-│   └── msalConfig.ts         # Azure MSAL configuration
+│   ├── msalConfig.ts         # Azure MSAL configuration
+│   └── database/             # Supabase sync layer
+│       ├── SupabaseAdapter.ts      # Raw Supabase client wrapper
+│       ├── StorageSync.ts          # Background sync singleton
+│       ├── AttachmentSync.ts       # File upload/download via Storage
+│       ├── types.ts                # Database-layer TypeScript types
+│       └── index.ts                # Public exports
 │
 ├── store/
 │   └── storage.ts            # localStorage read / write / serialise helpers
@@ -116,9 +127,9 @@ There is no Redux or Zustand. State is managed with React's built-in `useContext
 - `students` — student records and class assignments
 - `grades` — graded rubric submissions (indexed by student + rubric)
 - `commentBank` — reusable feedback snippets
-- `settings` — user preferences (language, theme, etc.)
+- `settings` — user preferences (language, theme, Supabase connection, etc.)
 
-On every state change, `AppContext` writes the updated state to `localStorage` via `storage.ts`. On startup, it reads the initial state from `localStorage`.
+On every state change, `AppContext` writes the updated state to `localStorage` via `storage.ts`. On startup, it reads the initial state from `localStorage`. The `AppContext` reducer is **not** aware of Supabase — it only writes to localStorage. `StorageSync` observes the context and mirrors changes to Supabase in the background.
 
 **`ToastContext`** is a lightweight notification queue. Components call `useToast()` to show success/error/info messages.
 
@@ -182,6 +193,7 @@ All exports are generated entirely in the browser and downloaded via `file-saver
 | Export (Word) | docx | 9.5 |
 | Export (CSV) | PapaParse | 5.4 |
 | Microsoft auth | @azure/msal-browser | 3.2 |
+| Database sync (optional) | @supabase/supabase-js | 2.x |
 | i18n | i18next, react-i18next | 25 / 16 |
 | Speech | react-speech-recognition | 4 |
 | Testing | Vitest + Testing Library | 4.1 |

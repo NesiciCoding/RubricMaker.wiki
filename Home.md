@@ -12,7 +12,8 @@ Welcome to the Rubric Maker wiki. Use the sidebar to navigate between topics, or
 | [Features](Features) | Full feature reference for educators |
 | [Architecture](Architecture) | Project structure, data flow, and tech stack |
 | [Internationalisation](Internationalisation) | Adding or editing language translations |
-| [Data & Privacy](Data-and-Privacy) | localStorage, GDPR notes, backup and restore |
+| [Supabase Sync](Supabase-Sync) | Optional cross-device sync and colleague sharing via Supabase |
+| [Data & Privacy](Data-and-Privacy) | localStorage, GDPR/AVG notes, backup and restore |
 | [Contributing](Contributing) | How to contribute code or translations |
 
 ## What is Rubric Maker?
@@ -23,8 +24,9 @@ Rubric Maker is a **client-side, offline-first** web application that lets educa
 - Grade students interactively with a comment bank, voice input, and attachment viewer.
 - Analyse class performance through charts and a statistics dashboard.
 - Export reports to PDF, Word (.docx), or CSV.
+- Optionally sync data across devices and share with colleagues via Supabase.
 
-No account, no server, no data sent anywhere. Everything lives in the browser's `localStorage`.
+No account required. Everything works offline via the browser's `localStorage`. Supabase sync is opt-in.
 
 ## Repository
 

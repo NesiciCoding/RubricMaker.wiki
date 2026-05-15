@@ -2,13 +2,14 @@
 
 ## How data is stored
 
-Rubric Maker stores **all data locally in the browser's `localStorage`**. Nothing is transmitted to any external server. There is no telemetry, no analytics, no user accounts, and no cookies (except the language preference).
+By default, Rubric Maker stores **all data locally in the browser's `localStorage`**. Nothing is transmitted to any external server. There is no telemetry, no analytics, and no user accounts unless you opt in.
 
-The only network requests at runtime are:
-- **Common Standards Project API** — only if you use the standards picker feature and have an API key configured.
-- **Microsoft Graph API** — only if you connect a Microsoft 365 account in Settings.
+When **Supabase sync is enabled** (Settings → Database → Connect & Sync), data is additionally mirrored to the configured Supabase instance. The `localStorage` copy is kept in sync and remains the offline-capable primary store.
 
-Both are opt-in and triggered explicitly by the user.
+Network requests at runtime:
+- **Supabase** — only if you connect a Supabase instance in Settings. Opt-in.
+- **Common Standards Project API** — only if you use the standards picker. Opt-in.
+- **Microsoft Graph API** — only if you connect a Microsoft 365 account. Opt-in.
 
 ---
 
@@ -70,14 +71,23 @@ Rubric Maker has no sync mechanism. To move data from one device to another:
 
 ---
 
-## GDPR considerations
+## GDPR / AVG considerations
 
-Because student data (names, emails, submitted work) is stored in `localStorage`, the device running the application is the **data processor**. Relevant points for schools subject to GDPR:
+Because student data (names, emails, submitted work) may be stored in `localStorage` and/or Supabase, the institution running the application is the **data controller**.
 
+**localStorage-only mode:**
 - Data never leaves the device unless the operator exports a backup.
 - Ensure the device is secured (password-protected, full-disk encryption).
-- At the end of an assessment cycle, use the backup export and then clear the browser's site data to remove student records.
+
+**Supabase sync enabled:**
+- For EU institutions, use the **eu-central-1 (Frankfurt)** Supabase region to keep data within the EU.
+- A self-hosted Supabase instance on school infrastructure gives maximum control.
+- Document the Supabase instance as a sub-processor in your school's data processing register.
+
+**General guidance:**
+- At the end of an assessment cycle, export a backup and clear browser site data to remove student records from the device.
 - Attachments (student work) may contain sensitive information — treat exported backup files with the same care as physical student records.
+- The app includes an in-app **Privacy page** (`/privacy`) documenting all data categories, legal basis, and student rights (erasure, portability) in both English and Dutch.
 
 For the full data inventory and GDPR article references, see [PRIVACY.md](https://github.com/NesiciCoding/RubricMaker/blob/main/PRIVACY.md) in the repository.
 

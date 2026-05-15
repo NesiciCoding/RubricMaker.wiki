@@ -8,8 +8,10 @@
 | npm | **10** | Bundled with Node 20+ — no separate install needed |
 | Git | any | For cloning the repository |
 | A modern browser | — | Chrome, Edge, Firefox, or Safari |
+| [Supabase CLI](https://supabase.com/docs/guides/cli) | latest | Optional — only needed for local Supabase development |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | any | Optional — required by the Supabase CLI for local dev, or to run the production container |
 
-> **Docker users:** Docker and Docker Compose are only needed if you want to run the pre-built container instead of the Node dev setup. See [Deployment → Docker](Deployment#docker).
+> **Supabase is fully optional.** The app works identically without it. See [Supabase Sync](Supabase-Sync) for setup instructions.
 
 ---
 
@@ -36,6 +38,18 @@ npm install
 ```
 
 This installs all runtime and development dependencies listed in `package.json`. The first run takes 1–2 minutes; subsequent runs are faster due to the npm cache.
+
+---
+
+## Step 2b — (Optional) Configure Supabase environment variables
+
+If you want the Supabase connection form in Settings to be pre-filled, copy the env template:
+
+```bash
+cp .env.example .env.local
+```
+
+Then open `.env.local` and fill in your Supabase URL and anon key. Leave it blank if you're not using Supabase — the app works fine without it.
 
 ---
 

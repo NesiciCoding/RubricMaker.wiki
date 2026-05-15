@@ -164,6 +164,33 @@ Connect with an Azure AD account via MSAL to access OneDrive files. Once connect
 
 ---
 
+## Supabase Sync
+
+**Access:** Settings → Database → Connect & Sync
+
+An optional sync layer that mirrors your data to a Supabase (PostgreSQL) instance. Enables:
+
+- Syncing rubrics, students, and grades across multiple devices.
+- Sharing rubrics or classes with colleague accounts (viewer or editor access).
+- Storing attachments and export templates in Supabase Storage, removing the localStorage size limit for files.
+
+The app continues to work offline via `localStorage` even when Supabase is configured. See the [Supabase Sync](Supabase-Sync) page for full setup instructions.
+
+---
+
+## Privacy Page
+
+**Access:** Sidebar → Privacy (shield icon) or navigate to `/privacy`
+
+An in-app GDPR/AVG documentation page covering:
+
+- All data categories and what is stored where (localStorage vs Supabase).
+- Legal basis for processing student data.
+- Right to erasure and data portability instructions.
+- Contact information for the Dutch supervisory authority (Autoriteit Persoonsgegevens).
+
+---
+
 ## Backup & Restore
 
 **Access:** Settings → Data Management

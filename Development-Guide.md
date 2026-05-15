@@ -114,6 +114,32 @@ The coverage report is uploaded as an artifact and retained for 14 days. A pull 
 
 ---
 
+## Working with Supabase locally
+
+If you want to develop or test the Supabase sync feature:
+
+```bash
+# Start the local Supabase stack (requires Docker Desktop)
+supabase start
+
+# The CLI prints a local URL + anon key.
+# Paste them into Settings → Database → Connect & Sync,
+# or add them to .env.local:
+# VITE_SUPABASE_URL=http://127.0.0.1:54321
+# VITE_SUPABASE_ANON_KEY=<printed-key>
+```
+
+Browse the local database at [http://127.0.0.1:54323](http://127.0.0.1:54323) (Supabase Studio).
+
+```bash
+# Stop the local stack when done
+supabase stop
+```
+
+See the [Supabase Sync](Supabase-Sync) page for cloud setup and the full migration reference.
+
+---
+
 ## Working with the state layer
 
 All application state lives in `AppContext` (`src/context/AppContext.tsx`). It reads from and writes to `localStorage` via `src/store/storage.ts`.
