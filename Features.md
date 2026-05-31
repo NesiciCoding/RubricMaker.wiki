@@ -28,9 +28,17 @@ A rubric consists of one or more **criteria** (rows) and **performance levels** 
 
 Link any criterion to educational standards (CCSS, NGSS, state standards, and more) via the Common Standards Project API. Saved favourites appear at the top of the picker for quick access.
 
-### CEFR levels
+### Assessment frameworks
 
-For language-based rubrics, assign a CEFR level (A1 → C2) to criteria or levels. CEFR badges appear in the grading interface and on exported reports.
+Rubric criteria can be linked to one of three descriptor frameworks:
+
+| Framework | Use case |
+|---|---|
+| **CEFR** (A1 → C2) | Language proficiency — dominant in European language education |
+| **IB Learner Profile** | 10 IB attributes (inquirer, thinker, communicator, etc.) |
+| **Bloom's Taxonomy** | 6 cognitive levels (remember, understand, apply, analyse, evaluate, create) |
+
+A framework selector in the RubricBuilder lets you choose which framework to use when linking descriptors to criteria. CEFR badges appear in the grading interface and on exported reports.
 
 ---
 
@@ -68,6 +76,29 @@ Click the microphone button in the feedback field to dictate feedback by voice. 
 ### Overall feedback
 
 Below the rubric grid, add a general comment that applies to the whole submission. This appears on the exported PDF report.
+
+### Keyboard shortcuts
+
+For grading large classes without leaving the keyboard:
+
+| Shortcut | Action |
+|---|---|
+| `1` – `5` | Select performance level for the focused criterion |
+| `Tab` / `Shift+Tab` | Move focus between criteria |
+| `Ctrl+S` | Save and advance to the next student |
+| `?` | Open the shortcut cheat-sheet overlay |
+
+Level buttons show a subtle shortcut hint on hover.
+
+### Tablet and iPad support
+
+The grading interface is optimised for classroom tablet use:
+
+- Enlarged tap targets on level selector buttons.
+- Swipe-to-next-student gesture.
+- Floating save button pinned above the on-screen keyboard.
+- Speaking session timer and pronunciation error buttons sized for thumb use.
+- Tested at 768 px (iPad portrait) and 1024 px (iPad landscape).
 
 ---
 
@@ -119,8 +150,17 @@ All charts update in real time as grading data changes.
 Students can submit essays via a share code. The essay is stored locally (no server involved). The grader can:
 
 - View the submitted essay inline with the rubric.
-- Run vocabulary analysis and grammar checking (powered by compromise.js NLP).
 - Export a slip sheet with the essay metadata.
+
+### Document analysis
+
+When a graded submission has an essay attachment, an **Analyse Document** button appears in the grading interface. It runs the document through the built-in NLP pipeline:
+
+- **Vocabulary highlighting** — target vocabulary items are highlighted inline.
+- **Grammar flagging** — common errors are flagged with suggestions.
+- **Comment bank insertion** — detected vocabulary items can be added to the comment bank in one click.
+
+Results are persisted with the grade so they are available on reopening. Powered by `vocabularyAnalyser.ts`, `grammarChecker.ts`, and `textExtraction.ts`.
 
 ---
 
@@ -153,6 +193,10 @@ Record and manage oral assessment sessions. The speaking assessment uses separat
 ### Word mail-merge templates
 
 Upload a `.docx` file with placeholder fields such as `{{studentName}}`, `{{totalScore}}`, `{{criterion_1}}`. The export engine fills these in for each student and produces individual Word documents. A sample template is available at `public/sample-template.docx`.
+
+### Printing directly from the browser
+
+Use **Print Rubric** (triggers `window.print()`) to print without generating a PDF first. A `@media print` stylesheet hides the sidebar, topbar, and action buttons, enforces page-break rules between criteria sections, and applies portrait or landscape orientation based on the rubric's format setting.
 
 ---
 
@@ -198,3 +242,16 @@ An in-app GDPR/AVG documentation page covering:
 - **Export backup:** Downloads a `rubricmaker-backup-<date>.json` file containing all rubrics, students, grades, comment bank entries, and settings.
 - **Import backup:** Upload a previously exported JSON file to restore all data. This overwrites existing data, so export a backup first.
 - Use backups to transfer data between devices or browsers.
+
+---
+
+## Notifications & Reminders
+
+**Access:** Topbar → bell icon | Settings → Notifications
+
+A notification bell in the topbar shows a badge count of classes with overdue grading. Clicking it lists which classes haven't been graded recently.
+
+- **Browser notifications:** Opt in via the browser's Notification API to receive reminders even when the tab is in the background.
+- **Configurable threshold:** Set the number of days without grading before a class is flagged as overdue (default: 7 days). Adjust in Settings → Notifications.
+
+The reminder logic reuses the at-risk detection already present on the Dashboard.

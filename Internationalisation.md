@@ -10,6 +10,8 @@ Rubric Maker uses [i18next](https://www.i18next.com/) and [react-i18next](https:
 |---|---|---|
 | English | `src/locales/en.json` | Complete |
 | Dutch | `src/locales/nl.json` | Complete |
+| French | `src/locales/fr.json` | Complete |
+| German | `src/locales/de.json` | Complete |
 
 ---
 
