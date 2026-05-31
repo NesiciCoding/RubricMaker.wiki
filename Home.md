@@ -15,6 +15,7 @@ Welcome to the Rubric Maker wiki. Use the sidebar to navigate between topics, or
 | [Supabase Sync](Supabase-Sync) | Optional cross-device sync and colleague sharing via Supabase |
 | [Data & Privacy](Data-and-Privacy) | localStorage, GDPR/AVG notes, backup and restore |
 | [Contributing](Contributing) | How to contribute code or translations |
+| [Roadmap](Roadmap) | Planned features and future development direction |
 
 ## What is Rubric Maker?
 
