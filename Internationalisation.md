@@ -12,6 +12,7 @@ Rubric Maker uses [i18next](https://www.i18next.com/) and [react-i18next](https:
 | Dutch | `src/locales/nl.json` | Complete |
 | French | `src/locales/fr.json` | Complete |
 | German | `src/locales/de.json` | Complete |
+| Spanish | `src/locales/es.json` | Planned (see [Roadmap](Roadmap) item 16) |
 
 ---
 
@@ -57,7 +58,7 @@ function MyComponent() {
 }
 ```
 
-Add the corresponding key to **both** `en.json` and `nl.json` (and any other locale files) at the same time as writing the component, so keys never go missing.
+Add the corresponding key to **all** locale files — `en.json`, `nl.json`, `fr.json`, `de.json`, and `es.json` — at the same time as writing the component, so keys never go missing.
 
 ---
 
