@@ -1,6 +1,6 @@
 # RubricMaker — Feature Roadmap
 
-Items 1–14 are complete. This file tracks the remaining work.
+Items 1–14 are complete. Items 19 is complete. This file tracks the remaining work.
 
 ---
 
@@ -120,19 +120,43 @@ Cambridge levels (KET/PET/FCE/CAE/CPE mapping to A2–C2) are the dominant asses
 
 ## Tier 9 — UX
 
-### 19. Print CSS — Remaining Views
+### 19. Print CSS — Remaining Views ✅
+
+**Status:** Complete  
+**Tier:** UX
+
+Print buttons added to `StudentProfilePage`, `StatisticsPage`, and `ComparativeGrading`. Centralized `@media print` block in `src/index.css` hides nav, sidebar, and interactive controls; forces white background; handles view-specific classes (`.statistics-controls`, `.comparative-actions`).
+
+---
+
+### 23. Full Themes — Font Families + Named Color Presets
 
 **Status:** Planned  
-**Tier:** UX  
-**Effort:** 1–2 days
+**Tier:** UX / Personalisation  
+**Effort:** 2–3 days
 
-EssaySlipSheet, RubricBuilder, and GradeStudent already have `window.print()` support. The following views still need it: `StudentProfilePage`, `StatisticsPage`, `ComparativeGrading`. There is also no centralized `@media print` stylesheet — rules are scattered per component.
+The app UI is visually tied to a single accent color and the Inter font. Full theme support lets schools and individual teachers express their identity and makes the app more accessible for neurodiverse students who prefer certain typefaces.
+
+**Phase 1 (in progress):** Foundation already shipped:
+- `AppSettings.uiFontFamily` field + AppContext applies it as `--font` CSS variable with dynamic Google Fonts loading
+- 8 named accent-color preset swatches in Settings → General (Ocean, Forest, Indigo, Sunset, Rose, Slate, Teal, Gold)
+- UI font picker in Settings → General (Inter, Nunito, Source Sans 3, Lato, Roboto)
+
+**Phase 2 (planned):** Full theme bundles:
+- Define 4–6 named themes (e.g. "Academy", "Nature", "Midnight", "Warm") — each theme sets `accentColor`, `uiFontFamily`, `defaultFormat.fontFamily`, `defaultFormat.headerColor`
+- Add a `colorPreset?: string` field to `AppSettings` to track the active preset name
+- Implement tonal accent-color scales (50–900 steps via `color-mix()` or LCH interpolation) so `--accent-50` through `--accent-900` are available for richer component styling in charts and rubric exports
+- Export font library for rubric DOCX/PDF: include decorative options: `Playfair Display` (elegant serif headings), `Oswald` (condensed bold), `Bebas Neue` (display caps), `Special Elite` (distressed typewriter), `Courier Prime` (clean terminal)
+- Rubric title "ASCII / terminal art" styling: monospace fonts + optional border decorations around rubric headings in DOCX export
 
 **What to build:**
-- Centralized `@media print` rules in `src/index.css`: hide navigation, sidebar, action buttons; force white background
-- Add print buttons + view-specific print CSS to `StudentProfilePage`, `StatisticsPage`, `ComparativeGrading`
+- Theme definition file: `src/data/themes.ts` — array of `{ id, label, accent, font, headerColor, exportFont }` objects
+- Theme picker in Settings → General (visual card swatches with preview)
+- Update `src/context/AppContext.tsx` to apply theme bundles atomically (single `updateSettings` call)
+- Extend `src/utils/docxExport.ts` and `src/utils/pdfExport.ts` to read `settings.defaultFormat.fontFamily` for decorative heading fonts
+- CSS custom properties audit: ensure `--accent-{50..900}` scale is wired consistently to charts, badges, and rubric cell highlights
 
-**Architecture impact:** Low — CSS additions only.
+**Architecture impact:** Low-medium — theme data file + Settings UI + CSS variable additions. No data model migration needed.
 
 ---
 
