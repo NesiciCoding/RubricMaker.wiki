@@ -1,6 +1,6 @@
 # RubricMaker — Feature Roadmap
 
-Items 1–13 are complete. This file tracks the remaining work.
+Items 1–14 are complete. This file tracks the remaining work.
 
 ---
 
@@ -14,25 +14,24 @@ Core smoke tests covering the offline teacher workflow are live. `playwright.con
 
 ---
 
-### 14. Playwright E2E — Supabase Integration Coverage
+### 14. Playwright E2E — Supabase Integration Coverage ✅
 
-**Status:** Planned  
-**Tier:** Testing & Quality  
-**Effort:** 3–5 days
+**Status:** Complete (PR [#104](https://github.com/NesiciCoding/RubricMaker/pull/104))  
+**Tier:** Testing & Quality
 
-The base smoke suite covers the offline path. The Supabase sync layer — auth, shared rubrics, cross-device data — has zero automated coverage. A silent bug there breaks cloud users without any test catching it.
+Magic-link sign-in via the admin `generate_link` API (no email/inbucket required), cloud persistence, offline-queue-and-flush, and pending-queue checks are all covered in a dedicated `supabase` Playwright project (`e2e/specs/14-supabase-sync.spec.ts`).
 
-**What to build:**
-- Use a local Supabase stack (`npm run db:start`) as the integration target; store credentials in `.env.test`
-- Cover the highest-risk sync paths:
-  1. Sign in via email OTP → data loads from Supabase (not localStorage)
-  2. Create a rubric while online → it appears in Supabase and persists after localStorage clear
-  3. Shared rubric — teacher A shares, teacher B sees it
-  4. Go offline → grade a student → come back online → grade syncs to Supabase
-- Use Playwright `route()` to mock Supabase REST/Realtime for fast unit-level sync tests
-- Add a `npm run e2e:supabase` script separate from the offline suite
+**What was built:**
+- `e2e/fixtures/supabase.fixture.ts` — creates a fresh test user + school per test, signs in via magic link, tears down after
+- `npm run e2e:supabase` — runs the Supabase suite (`--project=supabase --workers=1`) against a local stack
+- CI job `E2E — Supabase Integration` runs after the standard offline suite; spins up `supabase start`, exports credentials, uploads separate artifacts
+- Five test scenarios: magic-link auth, cloud persistence after localStorage wipe, deletion sync, offline-queue flush on reconnect, queue empty while online
 
-**Architecture impact:** Test-only — no changes to app code.
+**What to keep building (see [CLAUDE.md](https://github.com/NesiciCoding/RubricMaker/blob/main/CLAUDE.md)):**
+- Shared rubric flow — teacher A shares, teacher B sees it (not yet covered)
+- Grading-while-offline → sync on reconnect
+- Student portal sign-in via share code
+- Broader coverage of the reconnect-hydration path and multi-device data merging
 
 ---
 
