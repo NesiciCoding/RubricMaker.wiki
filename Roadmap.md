@@ -1,6 +1,6 @@
 # RubricMaker — Feature Roadmap
 
-Items 1–14 are complete. Items 19 is complete. This file tracks the remaining work.
+Items 1–14, 16, and 19 are complete. This file tracks the remaining work.
 
 ---
 
@@ -37,7 +37,7 @@ Magic-link sign-in via the admin `generate_link` API (no email/inbucket required
 
 ## Tier 5 — Architecture
 
-### 15. Supabase-First Architecture (localStorage as Offline Cache) ✅
+### 15. Supabase-First Architecture (localStorage as Offline Cache)
 
 **Status:** Planned  
 **Tier:** Architecture  
@@ -60,21 +60,10 @@ Currently localStorage is the source of truth and Supabase is a write-through ca
 
 ### 16. Spanish (ES) i18n + FR/DE Completion ✅
 
-**Status:** Planned  
-**Tier:** Reach & Localisation  
-**Effort:** 1 day (technical) + translation review per language
+**Status:** Complete  
+**Tier:** Reach & Localisation
 
-EN and NL are complete. FR and DE are ~93% complete — both are missing the `admin` and `onboarding` namespace keys. Spanish opens a large new teacher market.
-
-**What to build:**
-- Complete the two missing namespace keys in `src/locales/fr.json` and `src/locales/de.json`
-- Add `src/locales/es.json` (copy of `en.json` with values translated to Spanish)
-- Register `es` in `src/i18n.ts`
-- Add Spanish to the language selector in `src/pages/SettingsPage.tsx`
-- Update `Internationalisation.md` (wiki) to list ES as supported
-- Update `CLAUDE.md` to note all five locale files must be updated together: en, nl, fr, de, es
-
-**Architecture impact:** Minimal — locale files + i18n registration only.
+All five locale files (`en`, `nl`, `fr`, `de`, `es`) are fully in sync at 852 keys each. Spanish is registered in `src/i18n.ts` and exposed in the Settings language selector. `CLAUDE.md` documents that all five files must be updated together.
 
 ---
 
@@ -107,7 +96,7 @@ IB is used in 5,000+ schools globally. MYP Language Acquisition has 4 criteria �
 **Tier:** EFL Core  
 **Effort:** 2–3 days (static) or 5–7 days (live API)
 
-Cambridge levels (KET/PET/FCE/CAE/CPE mapping to A2–C2) are the dominant assessment framework for EFL teachers. A Cambridge API key field already exists in AdminPage settings but is not yet wired to any functionality.
+Cambridge levels (KET/PET/FCE/CAE/CPE mapping to A2–C2) are the dominant assessment framework for EFL teachers. The API key field exists in Admin → Integrations and `src/services/cambridgeApi.ts` contains a working `lookupWord()` implementation, but the service is not yet imported or called by any feature.
 
 **What to build:**
 - Investigate Cambridge Assessment API availability and terms; if accessible, integrate via a new `src/services/cambridgeApi.ts` modelled on `src/services/standardsApi.ts`

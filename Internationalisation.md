@@ -12,7 +12,7 @@ Rubric Maker uses [i18next](https://www.i18next.com/) and [react-i18next](https:
 | Dutch | `src/locales/nl.json` | Complete |
 | French | `src/locales/fr.json` | Complete |
 | German | `src/locales/de.json` | Complete |
-| Spanish | `src/locales/es.json` | Planned (see [Roadmap](Roadmap) item 16) |
+| Spanish | `src/locales/es.json` | Complete |
 
 ---
 
