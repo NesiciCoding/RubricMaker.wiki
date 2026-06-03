@@ -37,7 +37,7 @@ Magic-link sign-in via the admin `generate_link` API (no email/inbucket required
 
 ## Tier 5 — Architecture
 
-### 15. Supabase-First Architecture (localStorage as Offline Cache)
+### 15. Supabase-First Architecture (localStorage as Offline Cache) ✅
 
 **Status:** Planned  
 **Tier:** Architecture  
@@ -58,7 +58,7 @@ Currently localStorage is the source of truth and Supabase is a write-through ca
 
 ## Tier 6 — Reach & Localisation
 
-### 16. Spanish (ES) i18n + FR/DE Completion
+### 16. Spanish (ES) i18n + FR/DE Completion ✅
 
 **Status:** Planned  
 **Tier:** Reach & Localisation  
