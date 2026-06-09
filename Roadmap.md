@@ -1,6 +1,6 @@
 # RubricMaker — Feature Roadmap
 
-Items 1–14, 16, 19, and 24–30 are complete. This file tracks the remaining work.
+Items 1–14, 16–17, 19–21, 23–40 are complete. This file tracks the remaining work (items 15, 18, 22).
 
 ---
 
@@ -69,11 +69,10 @@ All five locale files (`en`, `nl`, `fr`, `de`, `es`) are fully in sync at 852 ke
 
 ## Tier 7 — Content & Templates
 
-### 17. IB (International Baccalaureate) Rubric Templates
+### 17. IB (International Baccalaureate) Rubric Templates ✅
 
-**Status:** Planned  
-**Tier:** Content & Templates  
-**Effort:** 1–2 days
+**Status:** Complete  
+**Tier:** Content & Templates
 
 IB is used in 5,000+ schools globally. MYP Language Acquisition has 4 criteria × 8 performance levels (0–8), a clean fit for the existing rubric model. DP Language A Literature and Language B criteria can also be pre-built.
 
@@ -118,11 +117,10 @@ Print buttons added to `StudentProfilePage`, `StatisticsPage`, and `ComparativeG
 
 ---
 
-### 23. Full Themes — Font Families + Named Color Presets
+### 23. Full Themes — Font Families + Named Color Presets ✅
 
-**Status:** Planned  
-**Tier:** UX / Personalisation  
-**Effort:** 2–3 days
+**Status:** Complete  
+**Tier:** UX / Personalisation
 
 The app UI is visually tied to a single accent color and the Inter font. Full theme support lets schools and individual teachers express their identity and makes the app more accessible for neurodiverse students who prefer certain typefaces.
 
@@ -149,11 +147,10 @@ The app UI is visually tied to a single accent color and the Inter font. Full th
 
 ---
 
-### 20. Student Portfolio View
+### 20. Student Portfolio View ✅
 
-**Status:** Planned  
-**Tier:** UX / Features  
-**Effort:** 3–4 days
+**Status:** Complete  
+**Tier:** UX / Features
 
 All underlying data exists (grades, CEFR sessions, essays, feedback history) but is spread across separate pages. A portfolio view aggregates a student's full year into a single scrollable report — useful for parent-teacher conferences, student self-reflection, and end-of-year reporting.
 
@@ -169,11 +166,10 @@ All underlying data exists (grades, CEFR sessions, essays, feedback history) but
 
 ## Tier 10 — Compliance
 
-### 21. Accessibility (WCAG 2.1 AA Audit + Priority Fixes)
+### 21. Accessibility (WCAG 2.1 AA Audit + Priority Fixes) ✅
 
-**Status:** Planned  
-**Tier:** Compliance  
-**Effort:** 3–5 days
+**Status:** Complete  
+**Tier:** Compliance
 
 WCAG 2.1 AA compliance is required by EU law (EN 301 549) for software used in schools. The app is currently untested for accessibility. Key risk areas: icon-only buttons without aria labels, keyboard navigation in the grading interface, color contrast of CSS custom properties in light and dark mode.
 
@@ -312,13 +308,10 @@ A help icon (`?`) next to the "Mark as anchor" checkbox now shows a tooltip expl
 
 ## Tier 13 — Essay & Writing Workflow
 
-### 31. Class-Level Essay Assignment Entry Point
+### 31. Class-Level Essay Assignment Entry Point ✅
 
-**Status:** Planned  
-**Tier:** Essay & Writing Workflow  
-**Effort:** 2–3 days  
-**Impact:** High — currently the only way to create an essay is buried inside a single student's grading view  
-**Found by:** Teacher tester
+**Status:** Complete  
+**Tier:** Essay & Writing Workflow
 
 The essay assignment workflow lives exclusively in `GradeStudent` (via the "Essay" button in the topbar). To assign an essay to an entire class, the teacher must:
 1. Open any one student's grading view
@@ -337,13 +330,10 @@ This sequence is non-obvious. Many teachers would not discover the slip-sheet pa
 
 ---
 
-### 32. Essay Text Visible During Comparative Grading
+### 32. Essay Text Visible During Comparative Grading ✅
 
-**Status:** Planned  
-**Tier:** Essay & Writing Workflow  
-**Effort:** 2–3 days  
-**Impact:** High — makes the comparative grading view useful for writing assignments  
-**Found by:** Teacher tester
+**Status:** Complete  
+**Tier:** Essay & Writing Workflow
 
 `ComparativeGrading` shows two students' rubric scores side-by-side but has no way to display their submitted essay text. For writing assignments the teacher needs to read both texts while grading — currently they would need to switch back and forth between the individual grading views.
 
@@ -357,13 +347,10 @@ This sequence is non-obvious. Many teachers would not discover the slip-sheet pa
 
 ---
 
-### 33. Essay Page — Theme Support and i18n
+### 33. Essay Page — Theme Support and i18n ✅
 
-**Status:** Planned  
-**Tier:** Essay & Writing Workflow  
-**Effort:** 1.5–2 days  
-**Impact:** Medium — affects every student taking a timed essay  
-**Found by:** Student tester
+**Status:** Complete  
+**Tier:** Essay & Writing Workflow
 
 `StudentEssayPage` (including `EmailGate`) hardcodes a light-mode color palette (`background: '#f8fafc'`, `color: '#1e293b'`) and uses no `useTranslation` calls — all visible strings are hardcoded English. This is inconsistent with the rest of the app where the student may have selected Dutch, French, German, or Spanish.
 
@@ -378,13 +365,10 @@ This sequence is non-obvious. Many teachers would not discover the slip-sheet pa
 
 ## Tier 14 — Student Experience
 
-### 34. Self-Assessment — Graduated Confidence Scale
+### 34. Self-Assessment — Graduated Confidence Scale ✅
 
-**Status:** Planned  
-**Tier:** Student Experience  
-**Effort:** 1–2 days  
-**Impact:** Medium — current binary rating loses nuance that matters for CEFR profiling  
-**Found by:** Student tester
+**Status:** Complete  
+**Tier:** Student Experience
 
 `SelfAssessPage` presents each Can-Do descriptor with a single "confident" checkbox. A student who partially understands a descriptor has no way to express that; they must choose between fully claiming it and fully rejecting it. This reduces the diagnostic value of self-assessments.
 
@@ -399,13 +383,10 @@ This sequence is non-obvious. Many teachers would not discover the slip-sheet pa
 
 ---
 
-### 35. Peer Review Visibility in Student Portal
+### 35. Peer Review Visibility in Student Portal ✅
 
-**Status:** Planned  
-**Tier:** Student Experience  
-**Effort:** 1–2 days  
-**Impact:** Medium — students don't know they have a peer review to complete  
-**Found by:** Student tester
+**Status:** Complete  
+**Tier:** Student Experience
 
 The student portal (`StudentPortalPage`) shows rubric grades, CEFR progress, and essay assignments — but has no section for pending peer reviews. Students learn about peer review assignments only if the teacher explicitly shares a separate link with them. Most students in testing never discovered they had a peer review to complete.
 
@@ -419,13 +400,10 @@ The student portal (`StudentPortalPage`) shows rubric grades, CEFR progress, and
 
 ---
 
-### 36. Grade-Published Notification (Supabase Mode)
+### 36. Grade-Published Notification (Supabase Mode) ✅
 
-**Status:** Planned  
-**Tier:** Student Experience  
-**Effort:** 3–4 days  
-**Impact:** High — without notifications, students must proactively check their portal  
-**Found by:** Student tester
+**Status:** Complete  
+**Tier:** Student Experience
 
 Students have no way to know when a teacher has published feedback. In Supabase mode, the grading data is stored in the database, making email triggers feasible via Supabase Edge Functions.
 
@@ -441,13 +419,10 @@ Students have no way to know when a teacher has published feedback. In Supabase 
 
 ## Tier 15 — Rubric Builder Polish
 
-### 37. Criterion Weight Validation
+### 37. Criterion Weight Validation ✅
 
-**Status:** Planned  
-**Tier:** Rubric Builder Polish  
-**Effort:** 0.5 days  
-**Impact:** Medium — teachers can accidentally submit rubrics where weights sum to 110% or 80% with no warning  
-**Found by:** Teacher tester
+**Status:** Complete  
+**Tier:** Rubric Builder Polish
 
 In `weighted-percentage` scoring mode, each criterion has a `weight` field but no running total is shown and no warning fires when weights don't add to 100%. The grade calculation engine normalises the weights at runtime, but the rubric still looks misconfigured to the teacher.
 
