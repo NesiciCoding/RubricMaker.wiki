@@ -1,6 +1,6 @@
 # RubricMaker — Feature Roadmap
 
-Items 1–14, 16, and 19 are complete. This file tracks the remaining work.
+Items 1–14, 16, 19, and 24–30 are complete. This file tracks the remaining work.
 
 ---
 
@@ -212,168 +212,99 @@ Magister and SOMtoday are the dominant student information systems (SIS) in Dutc
 ## Tier 12 — Bug Fixes & Quick Wins
 *Found during multi-role UX testing. Ordered by impact × effort ratio — do these first.*
 
-### 24. Comment Bank Inserts Plain Text into TipTap HTML (Bug)
+### 24. Comment Bank Inserts Plain Text into TipTap HTML (Bug) ✅
 
-**Status:** Planned  
+**Status:** Complete  
 **Tier:** Bug Fixes & Quick Wins  
 **Effort:** 0.5 days  
 **Impact:** High — affects every teacher who combines comment bank with rich-text feedback  
 **Found by:** Teacher tester
 
-`GradeStudent.tsx` line 1358 appends a raw string to TipTap's HTML output:
-
-```ts
-updateEntry(showCommentBankFor, { comment: current + spacer + text });
-```
-
-TipTap stores content as HTML (`<p>…</p>`). Appending plain text to the end of an HTML string produces malformed markup that TipTap may re-render incorrectly or lose on the next save. The fix is to use TipTap's `insertContent` command so the insertion is structured as a proper paragraph node.
-
-**What to build:**
-- In `GradeStudent`, replace the string-concat insertion with a call to the TipTap editor instance's `chain().focus().insertContent(text).run()` API (same pattern used in `TiptapEditor.tsx`)
-- Add a unit test that round-trips a comment bank insertion and checks the resulting HTML is valid
+Comment bank insertion now uses TipTap's `insertContent` API (`commentEditorRef.current.insertContent(text)`) instead of string concatenation. The text lands as a proper document node and the resulting HTML remains valid regardless of cursor position.
 
 **Architecture impact:** Minimal — single component change.
 
 ---
 
-### 25. Duplicate Criterion Icons Are Identical (UX Bug)
+### 25. Duplicate Criterion Icons Are Identical (UX Bug) ✅
 
-**Status:** Planned  
+**Status:** Complete  
 **Tier:** Bug Fixes & Quick Wins  
 **Effort:** < 0.5 days  
 **Impact:** Medium — confuses every teacher using the rubric builder  
 **Found by:** Teacher tester
 
-`RubricBuilder.tsx` lines 1524–1548 render two adjacent icon-only buttons that both use the `Copy` (lucide) icon — one for "Copy criterion to clipboard" and one for "Duplicate criterion." The only distinction is a tooltip, which appears only on hover. First-time users cannot tell them apart.
-
-**What to build:**
-- Replace the "Duplicate" button icon with `Files` (two overlapping pages) or `CopyPlus` to visually distinguish it from the clipboard copy
-- Add a visible label or aria-description to each button
+Both the classic and WYSIWYG rubric builder modes now use distinct icons: `Copy` for "Copy criterion to clipboard" and `Files` for "Duplicate criterion." The WYSIWYG duplicate button also received `title` and `aria-label` attributes that were previously missing.
 
 **Architecture impact:** Trivial — icon import swap.
 
 ---
 
-### 26. Missing i18n Coverage Across Three Views
+### 26. Missing i18n Coverage Across Three Views ✅
 
-**Status:** Planned  
+**Status:** Complete  
 **Tier:** Bug Fixes & Quick Wins  
 **Effort:** 1–1.5 days  
 **Impact:** Medium — affects all non-English users  
 **Found by:** Teacher tester, Student tester
 
-Despite the locale files being complete (see item 16), several recently added strings are hardcoded English and bypass `t()`:
-
-**`RubricBuilder.tsx`:**
-- "Rubric Details" (line 727)
-- "Expand all" / "Collapse all" (lines 1033–1043)
-- "Proficiency descriptor — what 'meets standard' looks like" (line 1593)
-- "Points (meets)" (line 1623)
-- `title="Copy to clipboard"` / `title="Paste criterion from clipboard"` (lines 1527, 1063)
-
-**`GradeStudent.tsx`:**
-- `Essay` button label (line 454)
-- `Import essay` button label (line 460)
-
-**`ComparativeGrading.tsx`:**
-- "Compare: " title prefix (lines 51, 114, 541)
-- "Select a Class" / "Choose Starting Student" / "All linked classes" / "Random Start" (picker UI)
-- "Session Complete" / "Continue Comparing" (session-done screen)
-- "Student Progress" / "Per-student limit:" (session header)
-
-**`StudentEssayPage.tsx` + `EmailGate`:**
-- The entire page has no `useTranslation` import — all strings are hardcoded English
-
-**What to build:**
-- Add missing keys to all five locale files (en, nl, fr, de, es)
-- Replace hardcoded literals with `t('key')` calls in all four files
-- Add a CI lint rule (or Vitest snapshot) that catches new hardcoded visible strings
+All hardcoded English strings in `RubricBuilder.tsx`, `GradeStudent.tsx`, `ComparativeGrading.tsx`, and `StudentEssayPage.tsx` have been replaced with `t()` calls. 21 new keys were added to all five locale files (en, nl, fr, de, es), covering form labels, button titles, aria-labels, sub-item tooltips, score panel headers, comparative grading buttons, and email gate error messages. The `tier12.test.tsx` suite verifies that all new keys are present in every locale file.
 
 **Architecture impact:** Low — string replacements + locale file additions.
 
 ---
 
-### 27. Essay Draft Uses sessionStorage — Lost on Browser Close
+### 27. Essay Draft Uses sessionStorage — Lost on Browser Close ✅
 
-**Status:** Planned  
+**Status:** Complete  
 **Tier:** Bug Fixes & Quick Wins  
 **Effort:** 0.5 days  
 **Impact:** High — a student who accidentally closes the browser tab loses their entire essay draft  
 **Found by:** Student tester
 
-`StudentEssayPage.tsx` line 212 initialises the essay HTML from `sessionStorage`:
-
-```ts
-const [html, setHtml] = useState<string>(() => sessionStorage.getItem(draftKey) ?? '');
-```
-
-`sessionStorage` is cleared when the browser tab is closed. A student who closes the wrong tab or whose laptop battery dies loses everything.
-
-**What to build:**
-- Move the draft key to `localStorage` (same key prefix, swap the storage API)
-- On mount, if a `localStorage` draft exists *and* it is newer than any existing submission, load it and show a "Draft restored" banner
-- Clear the `localStorage` draft key on successful submission
+Essay drafts are now persisted to `localStorage` under the `rm_essay_draft_<code>` key. A "Draft restored" banner appears on page load when a saved draft exists. The draft is cleared on successful submission. Only the countdown timer continues to use `sessionStorage` (intentional — timer resets on reload are correct behaviour).
 
 **Architecture impact:** Trivial — one-line API swap + banner component.
 
 ---
 
-### 28. Voice Grading Language Hardcoded to NL/EN Only
+### 28. Voice Grading Language Hardcoded to NL/EN Only ✅
 
-**Status:** Planned  
+**Status:** Complete  
 **Tier:** Bug Fixes & Quick Wins  
 **Effort:** < 0.5 days  
 **Impact:** Medium — FR, DE, ES teachers get English speech recognition regardless of UI language  
 **Found by:** Teacher tester
 
-`GradeStudent.tsx` line 354:
-
-```ts
-settings.language === 'nl' ? 'nl-NL' : 'en-US'
-```
-
-The `useVoiceGrading` hook accepts a BCP-47 language tag. The mapping is binary despite the app supporting five languages.
-
-**What to build:**
-- Extend the map: `nl → nl-NL`, `fr → fr-FR`, `de → de-DE`, `es → es-ES`, default `en → en-US`
-- Expose the selected recognition language in the voice-grading status bar so teachers know which language is active
+`GradeStudent.tsx` now maps all five app languages to their BCP-47 counterparts: `nl → nl-NL`, `fr → fr-FR`, `de → de-DE`, `es → es-ES`, with `en-US` as the default. Speech recognition now respects the teacher's chosen UI language.
 
 **Architecture impact:** Trivial — object lookup swap.
 
 ---
 
-### 29. Admin Panel — No Offline-Mode Guidance
+### 29. Admin Panel — No Offline-Mode Guidance ✅
 
-**Status:** Planned  
+**Status:** Complete  
 **Tier:** Bug Fixes & Quick Wins  
 **Effort:** 0.5 days  
 **Impact:** Low-Medium — confuses admins deploying in offline-only mode  
 **Found by:** Administrator tester
 
-The "Users" and "Schools" tabs in `AdminPage.tsx` call Supabase APIs and show a loading spinner indefinitely in offline-only deployments. Admins who set up the app without Supabase have no idea why nothing appears.
-
-**What to build:**
-- Check `dbStatus.isConnected` at the top of `UsersTab` and `SchoolsTab`
-- If not connected, render an inline `EmptyState` with copy: "User management requires a Supabase database. See [Deployment docs] to configure cloud sync."
-- Link to the wiki Deployment page
+`UsersTab` and `SchoolsTab` in `AdminPage.tsx` now check `dbStatus.isConnected` and render a clear offline-state message instead of an infinite spinner. Translation keys (`admin.users_offline_title`, `admin.users_offline_body`, `admin.schools_offline_title`, `admin.schools_offline_body`) are present in all five locale files.
 
 **Architecture impact:** Minimal — guard clause + EmptyState component.
 
 ---
 
-### 30. Anchor Paper Feature Has No Explanation
+### 30. Anchor Paper Feature Has No Explanation ✅
 
-**Status:** Planned  
+**Status:** Complete  
 **Tier:** Bug Fixes & Quick Wins  
 **Effort:** 0.5 days  
 **Impact:** Medium — teachers new to standards-based grading don't know what "Mark as anchor" means  
 **Found by:** Teacher tester
 
-The "Mark as anchor" checkbox in the `GradeStudent` grade footer and the "Show anchor paper" button have no tooltip, help icon, or documentation link. The concept (a calibration exemplar used to benchmark grader consistency) is not common knowledge.
-
-**What to build:**
-- Add a `?` icon next to the checkbox that opens a small popover/tooltip explaining: "Anchor papers are reference submissions used to calibrate your grading. Marking a submission as an anchor lets you compare it side-by-side with new submissions in the grade footer."
-- Add a translation key for the help text in all five locale files
+A help icon (`?`) next to the "Mark as anchor" checkbox now shows a tooltip explaining the concept. The help text is stored in the `gradeStudent.anchor_help_text` key and translated into all five locale files.
 
 **Architecture impact:** Trivial — tooltip component.
 
