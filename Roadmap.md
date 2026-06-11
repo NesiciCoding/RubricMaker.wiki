@@ -74,10 +74,12 @@ RubricMaker is an offline-first rubric creation and grading tool for educators. 
 
 ## 🚀 In Progress
 
-### Phase 2.2 — LWW for grades & peer reviews (this session)
+### Phase 2.2 — LWW for all editable collections ✅ (this session)
 - `StudentRubric.updatedAt` added; set on every grade/peer-review save and self-assessment submit
-- `syncMerge.ts` now applies LWW to `studentRubrics` and `peerReviews` (previously rubrics-only)
-- Unit tests added in `syncMerge.test.ts`; remaining 11 collections still pending-queue-only (see 2.2 below)
+- `updatedAt` also added to `Class`, `Student`, `GradeScale`, `CommentSnippet`, `CommentBankItem`, `SelfAssessment`, `SpeakingSession`, `DocumentAnalysisResult` — set on every create/update via the `AppContext` reducer
+- `syncMerge.ts` now applies LWW to all 10 of these collections (previously rubrics-only)
+- `attachments`, `exportTemplates`, and `favoriteStandards` intentionally left out — add/delete-only, no update action, so pending-queue protection already covers their conflicts
+- 1283/1283 unit tests passing, typecheck and lint clean
 
 ---
 
@@ -96,12 +98,11 @@ RubricMaker is an offline-first rubric creation and grading tool for educators. 
   1. Sync adapters return `{ success: false }` instead of throwing — `pushOne` must check the `SyncResult`, or offline writes are silently dropped instead of queued.
   2. In the Supabase Playwright project, data seeded only into `localStorage` is wiped by post-reload hydration — seed matching `rm_pending_sync` upsert entries so the startup flush re-pushes it.
 
-#### 2.2 Extend Last-Write-Wins (LWW) to Remaining Collections
-- **Current:** LWW covers rubrics, grades (`studentRubrics`), and peer reviews — all via an `updatedAt` field set on every save and compared in `syncMerge.ts`
-- **Gap:** The other 11 collections (classes, students, attachments, grade scales, comment snippets/bank, export templates, favorite standards, self-assessments, speaking sessions, analysis results) still get pending-queue protection only — no LWW
-- **Note:** No DB migration was needed for grades/peer reviews — `student_rubrics.data` is `jsonb`, so the new `updatedAt` field flows through automatically. The same approach (add `updatedAt` to the type, set it on save, add `getUpdatedAt` to the `syncMerge.ts` collection spec) applies to the remaining collections
-- **Impact:** Enable distributed grading sessions, multi-teacher rubric curation
-- **Priority:** HIGH (grades/peer reviews done) — remaining collections are MEDIUM, lower conflict risk (mostly per-user reference data)
+#### 2.2 Extend Last-Write-Wins (LWW) to Remaining Collections ✅ Done
+- LWW now covers rubrics, grades (`studentRubrics`), peer reviews, classes, students, grade scales, comment snippets, comment bank items, self-assessments, speaking sessions, and analysis results — all via an `updatedAt` field set on every save and compared in `syncMerge.ts`
+- `attachments`, `exportTemplates`, `favoriteStandards` are add/delete-only (no edit action) — pending-queue protection already covers them, LWW would add no value
+- No DB migrations needed — all `data` columns are `jsonb`, so the new `updatedAt` field flows through automatically
+- **Impact:** Enables distributed grading sessions, multi-teacher rubric curation, and concurrent class/student roster edits
 
 #### 2.3 Wiki Documentation Cleanup
 - Items #38, #39, #40: shipped but marked "Planned" — update status
@@ -247,4 +248,4 @@ RubricMaker is an offline-first rubric creation and grading tool for educators. 
 
 ---
 
-*Last updated: 11 June 2026 (Phase 2.2 — LWW for grades & peer reviews)*
+*Last updated: 11 June 2026 (Phase 2.2 — LWW extended to all editable collections)*
