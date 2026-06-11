@@ -122,6 +122,9 @@ RubricMaker is an offline-first rubric creation and grading tool for educators. 
 
 #### 3.2 Vocabulary Profiling Dashboard
 - Aggregate Cambridge API word lookups per student/class
+##### 3.2.1Exchange or add on to Cambridge Dictionary API
+- Cambridge's dictionary API is not free to use.
+- Checkout https://github.com/jegarne/vocabkitchen to see if this could be implemented in-app (with proper implementation and credits)
 - CEFR distribution charts (A1→C2)
 - Export vocabulary lists by CEFR band for class prep
 - **Depends on:** #18 (Cambridge framework)
