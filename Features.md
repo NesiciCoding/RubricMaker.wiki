@@ -40,6 +40,26 @@ Rubric criteria can be linked to one of three descriptor frameworks:
 
 A framework selector in the RubricBuilder lets you choose which framework to use when linking descriptors to criteria. CEFR badges appear in the grading interface and on exported reports.
 
+### Cambridge English exam labels
+
+**Access:** Settings → General → "Show Cambridge exam labels"
+
+When enabled, every CEFR badge (A2 → C2) gains a second label naming the matching Cambridge English Qualification main-suite exam, e.g. a B2 badge shows **"B2 · FCE"**.
+
+| CEFR level | Cambridge exam |
+|---|---|
+| A2 | A2 Key (KET) |
+| B1 | B1 Preliminary (PET) |
+| B2 | B2 First (FCE) |
+| C1 | C1 Advanced (CAE) |
+| C2 | C2 Proficiency (CPE) |
+
+A1 has no main-suite exam (Cambridge only offers Pre A1 Starters for Young Learners), so no label appears at A1.
+
+These labels show up on the CEFR overview page and on student profile pages anywhere a CEFR badge is rendered — no other configuration is required.
+
+**Vocabulary lookups (optional):** If an admin has configured a Cambridge Dictionary API key (Admin Dashboard → Integrations), the Vocabulary List editor can look up a word and auto-fill its CEFR level and definition for empty fields. Without a key, vocabulary entries work exactly as before — this is purely additive and fully optional.
+
 ---
 
 ## Grading Interface
@@ -242,6 +262,34 @@ An in-app GDPR/AVG documentation page covering:
 - **Export backup:** Downloads a `rubricmaker-backup-<date>.json` file containing all rubrics, students, grades, comment bank entries, and settings.
 - **Import backup:** Upload a previously exported JSON file to restore all data. This overwrites existing data, so export a backup first.
 - Use backups to transfer data between devices or browsers.
+
+---
+
+## Themes & Appearance
+
+**Access:** Settings → General
+
+### Theme bundles
+
+Pick a one-click theme bundle to set the accent color, UI font, and export styling together:
+
+| Bundle | Accent | UI font | Export style |
+|---|---|---|---|
+| **Academy** | Blue | Inter | Calibri, blue headers |
+| **Nature** | Green | Nunito | Calibri, green headers |
+| **Midnight** | Indigo | Source Sans 3 | Calibri |
+| **Warm** | Orange/amber tones | — | — |
+| **Slate** | Cool grey tones | — | — |
+
+Selecting a bundle is a single atomic update — accent color, font, and export defaults all change together. You can still override the accent color afterwards with a custom color picker; doing so clears the active bundle.
+
+### Tonal accent scale
+
+Whatever accent color is active (bundle or custom), the app generates a full tonal scale (`--accent-50` through `--accent-900`) using CSS `color-mix()`. This scale drives hover states, badges, charts, and borders throughout the UI, so a single color choice stays consistent everywhere — including in both light and dark mode.
+
+### Export fonts
+
+Five decorative Google Fonts (Playfair Display, Oswald, Bebas Neue, Special Elite, Courier Prime) are available as heading/body fonts for PDF and DOCX exports, in addition to the standard system fonts. Pick one in the rubric's **Format** tab — a live preview shows how headings and body text will look before you export.
 
 ---
 

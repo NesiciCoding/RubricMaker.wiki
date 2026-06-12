@@ -115,6 +115,36 @@ All tables follow the same pattern: `id` (text, primary key), `owner_id` (uuid, 
 
 ---
 
+## Conflict resolution & sync strategy
+
+RubricMaker is offline-first: localStorage is always the source of truth, and Supabase is an optional sync layer. Conflicts can arise whenever the same record is edited on two devices (or one device edits offline while another edits online). The merge logic lives in `src/utils/syncMerge.ts` and runs at three points: startup sync, network-reconnect hydration, and after an in-page OTP sign-in.
+
+### Last-write-wins (LWW)
+
+Every collection with an edit/update action carries an `updatedAt` timestamp, set automatically whenever a record is created or saved:
+
+- Rubrics, graded rubrics (`studentRubrics`), peer reviews, classes, students, grade scales, comment snippets, comment bank items, self-assessments, speaking sessions, and document analysis results.
+
+When the same record exists both locally and remotely, the merge keeps **whichever copy has the later `updatedAt`** — the entire record is replaced, not merged field-by-field. There is no field-level merge: if two devices edit different fields of the same rubric while both offline, the device that reconnects last with the newer timestamp wins for the whole record, and the other device's concurrent edit to that record is discarded.
+
+`attachments`, `exportTemplates`, and `favoriteStandards` are add/delete-only (no edit action), so they have no `updatedAt` and rely on pending-queue protection only (below).
+
+### Pending-queue protection
+
+Local edits made while offline are queued in `rm_pending_sync` (localStorage) and flushed automatically when the app comes back online. While a record has a queued (not-yet-flushed) write, the merge **always keeps the local copy**, regardless of timestamps — this prevents reconnect-hydration from clobbering an edit that hasn't reached the server yet.
+
+### Deletions
+
+Remote state is the baseline for deletions: if a record exists locally but was deleted remotely (and has no pending queue entry protecting it), it is dropped during the merge. A pending local delete is not "resurrected" by a stale remote copy.
+
+### Limits
+
+- **Record-level only** — concurrent edits to *different fields* of the same record are not merged; one edit wins entirely, and the other device's concurrent change is silently lost.
+- **Clock-dependent** — LWW compares ISO timestamps from each device's local clock. Significant clock skew between devices could cause an older edit to win.
+- **No conflict UI** — there is currently no notification when a concurrent edit was discarded by LWW. Teachers working on the same rubric, class, or grade from multiple devices at the same time should be aware that the most recently saved version wins silently.
+
+---
+
 ## Authentication
 
 | Stage | Mechanism |

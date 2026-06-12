@@ -74,12 +74,25 @@ RubricMaker is an offline-first rubric creation and grading tool for educators. 
 
 ## 🚀 In Progress
 
-### Phase 2.2 — LWW for all editable collections ✅ (this session)
+### Phase 2.1 — Multi-Device E2E Testing 🚧 (branch `feat/multi-device-e2e`)
+- Added `secondSupabasePage` fixture to `e2e/fixtures/supabase.fixture.ts` — a second browser context signed in as the SAME test user (shares `testUserEmail` with `supabasePage`), enabling true two-device tests
+- New `e2e/specs/18-multi-device-sync.spec.ts`: basic propagation (device A edits, device B reloads and sees it), simultaneous-edit/LWW race (the device that saves last wins the whole record, per `syncMerge.ts`), and network-partition resilience (offline edit on A flushes after reconnect without disturbing a concurrent online edit on B)
+- The old `test.skip` "Multi-device propagation" placeholder in `17-offline-sync-merge.spec.ts` is removed
+- typecheck/lint/unit suite (1283/1283) clean
+- **Outstanding:** new specs are statically reviewed and register correctly with Playwright, but have not yet run against a real local Supabase stack — no Docker daemon was available in the dev sandbox. Run `npm run db:start && npm run e2e:supabase` once Docker (Desktop/colima/orbstack) is available and iterate as needed before merging.
+
+### Phase 2.2 — LWW for all editable collections ✅ (done, PR #129 merged)
 - `StudentRubric.updatedAt` added; set on every grade/peer-review save and self-assessment submit
 - `updatedAt` also added to `Class`, `Student`, `GradeScale`, `CommentSnippet`, `CommentBankItem`, `SelfAssessment`, `SpeakingSession`, `DocumentAnalysisResult` — set on every create/update via the `AppContext` reducer
 - `syncMerge.ts` now applies LWW to all 10 of these collections (previously rubrics-only)
 - `attachments`, `exportTemplates`, and `favoriteStandards` intentionally left out — add/delete-only, no update action, so pending-queue protection already covers their conflicts
 - 1283/1283 unit tests passing, typecheck and lint clean
+
+### Phase 2.3 — Wiki Documentation Cleanup ✅ (this session)
+- Added a "Cambridge English exam labels" guide to `Features.md`
+- Added a "Themes & Appearance" section to `Features.md` (theme bundles, tonal accent scale, export fonts)
+- Added a "Conflict resolution & sync strategy" section to `Supabase-Sync.md` documenting LWW, pending-queue protection, deletion handling, and known limits
+- The previously-noted "#38/#39/#40 marked Planned" cleanup item was checked against the current wiki — no page outside this Roadmap references those numbers as "Planned", so no further action was needed there
 
 ---
 
@@ -87,13 +100,14 @@ RubricMaker is an offline-first rubric creation and grading tool for educators. 
 
 ### Phase 2: Infrastructure Stabilization (Immediate Post-Merge)
 
-#### 2.1 Multi-Device E2E Testing
-- Upgrade skipped `secondSupabasePage` fixture
-- Race condition scenarios: simultaneous edits across devices
-- Network partition resilience validation
-- Sync state consistency under network failures
-- **Owner:** Follow spec-14 pattern from existing e2e suite
+#### 2.1 Multi-Device E2E Testing 🚧 In Progress
+- Upgraded `secondSupabasePage` fixture (shares `testUserEmail` with `supabasePage`) ✅
+- Race condition scenarios: simultaneous edits across devices ✅
+- Network partition resilience validation ✅
+- Sync state consistency under network failures ✅
+- **Owner:** Followed spec-14 pattern from existing e2e suite
 - **Priority:** HIGH — foundational for multi-device feature stability
+- **Remaining:** run `npm run db:start && npm run e2e:supabase` against a real local Supabase stack (no Docker daemon was available when the spec was written) and merge `feat/multi-device-e2e`
 - **Note:** `e2e/specs/17-offline-sync-merge.spec.ts` now passes in CI (post PR #128). Two lessons it taught, relevant for the multi-device fixture work:
   1. Sync adapters return `{ success: false }` instead of throwing — `pushOne` must check the `SyncResult`, or offline writes are silently dropped instead of queued.
   2. In the Supabase Playwright project, data seeded only into `localStorage` is wiped by post-reload hydration — seed matching `rm_pending_sync` upsert entries so the startup flush re-pushes it.
@@ -104,11 +118,11 @@ RubricMaker is an offline-first rubric creation and grading tool for educators. 
 - No DB migrations needed — all `data` columns are `jsonb`, so the new `updatedAt` field flows through automatically
 - **Impact:** Enables distributed grading sessions, multi-teacher rubric curation, and concurrent class/student roster edits
 
-#### 2.3 Wiki Documentation Cleanup
-- Items #38, #39, #40: shipped but marked "Planned" — update status
-- Add visual guides for Cambridge exam framework
-- Add theme customization tutorial
-- Document LWW sync strategy & conflict resolution limits
+#### 2.3 Wiki Documentation Cleanup ✅ Done
+- Verified items #38, #39, #40 are not referenced as "Planned" anywhere else in the wiki — no further status update needed
+- Added visual guides for Cambridge exam framework to `Features.md`
+- Added theme customization tutorial (theme bundles, accent scale, export fonts) to `Features.md`
+- Documented LWW sync strategy & conflict resolution limits in `Supabase-Sync.md`
 - **Priority:** MEDIUM — UX clarity for adopters
 
 ---
@@ -219,9 +233,7 @@ RubricMaker is an offline-first rubric creation and grading tool for educators. 
 | Issue | Impact | Owner | Priority |
 |-------|--------|-------|----------|
 | e2e offline sync not tested locally (Docker unavailable at PR #128 write time) | Offline sync race conditions untested in CI | Dev | **HIGH** — confirm e2e passes post-merge |
-| LWW incomplete for grades/submissions | Multi-teacher grades may clobber in sync | Sync team | **HIGH** — Phase 2 task |
-| Wiki "Planned" labels outdated (#38, #39, #40 shipped) | User confusion on feature status | Docs | **MEDIUM** — cleanup after PR merge |
-| Multi-device e2e fixture skipped | Multi-device scenarios untested | QA | **MEDIUM** — Phase 2 task |
+| Multi-device e2e specs (`18-multi-device-sync.spec.ts`) not yet run against a real Supabase stack — no Docker daemon in dev sandbox | Multi-device propagation/LWW/partition scenarios statically reviewed but unverified end-to-end | QA | **HIGH** — run `npm run db:start && npm run e2e:supabase` and merge `feat/multi-device-e2e` |
 
 ---
 
@@ -239,10 +251,9 @@ RubricMaker is an offline-first rubric creation and grading tool for educators. 
 ### For Contributors
 
 1. **Before merging PR #128:** Confirm e2e suite passes in CI with Docker stack
-2. **Post-merge (Week 1):** File Phase 2.1 issue (`secondSupabasePage` multi-device fixture)
-3. **Post-merge (Week 2):** Update wiki #38/#39/#40 status, close if auto-merged
-4. **Month 1 Priority:** Stabilize sync infrastructure (Phase 2) before new EFL features
-5. **Tech Stack:** TypeScript + React; Supabase for optional cloud sync; Playwright for e2e
+2. **Branch `feat/multi-device-e2e`:** run `npm run db:start && npm run e2e:supabase` against a real local Supabase stack and merge once green
+3. **Month 1 Priority:** Stabilize sync infrastructure (Phase 2) before new EFL features
+4. **Tech Stack:** TypeScript + React; Supabase for optional cloud sync; Playwright for e2e
 
 ### Testing Standards
 
