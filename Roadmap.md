@@ -140,6 +140,12 @@ RubricMaker is an offline-first rubric creation and grading tool for educators. 
 - **Depends on:** Phase 2 completion
 - **Estimated effort:** 2–3 weeks
 
+#### 3.4 Test Results
+- A way to input test results
+- Have the questions be able to be linked to CEFR, Common Standards, and SLO goals
+- Populate the results in a similar way to the rubric results
+- Automatic grade calculation (also have +/- census to get average results to or above a certain level)
+
 ---
 
 ### Phase 4: Admin & School Operations (Month 2–3)
