@@ -254,4 +254,4 @@ RubricMaker is an offline-first rubric creation and grading tool for educators. 
 
 ---
 
-*Last updated: 11 June 2026 (Phase 2.2 — LWW extended to all editable collections)*
+*Last updated: 12 June 2026 (Added Phase 3.4)*
