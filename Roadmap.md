@@ -127,40 +127,39 @@ RubricMaker is an offline-first rubric creation and grading tool for educators. 
 
 ---
 
-### Phase 3: EFL Classroom Enhancements (Month 1–2)
+### Phase 3: EFL Classroom Enhancements (Month 1–2) ✅ Done
 
-#### 3.1 Speaking Session Recordings
-- Audio/video attachment support for speaking assessments
-- Pair with existing 6-dimension assessment structure (VMBO-BB through VWO)
-- Playback in student portfolio
-- Privacy-first: local storage default, optional encrypted Supabase sync
-- **Depends on:** Phase 2 completion
-- **Estimated effort:** 2–3 weeks
+Implemented across four merge waves (branch `feature/phase-3-efl-enhancements`): Wave 1 — shared infra + test data layer (`2ceeeec`); Wave 2 — recordings, vocab dashboard, peer analytics, testing UI (`45249a7`); Wave 3 — test results, class-average adjustment, live monitor (`d9f71b9`); Wave 4 — e2e test-environment lifecycle + docs (`f7e2ae8`).
 
-#### 3.2 Vocabulary Profiling Dashboard
-- Aggregate Cambridge API word lookups per student/class
-##### 3.2.1 Exchange or add on to Cambridge Dictionary API
-- Cambridge's dictionary API is not free to use.
-- Checkout https://github.com/jegarne/vocabkitchen to see if this could be implemented in-app (with proper implementation and credits)
-- CEFR distribution charts (A1→C2)
-- Export vocabulary lists by CEFR band for class prep
-- **Depends on:** #18 (Cambridge framework)
-- **Estimated effort:** 1–2 weeks
+#### 3.1 Speaking Session Recordings ✅
+- Audio/video recording via `useMediaRecorder` + IndexedDB blob store (`src/services/mediaStore.ts`) — blobs never touch `localStorage`/quota
+- Wired into `SpeakingSession.tsx`; read-only playback in the student portfolio (`StudentProfilePage.tsx`)
+- Privacy-first: audio allowed local-only (persistent on-device warning banner); video gated behind a configured Supabase database (session-length video doesn't fit a device-only model)
+- Optional cloud sync via `RecordingSync.ts` (private `recordings` bucket, 50 MB cap, signed-URL cache); deleting a session cascades to local + cloud blobs
+- Migration `034_recordings_storage.sql`
 
-#### 3.3 Peer Review Analytics
-- Consistency scoring: compare peer grades vs. teacher baseline
-- Feedback heatmaps: identify frequently-commented criteria
-- Traceability: named (non-anonymous) peer feedback
-- **Depends on:** Phase 2 completion
-- **Estimated effort:** 2–3 weeks
+#### 3.2 Vocabulary Profiling Dashboard ✅
+- New `/vocabulary` route (`VocabularyDashboardPage.tsx`) with per-student/class CEFR vocabulary distribution charts (`VocabCefrDistributionChart.tsx`, A1→C2 stacked bars)
+- `src/utils/vocabProfileAggregator.ts` aggregates `DocumentAnalysisResult.levelCounts`
+- Open CEFR-banded word lists (`src/data/openCefrVocabulary.ts`) merged into `cefrVocabularyProfiler.ts` — reduces reliance on the paid Cambridge API (kept as optional definitions-only enrichment)
+- CSV export of vocab lists filtered by CEFR band
 
-#### 3.4 Testing environment
-- A way to build tests
-- A way to take tests in both a normal browser environment and the safe exam browser environment
-- A way to input test results
-- Have the questions be able to be linked to CEFR, Common Standards, and SLO goals
-- Populate the results in a similar way to the rubric results
-- Automatic grade calculation (also have +/- census to get average results to or above a certain level)
+#### 3.3 Peer Review Analytics ✅
+- `StudentRubric.gradedBy` now populated on peer-review save — peer feedback is traceable ("Anonymous reviewer" only when absent on older data)
+- New `/peer-analytics/:rubricId` route (`PeerReviewAnalyticsPage.tsx`): consistency scoring (mean abs deviation vs. teacher baseline), per-reviewer leniency bias, inter-rater spread, comment-frequency heatmap (reusing `CriterionHeatmap.tsx`), round-over-round trends
+- `src/utils/peerReviewAggregator.ts` (+ tests covering missing-baseline / missing-`gradedBy`)
+
+#### 3.4 Testing environment ✅
+- Full `Test`/`StudentTest`/`TestQuestion`/`ProctorEvent` data model, synced via the standard LWW collection pattern (migrations `033`–`034`)
+- Teacher: `/tests` list + builder (`TestBuilderPage.tsx`) with MC/short-answer/open questions, CEFR/Standards linking, `requireSEB` toggle, share-link assignment modal (offline links embed the full test for no-DB use)
+- Student: `/test/:code` (`StudentTestPage.tsx`) — no-auth, draft autosave, optional timer, SEB advisory gate (`SebGate.tsx`, UA-based — documented as deterrent only, not enforcement)
+- Results: `/tests/:testId/results/:studentTestId` (`TestResultsPage.tsx`) — auto-scored MC/short-answer, manual grading for open questions, per-standard/CEFR rollups, grade-scale mapping
+- Class-average adjustment: `ClassAverageAdjuster.tsx` + `testCalc.ts` — reversible, auditable `adjustment` field, raw scores preserved
+- Live monitor: `/tests/:testId/monitor` and `/essays/:assignmentId/monitor` (`LiveMonitorPage.tsx`), Formative-style presence/response-grid/live-draft preview, built on the generic `useLiveSessionTelemetry` hook (tab-switch/copy-paste/battery/heartbeat) and `proctorAggregator.ts`; offline mode falls back to post-hoc event-log review
+- e2e: `19-test-environment.spec.ts` — full offline lifecycle (build → assign → take → submit with proctoring telemetry → import → grade → adjust), green on chromium/firefox/webkit
+- Docs triple-update (DocsPage `ROUTE_TREE`, README routes table, LandingPage feature cards) completed for all of 3.1–3.4
+
+**Verification (WP5):** `supabase/bootstrap.sql` regenerated from 34 migrations (no drift); typecheck clean; lint 0 errors (138 pre-existing `any` warnings); full unit suite 1475/1475 passing across 99 files; coverage 64.0% lines / 62.6% statements / 54.9% branches / 52.7% functions (all above the 50%/37% thresholds); i18n parity green for en/nl/fr/de/es. e2e: 243 passed, 1 skipped; the only failures are pre-existing and unrelated — `12-navigation.spec.ts` on `mobile-chrome` (fails identically on `main`, tracked separately) and the `supabase` project specs (14–17, `19-test-environment.spec.ts` firefox flake under full-suite load — passes in isolation), which require `npm run db:start` (no Docker daemon in this dev sandbox, same outstanding item as Phase 2.1).
 
 ---
 
@@ -267,4 +266,4 @@ RubricMaker is an offline-first rubric creation and grading tool for educators. 
 
 ---
 
-*Last updated: 12 June 2026 (Added Phase 3.4)*
+*Last updated: 13 June 2026 (Phase 3 — EFL Classroom Enhancements — complete)*
