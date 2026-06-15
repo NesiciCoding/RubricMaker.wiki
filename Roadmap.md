@@ -165,21 +165,31 @@ Implemented across four merge waves (branch `feature/phase-3-efl-enhancements`):
 
 ### Phase 4: Admin & School Operations (Month 2–3)
 
-#### 4.1 Admin Panel Hardening
+#### 4.1 Expanded Statistics
+- **Class-vs-Class analysis** Expand analysis to class versus class level. Highlight strong and weak points of classes to be used in preparing lessons
+- **Trend-Analysis** Deterministic calculation of strong and weak points over terms and years throughout all classes. Give tailored recommendations based on the results
+- **_Requirement_**: To make analysis even stronger, make sure that students have their track connected (VMBO-B, VMBO-K, VMBO-TL, HAVO, VWO) as well as their year (Junioren (groep 7, groep 8), Year 1 - 6 (Determine scale length based on the exam track))
+
+#### 4.2 Activity Dashboard
+- **Activity x Class grid** Make a grid showing all activities on the Y-axis, and all classes on the X-axis. Allow assigning from this view as well
+- **Per School Year Splitting** Split activities based on schoolyear and track (Year 1, 2, 3 etc). User-configurable
+- Formative like view: Use https://help.formative.com/en/articles/8206965-assign-or-present-activities to see what could be useful in this application's workflow
+
+#### 4.3 Admin Panel Hardening
 - **User Roles:** Expand teacher-only to admin/observer roles
 - **Data Retention:** Auto-purge old grades, GDPR deletion workflows
 - **Student Anonymisation:** Support for external/standardized assessments
 - **Audit Log:** Track all edits, exports, role changes
 - **Estimated effort:** 3–4 weeks
 
-#### 4.2 Magister SIS Integration
+#### 4.4 Magister SIS Integration
 - Bulk import students + classes from Dutch VO schools
 - Ongoing sync: add/retire students dynamically
 - Mock API testing for common scenarios
 - **Note:** Docstring present in codebase, validation needed
 - **Estimated effort:** 2–3 weeks
 
-#### 4.3 Self-Hosting Operations
+#### 4.5 Self-Hosting Operations
 - Validate & update HestiaCP & Virtualmin guides against latest Docker compose
 - Backup/restore automation with cross-version migration testing
 - Monitoring: CPU/memory alerts, Supabase quota tracking
@@ -233,8 +243,7 @@ Implemented across four merge waves (branch `feature/phase-3-efl-enhancements`):
 
 | Issue | Impact | Owner | Priority |
 |-------|--------|-------|----------|
-| e2e offline sync not tested locally (Docker unavailable at PR #128 write time) | Offline sync race conditions untested in CI | Dev | **HIGH** — confirm e2e passes post-merge |
-| Multi-device e2e specs (`18-multi-device-sync.spec.ts`) not yet run against a real Supabase stack — no Docker daemon in dev sandbox | Multi-device propagation/LWW/partition scenarios statically reviewed but unverified end-to-end | QA | **HIGH** — run `npm run db:start && npm run e2e:supabase` and merge `feat/multi-device-e2e` |
+|       |        |       |          |
 
 ---
 
@@ -249,18 +258,11 @@ Implemented across four merge waves (branch `feature/phase-3-efl-enhancements`):
 
 ## 🎓 Development Notes
 
-### For Contributors
-
-1. **Before merging PR #128:** Confirm e2e suite passes in CI with Docker stack
-2. **Branch `feat/multi-device-e2e`:** run `npm run db:start && npm run e2e:supabase` against a real local Supabase stack and merge once green
-3. **Month 1 Priority:** Stabilize sync infrastructure (Phase 2) before new EFL features
-4. **Tech Stack:** TypeScript + React; Supabase for optional cloud sync; Playwright for e2e
-
 ### Testing Standards
 
 - **Unit tests:** Vitest (target >90% coverage)
 - **E2E tests:** Playwright (spec-14 pattern for async operations)
-- **i18n:** Parity tests across EN, NL, FR, DE, ES locales
+- **i18n:** Parity tests across EN, NL, FR, DE, ES locales -> New Locales may be added, make sure to follow standards, and check if locale keys fit within the set UI/UX
 - **Accessibility:** axe-core in CI (WCAG 2.1 AA minimum)
 - **Performance:** Offline-first validation; sync latency benchmarks for > 100 rubrics
 
