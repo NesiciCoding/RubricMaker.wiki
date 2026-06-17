@@ -165,6 +165,8 @@ Implemented across four merge waves (branch `feature/phase-3-efl-enhancements`):
 
 ### Phase 4: Admin & School Operations (Month 2–3)
 
+**[PR #144](https://github.com/NesiciCoding/RubricMaker/pull/144)** — Admin hardening, audit log, CSV sync, student archive (merged 17 June 2026)
+
 #### 4.1 Expanded Statistics
 - **Class-vs-Class analysis** Expand analysis to class versus class level. Highlight strong and weak points of classes to be used in preparing lessons
 - **Trend-Analysis** Deterministic calculation of strong and weak points over terms and years throughout all classes. Give tailored recommendations based on the results
@@ -175,24 +177,24 @@ Implemented across four merge waves (branch `feature/phase-3-efl-enhancements`):
 - **Per School Year Splitting** Split activities based on schoolyear and track (Year 1, 2, 3 etc). User-configurable
 - Formative like view: Use https://help.formative.com/en/articles/8206965-assign-or-present-activities to see what could be useful in this application's workflow
 
-#### 4.3 Admin Panel Hardening
-- **User Roles:** Expand teacher-only to admin/observer roles
-- **Data Retention:** Auto-purge old grades, GDPR deletion workflows
-- **Student Anonymisation:** Support for external/standardized assessments
-- **Audit Log:** Track all edits, exports, role changes
+#### 4.3 Admin Panel Hardening ✅
+- **User Roles:** `user` → `teacher` rename; admin/observer roles in Supabase RLS (migration 036) ✅
+- **Data Retention:** pg_cron retention cleanup (admin 3yr / grade 1yr / export+auth 1mo) ✅
+- **Student Anonymisation:** Soft-delete archive with Restore + Anonymize actions; Admin → Archive tab ✅
+- **Audit Log:** `audit_logs` table (migration 037); `AuditLogger` wired to role changes, deletes, grade saves, rubric edits, exports, auth; Admin → Audit tab with category filter + CSV export ✅
 - **Estimated effort:** 3–4 weeks
 
-#### 4.4 Magister SIS Integration
-- Bulk import students + classes from Dutch VO schools
-- Ongoing sync: add/retire students dynamically
-- Mock API testing for common scenarios
-- **Note:** Docstring present in codebase, validation needed
-- **Estimated effort:** 2–3 weeks
+#### 4.4 Magister SIS Integration (partial)
+- ✅ CSV upsert + class sync: re-importing updates existing students by email; optional sync mode removes students not in the CSV (roster sync)
+- ⬜ Native Magister API integration: bulk import + dynamic ongoing sync
+- ⬜ Mock API testing for common scenarios
+- **Note:** CSV path is production-ready; Magister API requires a dedicated integration effort
+- **Estimated effort:** 2–3 weeks (remaining)
 
-#### 4.5 Self-Hosting Operations
-- Validate & update HestiaCP & Virtualmin guides against latest Docker compose
-- Backup/restore automation with cross-version migration testing
-- Monitoring: CPU/memory alerts, Supabase quota tracking
+#### 4.5 Self-Hosting Operations ✅
+- ✅ `docs/SELF_HOSTING_OPS.md`: backup/restore, upgrade path, resource sizing, pg_cron enablement, log rotation, troubleshooting
+- ✅ HestiaCP/Virtualmin deployment guides updated (PR #144)
+- ⬜ Monitoring: CPU/memory alerts, Supabase quota tracking
 - **Estimated effort:** 2 weeks
 
 ---
@@ -254,6 +256,13 @@ Implemented across four merge waves (branch `feature/phase-3-efl-enhancements`):
   - Theme bundles + tonal accent scales + Google Fonts export
   - Sync conflict resolution (LWW for rubrics)
 
+- **PR #144** — [Phase 4 — admin hardening, audit log, CSV sync, student archive](https://github.com/NesiciCoding/RubricMaker/pull/144)
+  - Role rename `user` → `teacher`; admin/observer RLS roles
+  - Audit log table + `AuditLogger` service; Admin → Audit tab
+  - CSV upsert + class sync; roster sync mode
+  - Student soft-delete archive with restore & anonymize; Admin → Archive tab
+  - Self-hosting ops guide (`docs/SELF_HOSTING_OPS.md`)
+
 ---
 
 ## 🎓 Development Notes
@@ -268,4 +277,4 @@ Implemented across four merge waves (branch `feature/phase-3-efl-enhancements`):
 
 ---
 
-*Last updated: 13 June 2026 (Phase 3 — EFL Classroom Enhancements — complete)*
+*Last updated: 17 June 2026 (Phase 4 — Admin hardening, audit log, CSV sync, student archive — 4.3 & 4.5 complete; 4.4 partial)*
