@@ -167,15 +167,23 @@ Implemented across four merge waves (branch `feature/phase-3-efl-enhancements`):
 
 **[PR #144](https://github.com/NesiciCoding/RubricMaker/pull/144)** — Admin hardening, audit log, CSV sync, student archive (merged 17 June 2026)
 
-#### 4.1 Expanded Statistics
-- **Class-vs-Class analysis** Expand analysis to class versus class level. Highlight strong and weak points of classes to be used in preparing lessons
-- **Trend-Analysis** Deterministic calculation of strong and weak points over terms and years throughout all classes. Give tailored recommendations based on the results
-- **_Requirement_**: To make analysis even stronger, make sure that students have their track connected (VMBO-B, VMBO-K, VMBO-TL, HAVO, VWO) as well as their year (Junioren (groep 7, groep 8), Year 1 - 6 (Determine scale length based on the exam track))
+#### 4.1 Expanded Statistics ✅
+Implemented in Statistics page — new "Compare" view mode + track/year filters.
+- ✅ **Class-vs-Class analysis** — Compare tab: select up to 4 classes, same rubric → grouped avg bar chart + per-criterion gap chart; class names and counts shown per cell
+- ✅ **Trend-Analysis** — Multi-class trend overlay (LineChart, one line per class, by rubric creation date)
+- ✅ **Tailored recommendations** — Collapsible "Insights" panel with rule-based tips: struggling class (<55% avg), weak criterion (≥15 pp below class avg), largest inter-class divergence (≥20 pp gap)
+- ✅ **Track + year filters** — Dropdowns filter the class selector in both Rubric and Compare modes using `Class.voTrack` (VMBO-BB/KB/TL, HAVO, VWO) and `Class.year` (already typed; no migration needed)
+- New utility: `src/utils/classComparisonAggregator.ts` (`compareClasses`, `buildMultiClassTrend`, `getInsights`)
+- New component: `src/components/Statistics/MultiClassTrendChart.tsx`
 
-#### 4.2 Activity Dashboard
-- **Activity x Class grid** Make a grid showing all activities on the Y-axis, and all classes on the X-axis. Allow assigning from this view as well
-- **Per School Year Splitting** Split activities based on schoolyear and track (Year 1, 2, 3 etc). User-configurable
-- Formative like view: Use https://help.formative.com/en/articles/8206965-assign-or-present-activities to see what could be useful in this application's workflow
+#### 4.2 Activity Dashboard ✅
+New page at `/activity-dashboard` (sidebar: LayoutGrid icon).
+- ✅ **Activity × Class grid** — Horizontally scrollable table; rows = Rubrics / Tests / Essays (section headers); columns = classes (filtered by year + track); sticky activity-name column
+- ✅ **Assign from view** — Rubric cell: Link/Unlink toggles `Class.rubricIds`; Essay cell: "Assign All" bulk-creates `EssayAssignment` for unenrolled students using the existing group template; Test cell: "Open" navigates to test builder (tests are URL-based, no pre-assign model)
+- ✅ **Count badges** — Each cell shows `submitted/total` students; green when > 0
+- ✅ **School year + track filter** — Same filter dropdowns as Statistics; scopes the column set
+- New page: `src/pages/ActivityDashboardPage.tsx`
+- New utility: `src/utils/activityDashboardAggregator.ts` (`getActivityRows`, `buildDashboardMatrix`)
 
 #### 4.3 Admin Panel Hardening ✅
 - **User Roles:** `user` → `teacher` rename; admin/observer roles in Supabase RLS (migration 036) ✅
@@ -277,4 +285,4 @@ Implemented across four merge waves (branch `feature/phase-3-efl-enhancements`):
 
 ---
 
-*Last updated: 17 June 2026 (Phase 4 — Admin hardening, audit log, CSV sync, student archive — 4.3 & 4.5 complete; 4.4 partial)*
+*Last updated: 17 June 2026 (Phase 4 — 4.1 Expanded Statistics ✅, 4.2 Activity Dashboard ✅, 4.3 Admin hardening ✅, 4.5 self-hosting docs ✅; 4.4 CSV sync partial)*
