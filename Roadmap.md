@@ -73,6 +73,15 @@ RubricMaker is an offline-first rubric creation and grading tool for educators. 
 - **LMS:** Canvas, Blackboard, Moodle (LTI 1.3)
 - **Data Feeds:** Clever CSV, OneRoster (for large districts)
 
+#### 6.4 Test Summary Export
+- **Strong/Weak Points:** Show strong and weak points for students
+- **Function Parity with Rubric Summary:** Follow the same export process, and formatting, only now focused at the tests
+
+#### 6.5 (Period) Report Card Improvement
+- **PDF and DOCX export:** PDF and DOCX export following the same methods as the rubric export
+- **Customizable layout and looks:** Document style can be changed, as well as included statistics and overviews. Makes sure that the teacher has full control of everything being shared
+- **One Document Export and Batch Document Export:** Have the option to export every report card in one massive document (based on selection) or as separate documents per students (named accordingly)
+
 ---
 
 ## 🔭 Future Roadmap: Phase 7 and beyond
