@@ -57,7 +57,7 @@ Example: `feat/voice-grading-nl` or `fix/export-pdf-unicode`.
   - Lint (`npm run lint`)
   - Tests with coverage (`npm run coverage`)
 - If your change affects the UI, include a screenshot or short screen recording in the PR description.
-- If your change adds a user-facing string, add the translation key to both `src/locales/en.json` and `src/locales/nl.json`.
+- If your change adds a user-facing string, add the translation key to **all five** locale files: `en.json`, `nl.json`, `fr.json`, `de.json`, `es.json`.
 
 ---
 
@@ -75,7 +75,7 @@ Example: `feat/voice-grading-nl` or `fix/export-pdf-unicode`.
 - All code is TypeScript. Avoid `any` — use proper types or generics.
 - No default `export default` for utilities — named exports only so IDE auto-import works reliably.
 - Keep components under ~300 lines. If a component grows beyond that, consider splitting out sub-components.
-- No inline styles. Use Tailwind utility classes (or the existing CSS modules if you're touching older files).
+- No CSS-in-JS library. Use inline `style` props referencing the existing global CSS custom properties (`--accent`, `--text`, `--bg-elevated`, etc.) so theming and dark/light mode keep working.
 - No comments explaining *what* the code does — only comments explaining *why* something non-obvious is done.
 
 ---
@@ -84,7 +84,7 @@ Example: `feat/voice-grading-nl` or `fix/export-pdf-unicode`.
 
 See [Internationalisation](Internationalisation) for a step-by-step guide to adding a new language or editing existing translations.
 
-If you spot a missing or incorrect translation in English or Dutch, you can fix it directly in `src/locales/en.json` or `src/locales/nl.json` and open a PR — no code changes needed.
+If you spot a missing or incorrect translation in any of the five locales, you can fix it directly in the corresponding `src/locales/*.json` file and open a PR — no code changes needed.
 
 ---
 

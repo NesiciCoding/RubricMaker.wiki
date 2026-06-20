@@ -63,6 +63,13 @@ src/
 │   ├── CommentBankPage.tsx
 │   ├── AttachmentsPage.tsx
 │   ├── SettingsPage.tsx
+│   ├── AdminPage.tsx        # Roles, integrations, archive, audit log
+│   ├── VocabularyDashboardPage.tsx
+│   ├── PeerReviewAnalyticsPage.tsx
+│   ├── ActivityDashboardPage.tsx
+│   ├── TestListPage.tsx / TestBuilderPage.tsx / StudentTestPage.tsx / TestResultsPage.tsx
+│   ├── EssayListPage.tsx / EssayBuilderPage.tsx
+│   ├── LiveMonitorPage.tsx
 │   └── ...
 │
 ├── context/
@@ -77,6 +84,9 @@ src/
 │   ├── standardsApi.ts       # Common Standards Project API client
 │   ├── microsoftGraph.ts     # Microsoft Graph API client
 │   ├── msalConfig.ts         # Azure MSAL configuration
+│   ├── mediaStore.ts         # IndexedDB blob store for speaking-session recordings
+│   ├── RecordingSync.ts      # Optional cloud sync of recordings to Supabase Storage
+│   ├── AuditLogger.ts        # Writes admin/grade/auth events to the audit_logs table
 │   └── database/             # Supabase sync layer
 │       ├── SupabaseAdapter.ts      # Raw Supabase client wrapper
 │       ├── StorageSync.ts          # Background sync singleton
@@ -100,6 +110,9 @@ src/
 │   ├── essayShareCode.ts     # Share code generation
 │   ├── studentShareCode.ts
 │   ├── nanoid.ts             # Unique ID generation
+│   ├── syncMerge.ts          # LWW + pending-queue conflict resolution for Supabase sync
+│   ├── contrastCheck.ts      # WCAG luminance/contrast-ratio audit (no dependency)
+│   ├── clozeParse.ts         # Parses {{cloze}} and [[hot-text]] test-question syntax
 │   └── ...
 │
 ├── types/
@@ -113,7 +126,10 @@ src/
 │
 └── locales/
     ├── en.json               # English UI strings
-    └── nl.json               # Dutch UI strings
+    ├── nl.json               # Dutch UI strings
+    ├── fr.json                # French UI strings
+    ├── de.json                # German UI strings
+    └── es.json                # Spanish UI strings
 ```
 
 ---
@@ -137,7 +153,7 @@ On every state change, `AppContext` writes the updated state to `localStorage` v
 
 ## Persistence layer
 
-`src/store/storage.ts` provides typed read/write functions over `localStorage`. Data is serialised as JSON. There is no migration system — structural changes require a manual backup/restore or a one-time migration function added to the startup path in `AppContext`.
+`src/store/storage.ts` provides typed read/write functions over `localStorage`. Data is serialised as JSON. There is no migration system on the localStorage side — structural changes require a manual backup/restore or a one-time migration function added to the startup path in `AppContext`. The Supabase schema, by contrast, does have a sequential migration system (`supabase/migrations/`, 40+ files as of June 2026) — see [Supabase Sync](Supabase-Sync).
 
 `localStorage` has a browser-imposed limit of roughly 5–10 MB. Large attachments (PDFs, images) stored as base64 can approach this limit quickly. The app warns the user when storage is running low.
 
@@ -180,10 +196,10 @@ All exports are generated entirely in the browser and downloaded via `file-saver
 
 | Layer | Library | Version |
 |---|---|---|
-| UI framework | React | 18.3 |
-| Language | TypeScript | 5.9 |
-| Build tool | Vite | 7 |
-| Routing | React Router | 6.22 |
+| UI framework | React | 19 |
+| Language | TypeScript | 6 (strict) |
+| Build tool | Vite | 8 |
+| Routing | React Router | 7 |
 | Rich-text editor | Tiptap | 3.23 |
 | Drag and drop | @hello-pangea/dnd | 18 |
 | Charts | Recharts | 2.12 |

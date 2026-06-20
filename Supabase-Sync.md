@@ -75,18 +75,24 @@ Go to [supabase.com](https://supabase.com) and create a new project.
 
 ### 2. Run the database migrations
 
-The four migration files in `supabase/migrations/` set up the full schema. Run them in order using the Supabase dashboard SQL editor, or push them via the CLI:
+The 40+ migration files in `supabase/migrations/` set up the full schema, applied sequentially. Run them in order using the Supabase dashboard SQL editor, or push them via the CLI:
 
 ```bash
 supabase db push --db-url "postgresql://postgres:<password>@<host>:5432/postgres"
 ```
 
+Key migrations (not exhaustive — see `supabase/migrations/` for the full sequential history):
+
 | Migration | What it does |
 |---|---|
-| `001_initial_schema.sql` | Creates all tables (`rubrics`, `students`, `classes`, `student_rubrics`, `attachments`, etc.) |
+| `001_initial_schema.sql` | Creates the core tables (`rubrics`, `students`, `classes`, `student_rubrics`, `attachments`, etc.) |
 | `002_rls_policies.sql` | Enables Row Level Security — each user can only read/write their own rows |
 | `003_storage_buckets.sql` | Creates the `attachments` and `templates` storage buckets with RLS |
 | `004_profile_trigger.sql` | Auto-creates a `profiles` row when a new auth user signs up |
+| `033_tests_tables.sql` | Tests, student test attempts, and proctoring tables |
+| `034_recordings_storage.sql` | Speaking-session recording storage bucket |
+| `037_rename_user_role_to_teacher.sql` | Renames the `user` role to `teacher`; adds `admin`/`observer` roles |
+| `038_audit_logs.sql` | Adds the `audit_logs` table backing Admin → Audit |
 
 ### 3. Connect the app
 
@@ -112,6 +118,11 @@ All tables follow the same pattern: `id` (text, primary key), `owner_id` (uuid, 
 | `grade_scales` | Custom grade scale definitions |
 | `comment_snippets` | Individual comment snippet entries |
 | `favorite_standards` | Saved CSP standard codes |
+| `tests` / `student_tests` | Test definitions and student attempts/results |
+| `essay_assignments` | Standalone essay-workspace assignments and templates |
+| `audit_logs` | Admin/grade/auth event log (Admin → Audit) |
+
+Recordings (speaking sessions) are stored as blobs in Supabase Storage, not in a `jsonb` table — see `mediaStore.ts` / `RecordingSync.ts` in [Architecture](Architecture).
 
 ---
 

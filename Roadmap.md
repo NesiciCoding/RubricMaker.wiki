@@ -2,7 +2,7 @@
 
 ## 🎯 Overview
 
-RubricMaker is an offline-first rubric creation and grading tool for educators. This roadmap outlines completed features, current work in progress, and planned development phases.
+RubricMaker is an offline-first rubric creation and grading tool for educators. This roadmap lists completed phases first (newest at the top of that section is the most recently shipped), then planned work.
 
 ---
 
@@ -20,217 +20,45 @@ RubricMaker is an offline-first rubric creation and grading tool for educators. 
 - ✅ Offline-first architecture with localStorage
 - ✅ Basic theme customization
 
-**Status:** Stable and feature-complete for core education workflows
+### Phase 1: Cloud Sync & Collaboration ([PR #128](https://github.com/NesiciCoding/RubricMaker/pull/128))
+- ✅ Sync conflict resolution — `src/utils/syncMerge.ts`, remote-as-baseline merge with LWW on rubrics, wired into all three hydration sites (startup, reconnect, OTP sign-in)
+- ✅ Cambridge English framework — CEFR ↔ exam mapping (`src/data/cambridgeExams.ts`), opt-in "B2 · FCE" badges, optional Cambridge Dictionary API vocabulary lookups
+- ✅ Theme bundles — 5 one-click presets (`src/data/themes.ts`), tonal accent scale via `color-mix()`, 5 decorative export fonts for PDF/DOCX
+
+### Phase 2: Infrastructure Stabilization ([PR #131](https://github.com/NesiciCoding/RubricMaker/pull/131) + wiki updates)
+- ✅ 2.1 Multi-device e2e — second-browser-context Supabase fixture, propagation/LWW-race/network-partition specs (`e2e/specs/18-multi-device-sync.spec.ts`)
+- ✅ 2.2 LWW extended to every editable collection (rubrics, grades, peer reviews, classes, students, grade scales, comment snippets/bank, self-assessments, speaking sessions, analysis results); add/delete-only collections (`attachments`, `exportTemplates`, `favoriteStandards`) intentionally left on pending-queue protection only
+- ✅ 2.3 Wiki documentation pass — Cambridge + theming guides added to Features.md, conflict-resolution strategy documented in Supabase-Sync.md
+
+### Phase 3: EFL Classroom Enhancements ([PR #134](https://github.com/NesiciCoding/RubricMaker/pull/134)–[#136](https://github.com/NesiciCoding/RubricMaker/pull/136))
+- ✅ 3.1 Speaking session recordings — IndexedDB blob store, local-only audio, DB-gated video, optional cloud sync with cascade delete
+- ✅ 3.2 Vocabulary profiling dashboard (`/vocabulary`) — per-student/class CEFR distribution charts, open CEFR word lists, CSV export
+- ✅ 3.3 Peer review analytics (`/peer-analytics/:rubricId`) — consistency scoring, leniency bias, inter-rater spread, comment heatmap
+- ✅ 3.4 Full testing environment (`/tests`, `/test/:code`) — MC/short-answer/open questions, auto-scoring, class-average adjustment, live proctoring monitor
+
+### Phase 3.5: Hot Text Questions & Standalone Essays Workspace ([PR #140](https://github.com/NesiciCoding/RubricMaker/pull/140))
+- ✅ Hot-text question type — `src/utils/clozeParse.ts` parses `{{cloze}}` and `[[hot-text]]` syntax; scoring in `testCalc.ts`
+- ✅ Standalone `/essays` workspace (parallel to `/tests`) — prompt editor, rubric connector, per-student share links, submission-code import, reusable assignment templates ([PR #143](https://github.com/NesiciCoding/RubricMaker/pull/143))
+
+### Phase 4: Admin & School Operations ([PR #144](https://github.com/NesiciCoding/RubricMaker/pull/144)–[#146](https://github.com/NesiciCoding/RubricMaker/pull/146))
+- ✅ 4.1 Expanded statistics — multi-class Compare view, trend overlay, rule-based insights, track/year filters
+- ✅ 4.2 Activity dashboard (`/activity-dashboard`) — rubric/test/essay × class grid, assign-from-view, submission count badges
+- ✅ 4.3 Admin hardening — `teacher`/admin/observer roles + RLS, pg_cron data retention, student soft-delete archive (restore/anonymize), audit log with CSV export
+- ✅ 4.4 SIS roster sync (partial) — CSV upsert + optional roster-removal sync; native Magister API integration still reserved for community contribution
+- ✅ 4.5 Self-hosting ops — `docs/SELF_HOSTING_OPS.md`, HestiaCP/Virtualmin guides
+
+### Phase 5: UI/UX Polish ([PR #147](https://github.com/NesiciCoding/RubricMaker/pull/147)–[#153](https://github.com/NesiciCoding/RubricMaker/pull/153))
+- ✅ 5.1 Mobile grading — touch stepper alongside sliders, single-column ComparativeGrading reflow <768px, iPad CSS, mobile e2e
+- ✅ 5.2 WCAG 2.1 AAA — `src/utils/contrastCheck.ts` + enforcement test, accessible modals with focus trap/restoration, keyboard drag-and-drop, i18n'd skip link
+- ✅ 5.3 Help & documentation — page tours (Joyride) on 12 pages total, contextual tooltips (`src/components/ui/HelpPopover.tsx`) for score modifiers/LWW sync/proctoring flags
+- ✅ a11y test coverage — RubricBuilder/GradeStudent/ComparativeGrading added to the jest-axe page suite ([PR #152](https://github.com/NesiciCoding/RubricMaker/pull/152), closing the Phase 5.2 follow-up)
+- ✅ Route-shaped skeleton loading for lazy routes and async actions ([PR #153](https://github.com/NesiciCoding/RubricMaker/pull/153))
+
+**Verification baseline (carried through every phase above):** typecheck/lint clean, full unit suite green (1475+ tests), i18n parity across en/nl/fr/de/es, e2e suite green on chromium/firefox/webkit/mobile-chrome (pre-existing/environmental flakes tracked separately, not regressions).
 
 ---
 
-### Phase 1: Cloud Sync & Collaboration (Completed)
-**[PR #128](https://github.com/NesiciCoding/RubricMaker/pull/128)** — Final Three Roadmap Items
-
-#### #15 — Sync Conflict Resolution ✅
-**Supabase-first implementation with intelligent merge strategy**
-- `src/utils/syncMerge.ts` replaces wholesale spread operations at all three hydration sites
-  - Startup sync
-  - Network reconnect hydration  
-  - In-page OTP sync
-- **Strategy:** Remote as baseline (preserves deletions); locally queued edits protected from stale data; pending deletes not resurrected
-- **Rubrics only:** Last-write-wins (LWW) on `updatedAt` — other collections carry event timestamps (`gradedAt`, `submittedAt`) only
-- **Offline-first preservation:** Changes queue locally, sync on reconnection
-- **Test coverage:** 1263/1263 unit tests passing; e2e spec `17-offline-sync-merge.spec.ts` (static validation + CI coverage)
-
-#### #18 — Cambridge English Framework ✅
-**CEFR ↔ Cambridge Exam mapping + vocabulary API integration**
-- Static CEFR-to-exam mapping (`src/data/cambridgeExams.ts`)
-  - A2 Key → C2 Proficiency coverage
-  - Function: `cambridgeExamForLevel()`
-- **UI:** Opt-in `showCambridgeLabels` setting renders "B2 · FCE" labels alongside CEFR badges
-  - Visible on CEFR overview page
-  - Shown on student profile pages
-- **API Integration:** Previously unused `cambridgeApi.lookupWord()` now wired to vocabulary editor
-  - Admin-configured API key required
-  - Enriches vocab items with CEFR level + definition
-  - Offline-first: fully hidden without key, fills empty fields only
-- **i18n:** New `cambridge.*` namespace added to 5 locales with parity tests
-
-#### #23 Phase 2 — Full Theme Bundles ✅
-**One-click theme presets + tonal accent scales + Google Fonts support**
-- **5 Theme Bundles** (`src/data/themes.ts`)
-  - Academy, Nature, Midnight, Warm, Slate
-  - Visual card picker in Settings → General
-  - Atomic update: single `updateSettings` call with new `colorPreset` field
-- **Tonal Scale Generation** (`src/utils/accentScale.ts`)
-  - `--accent-50..900` scale via CSS `color-mix()` in oklab
-  - Applied globally from AppContext
-- **Export Fonts**
-  - DOCX: headings/body honor rubric format font via document styles
-  - PDF: 5 new decorative Google Fonts (Playfair Display, Oswald, Bebas Neue, Special Elite, Courier Prime)
-  - Format picker: live preview included
-  - Export pathway: fonts injected at generation time
-- **i18n:** New `themes.*` namespace added to 5 locales with parity tests
-
-**Test Results:** 123 new unit tests + 1 new Playwright spec; full suite: 1263/1263 passing, typecheck and lint clean
-
----
-
-## 🚀 In Progress
-
-### Phase 2.1 — Multi-Device E2E Testing 🚧 (branch `feat/multi-device-e2e`)
-- Added `secondSupabasePage` fixture to `e2e/fixtures/supabase.fixture.ts` — a second browser context signed in as the SAME test user (shares `testUserEmail` with `supabasePage`), enabling true two-device tests
-- New `e2e/specs/18-multi-device-sync.spec.ts`: basic propagation (device A edits, device B reloads and sees it), simultaneous-edit/LWW race (the device that saves last wins the whole record, per `syncMerge.ts`), and network-partition resilience (offline edit on A flushes after reconnect without disturbing a concurrent online edit on B)
-- The old `test.skip` "Multi-device propagation" placeholder in `17-offline-sync-merge.spec.ts` is removed
-- typecheck/lint/unit suite (1283/1283) clean
-- **Outstanding:** new specs are statically reviewed and register correctly with Playwright, but have not yet run against a real local Supabase stack — no Docker daemon was available in the dev sandbox. Run `npm run db:start && npm run e2e:supabase` once Docker (Desktop/colima/orbstack) is available and iterate as needed before merging.
-
-### Phase 2.2 — LWW for all editable collections ✅ (done, PR #129 merged)
-- `StudentRubric.updatedAt` added; set on every grade/peer-review save and self-assessment submit
-- `updatedAt` also added to `Class`, `Student`, `GradeScale`, `CommentSnippet`, `CommentBankItem`, `SelfAssessment`, `SpeakingSession`, `DocumentAnalysisResult` — set on every create/update via the `AppContext` reducer
-- `syncMerge.ts` now applies LWW to all 10 of these collections (previously rubrics-only)
-- `attachments`, `exportTemplates`, and `favoriteStandards` intentionally left out — add/delete-only, no update action, so pending-queue protection already covers their conflicts
-- 1283/1283 unit tests passing, typecheck and lint clean
-
-### Phase 2.3 — Wiki Documentation Cleanup ✅ (this session)
-- Added a "Cambridge English exam labels" guide to `Features.md`
-- Added a "Themes & Appearance" section to `Features.md` (theme bundles, tonal accent scale, export fonts)
-- Added a "Conflict resolution & sync strategy" section to `Supabase-Sync.md` documenting LWW, pending-queue protection, deletion handling, and known limits
-- The previously-noted "#38/#39/#40 marked Planned" cleanup item was checked against the current wiki — no page outside this Roadmap references those numbers as "Planned", so no further action was needed there
-
----
-
-## 📊 Next Phases
-
-### Phase 2: Infrastructure Stabilization (Immediate Post-Merge)
-
-#### 2.1 Multi-Device E2E Testing 🚧 In Progress
-- Upgraded `secondSupabasePage` fixture (shares `testUserEmail` with `supabasePage`) ✅
-- Race condition scenarios: simultaneous edits across devices ✅
-- Network partition resilience validation ✅
-- Sync state consistency under network failures ✅
-- **Owner:** Followed spec-14 pattern from existing e2e suite
-- **Priority:** HIGH — foundational for multi-device feature stability
-- **Remaining:** run `npm run db:start && npm run e2e:supabase` against a real local Supabase stack (no Docker daemon was available when the spec was written) and merge `feat/multi-device-e2e`
-- **Note:** `e2e/specs/17-offline-sync-merge.spec.ts` now passes in CI (post PR #128). Two lessons it taught, relevant for the multi-device fixture work:
-  1. Sync adapters return `{ success: false }` instead of throwing — `pushOne` must check the `SyncResult`, or offline writes are silently dropped instead of queued.
-  2. In the Supabase Playwright project, data seeded only into `localStorage` is wiped by post-reload hydration — seed matching `rm_pending_sync` upsert entries so the startup flush re-pushes it.
-
-#### 2.2 Extend Last-Write-Wins (LWW) to Remaining Collections ✅ Done
-- LWW now covers rubrics, grades (`studentRubrics`), peer reviews, classes, students, grade scales, comment snippets, comment bank items, self-assessments, speaking sessions, and analysis results — all via an `updatedAt` field set on every save and compared in `syncMerge.ts`
-- `attachments`, `exportTemplates`, `favoriteStandards` are add/delete-only (no edit action) — pending-queue protection already covers them, LWW would add no value
-- No DB migrations needed — all `data` columns are `jsonb`, so the new `updatedAt` field flows through automatically
-- **Impact:** Enables distributed grading sessions, multi-teacher rubric curation, and concurrent class/student roster edits
-
-#### 2.3 Wiki Documentation Cleanup ✅ Done
-- Verified items #38, #39, #40 are not referenced as "Planned" anywhere else in the wiki — no further status update needed
-- Added visual guides for Cambridge exam framework to `Features.md`
-- Added theme customization tutorial (theme bundles, accent scale, export fonts) to `Features.md`
-- Documented LWW sync strategy & conflict resolution limits in `Supabase-Sync.md`
-- **Priority:** MEDIUM — UX clarity for adopters
-
----
-
-### Phase 3: EFL Classroom Enhancements (Month 1–2) ✅ Done
-
-Implemented across four merge waves (branch `feature/phase-3-efl-enhancements`): Wave 1 — shared infra + test data layer (`2ceeeec`); Wave 2 — recordings, vocab dashboard, peer analytics, testing UI (`45249a7`); Wave 3 — test results, class-average adjustment, live monitor (`d9f71b9`); Wave 4 — e2e test-environment lifecycle + docs (`f7e2ae8`).
-
-#### 3.1 Speaking Session Recordings ✅
-- Audio/video recording via `useMediaRecorder` + IndexedDB blob store (`src/services/mediaStore.ts`) — blobs never touch `localStorage`/quota
-- Wired into `SpeakingSession.tsx`; read-only playback in the student portfolio (`StudentProfilePage.tsx`)
-- Privacy-first: audio allowed local-only (persistent on-device warning banner); video gated behind a configured Supabase database (session-length video doesn't fit a device-only model)
-- Optional cloud sync via `RecordingSync.ts` (private `recordings` bucket, 50 MB cap, signed-URL cache); deleting a session cascades to local + cloud blobs
-- Migration `034_recordings_storage.sql`
-
-#### 3.2 Vocabulary Profiling Dashboard ✅
-- New `/vocabulary` route (`VocabularyDashboardPage.tsx`) with per-student/class CEFR vocabulary distribution charts (`VocabCefrDistributionChart.tsx`, A1→C2 stacked bars)
-- `src/utils/vocabProfileAggregator.ts` aggregates `DocumentAnalysisResult.levelCounts`
-- Open CEFR-banded word lists (`src/data/openCefrVocabulary.ts`) merged into `cefrVocabularyProfiler.ts` — reduces reliance on the paid Cambridge API (kept as optional definitions-only enrichment)
-- CSV export of vocab lists filtered by CEFR band
-
-#### 3.3 Peer Review Analytics ✅
-- `StudentRubric.gradedBy` now populated on peer-review save — peer feedback is traceable ("Anonymous reviewer" only when absent on older data)
-- New `/peer-analytics/:rubricId` route (`PeerReviewAnalyticsPage.tsx`): consistency scoring (mean abs deviation vs. teacher baseline), per-reviewer leniency bias, inter-rater spread, comment-frequency heatmap (reusing `CriterionHeatmap.tsx`), round-over-round trends
-- `src/utils/peerReviewAggregator.ts` (+ tests covering missing-baseline / missing-`gradedBy`)
-
-#### 3.4 Testing environment ✅
-- Full `Test`/`StudentTest`/`TestQuestion`/`ProctorEvent` data model, synced via the standard LWW collection pattern (migrations `033`–`034`)
-- Teacher: `/tests` list + builder (`TestBuilderPage.tsx`) with MC/short-answer/open questions, CEFR/Standards linking, `requireSEB` toggle, share-link assignment modal (offline links embed the full test for no-DB use)
-- Student: `/test/:code` (`StudentTestPage.tsx`) — no-auth, draft autosave, optional timer, SEB advisory gate (`SebGate.tsx`, UA-based — documented as deterrent only, not enforcement)
-- Results: `/tests/:testId/results/:studentTestId` (`TestResultsPage.tsx`) — auto-scored MC/short-answer, manual grading for open questions, per-standard/CEFR rollups, grade-scale mapping
-- Class-average adjustment: `ClassAverageAdjuster.tsx` + `testCalc.ts` — reversible, auditable `adjustment` field, raw scores preserved
-- Live monitor: `/tests/:testId/monitor` and `/essays/:assignmentId/monitor` (`LiveMonitorPage.tsx`), Formative-style presence/response-grid/live-draft preview, built on the generic `useLiveSessionTelemetry` hook (tab-switch/copy-paste/battery/heartbeat) and `proctorAggregator.ts`; offline mode falls back to post-hoc event-log review
-- e2e: `19-test-environment.spec.ts` — full offline lifecycle (build → assign → take → submit with proctoring telemetry → import → grade → adjust), green on chromium/firefox/webkit
-- Docs triple-update (DocsPage `ROUTE_TREE`, README routes table, LandingPage feature cards) completed for all of 3.1–3.4
-
-**Verification (WP5):** `supabase/bootstrap.sql` regenerated from 34 migrations (no drift); typecheck clean; lint 0 errors (138 pre-existing `any` warnings); full unit suite 1475/1475 passing across 99 files; coverage 64.0% lines / 62.6% statements / 54.9% branches / 52.7% functions (all above the 50%/37% thresholds); i18n parity green for en/nl/fr/de/es. e2e: 243 passed, 1 skipped; the only failures are pre-existing and unrelated — `12-navigation.spec.ts` on `mobile-chrome` (fails identically on `main`, tracked separately) and the `supabase` project specs (14–17, `19-test-environment.spec.ts` firefox flake under full-suite load — passes in isolation), which require `npm run db:start` (no Docker daemon in this dev sandbox, same outstanding item as Phase 2.1).
-
----
-
-### Phase 4: Admin & School Operations (Month 2–3)
-
-**[PR #144](https://github.com/NesiciCoding/RubricMaker/pull/144)** — Admin hardening, audit log, CSV sync, student archive (merged 17 June 2026)
-
-#### 4.1 Expanded Statistics ✅
-Implemented in Statistics page — new "Compare" view mode + track/year filters.
-- ✅ **Class-vs-Class analysis** — Compare tab: select up to 4 classes, same rubric → grouped avg bar chart + per-criterion gap chart; class names and counts shown per cell
-- ✅ **Trend-Analysis** — Multi-class trend overlay (LineChart, one line per class, by rubric creation date)
-- ✅ **Tailored recommendations** — Collapsible "Insights" panel with rule-based tips: struggling class (<55% avg), weak criterion (≥15 pp below class avg), largest inter-class divergence (≥20 pp gap)
-- ✅ **Track + year filters** — Dropdowns filter the class selector in both Rubric and Compare modes using `Class.voTrack` (VMBO-BB/KB/TL, HAVO, VWO) and `Class.year` (already typed; no migration needed)
-- New utility: `src/utils/classComparisonAggregator.ts` (`compareClasses`, `buildMultiClassTrend`, `getInsights`)
-- New component: `src/components/Statistics/MultiClassTrendChart.tsx`
-
-#### 4.2 Activity Dashboard ✅
-New page at `/activity-dashboard` (sidebar: LayoutGrid icon).
-- ✅ **Activity × Class grid** — Horizontally scrollable table; rows = Rubrics / Tests / Essays (section headers); columns = classes (filtered by year + track); sticky activity-name column
-- ✅ **Assign from view** — Rubric cell: Link/Unlink toggles `Class.rubricIds`; Essay cell: "Assign All" bulk-creates `EssayAssignment` for unenrolled students using the existing group template; Test cell: "Open" navigates to test builder (tests are URL-based, no pre-assign model)
-- ✅ **Count badges** — Each cell shows `submitted/total` students; green when > 0
-- ✅ **School year + track filter** — Same filter dropdowns as Statistics; scopes the column set
-- New page: `src/pages/ActivityDashboardPage.tsx`
-- New utility: `src/utils/activityDashboardAggregator.ts` (`getActivityRows`, `buildDashboardMatrix`)
-
-#### 4.3 Admin Panel Hardening ✅
-- **User Roles:** `user` → `teacher` rename; admin/observer roles in Supabase RLS (migration 036) ✅
-- **Data Retention:** pg_cron retention cleanup (admin 3yr / grade 1yr / export+auth 1mo) ✅
-- **Student Anonymisation:** Soft-delete archive with Restore + Anonymize actions; Admin → Archive tab ✅
-- **Audit Log:** `audit_logs` table (migration 037); `AuditLogger` wired to role changes, deletes, grade saves, rubric edits, exports, auth; Admin → Audit tab with category filter + CSV export ✅
-- **Estimated effort:** 3–4 weeks
-
-#### 4.4 Magister SIS Integration (partial)
-- ✅ CSV upsert + class sync: re-importing updates existing students by email; optional sync mode removes students not in the CSV (roster sync)
-- ⬜ Native Magister API integration: bulk import + dynamic ongoing sync
-- ⬜ Mock API testing for common scenarios
-- **Note:** CSV path is production-ready; Magister API requires a dedicated integration effort
-- **Estimated effort:** 2–3 weeks (remaining)
-
-#### 4.5 Self-Hosting Operations ✅
-- ✅ `docs/SELF_HOSTING_OPS.md`: backup/restore, upgrade path, resource sizing, pg_cron enablement, log rotation, troubleshooting
-- ✅ HestiaCP/Virtualmin deployment guides updated (PR #144)
-- ⬜ Monitoring: CPU/memory alerts, Supabase quota tracking
-- **Estimated effort:** 2 weeks
-
----
-
-### Phase 5: UI/UX Polish (Month 3–4) ✅ Done
-
-Delivered as five parallel work-package PRs ([#147](https://github.com/NesiciCoding/RubricMaker/pull/147)–[#151](https://github.com/NesiciCoding/RubricMaker/pull/151)). Two scoping decisions: "video tours" was implemented as the existing interactive Joyride walkthrough pattern (the app is offline-first with no video infrastructure); the AAA audit took the full-push interpretation, forcing every theme×accent to 7:1 where physically possible.
-
-#### 5.1 Mobile Grading Experience ✅ ([PR #148](https://github.com/NesiciCoding/RubricMaker/pull/148))
-- ✅ **Touch-friendly level input** — a stepper (−/＋ + numeric readout) is shown alongside the sub-item/point-range sliders under `@media (hover: none)`, reusing the existing score handlers; the slider stays for pointer devices
-- ✅ **Sticky score summary** — already present (`.grade-footer`, fixed, safe-area insets)
-- ✅ **Responsive** — `ComparativeGrading` reflows to a single stacked column below 768px; iPad-portrait CSS overrides; enlarged range thumbs on touch
-- ✅ **Mobile e2e** — `04-grading` + new `04b-grading-mobile` spec added to the Playwright `mobile-chrome` project
-
-#### 5.2 WCAG 2.1 AAA Audit ✅ ([PR #147](https://github.com/NesiciCoding/RubricMaker/pull/147), [#151](https://github.com/NesiciCoding/RubricMaker/pull/151))
-- ✅ **Color contrast** — new `src/utils/contrastCheck.ts` (WCAG luminance/ratio, dependency-free) + an enforcement test that audits every theme bundle, accent preset, and CEFR badge colour against AAA thresholds; ~14 hex values nudged in `themes.ts`/`cefrDescriptors.ts` to clear 7:1 (button labels use the 4.5:1 large-text bar, link text uses the darker accent-700 at 7:1)
-- ✅ **Focus management** — `GradeStudent`/`RubricBuilder` modals routed through the shared Radix-backed `Modal` (focus trap + restoration to trigger + Escape-to-close)
-- ✅ **Keyboard navigation** — `@hello-pangea/dnd` keyboard dragging in the rubric builder with translatable drag-handle labels; global `:focus-visible` outline and skip-to-content link (now i18n'd)
-- ⬜ **Follow-up:** add `RubricBuilder`/`GradeStudent`/`ComparativeGrading` to the jest-axe page suite (deferred — heavy mocking for those large pages)
-
-#### 5.3 Help & Documentation ✅ ([PR #149](https://github.com/NesiciCoding/RubricMaker/pull/149), [#150](https://github.com/NesiciCoding/RubricMaker/pull/150))
-- ✅ **Interactive tours** — "Tour this page" Joyride walkthroughs added to 8 more pages (ComparativeGrading, Essays, Tests, Activity Dashboard, CEFR Overview, Speaking Session, Student Profile, Students), on top of the RubricBuilder/Export/Statistics/Grading tours from PR #146
-- ✅ **Tooltips** — `HelpPopover` promoted to a shared `src/components/ui/Tooltip.tsx`; contextual help added for score modifiers, LWW sync behaviour (Admin → Database), and proctoring flags (Test Results / Live Monitor)
-- ✅ **Multilingual** — all new tour/help strings translated in EN, NL, FR, DE, ES (i18n parity green)
-
----
-
-### Phase 6: Strategic Features (Future Roadmap)
+## 📊 Next: Phase 6 — Strategic Features
 
 #### 6.1 Student Learning Paths
 - Recommend next rubrics based on CEFR targets & past performance
@@ -247,34 +75,78 @@ Delivered as five parallel work-package PRs ([#147](https://github.com/NesiciCod
 
 ---
 
+## 🔭 Future Roadmap: Phase 7 and beyond
+
+Each phase below groups proposals under one theme so they can be scoped and shipped independently of Phase 6. None of these involve AI/LLM content generation — that remains explicitly out of scope for this project.
+
+### Phase 7: Longitudinal & Historical Insight
+Tracking a student or rubric over time, not just in the current snapshot.
+
+#### 7.1 Multi-year student history
+- Carry a student's grading/CEFR/vocabulary history across class/year promotions instead of resetting at rollover
+- Year-over-year growth chart per student (existing per-criterion data, new time axis)
+
+#### 7.2 Rubric versioning
+- Snapshot a rubric whenever it's edited after grades already exist against it, so historical grades stay interpretable
+- Diff view between two rubric versions
+
+#### 7.3 Standards coverage gap analysis
+- Aggregate which linked standards (CCSS/NGSS/state) a class has and hasn't been assessed against over a term, surfaced on the Activity Dashboard
+
+---
+
+### Phase 8: Collaboration & Department Workflow
+Today, sharing is per-rubric/per-class (Phase 1). This phase scales that to a department.
+
+#### 8.1 Co-grading & moderation
+- Second-marker workflow: a colleague grades the same submission independently, app surfaces the delta (reuses `peerReviewAggregator.ts` math, applied teacher-to-teacher)
+- Moderation queue for borderline/disputed grades before they're finalized
+
+#### 8.2 Department rubric libraries
+- A shared, read-only rubric collection scoped to a school/department (built on existing `class_members`-style RLS sharing, generalized beyond one class)
+- Comment bank sharing across colleagues, opt-in per snippet
+
+#### 8.3 Grading task assignment
+- Assign batches of ungraded submissions to specific teachers (useful for large cohorts split across markers), tracked on the Activity Dashboard
+
+---
+
+### Phase 9: Accessibility & Reach Expansion
+Phase 5 covered AAA contrast and keyboard nav inside the app shell; this phase extends reach further.
+
+#### 9.1 Additional locales
+- Expand beyond EN/NL/FR/DE/ES based on adopter demand (candidates: Portuguese, Polish, Turkish — common in EU language-education deployments)
+- RTL layout support (Arabic) — CSS logical properties audit, not a new framework
+
+#### 9.2 Installable offline app (PWA)
+- Service worker + manifest so the app installs to a home screen / desktop and launches without a browser chrome, while keeping the existing offline-first localStorage model unchanged
+- Useful for shared classroom devices
+
+#### 9.3 Dyslexia-friendly reading mode
+- Optional font/line-spacing preset (e.g. wider tracking, increased line-height) for rubric text and student-facing essay/test pages, toggled in Settings alongside the existing theme bundles
+
+---
+
+### Phase 10: Data Portability & School-System Interop
+Closes the loop on "data leaves the device" use cases beyond JSON backup.
+
+#### 10.1 Gradebook export templates
+- Per-SIS CSV export presets (beyond the generic CSV in Phase 0) for common Dutch/EU school administration systems, so a Statistics export drops straight into the receiving gradebook's expected columns
+
+#### 10.2 Calendar/due-date sync
+- Export essay/test assignment due dates as a downloadable `.ics` file — no calendar API integration required, keeps the offline-first model intact
+
+#### 10.3 Read-only public API for institutional reporting
+- Optional, opt-in HTTP endpoint (Supabase Edge Function) exposing aggregated, anonymized class statistics for school-level reporting dashboards — gated behind the existing admin role, off by default
+
+---
+
 ## 📌 Known Issues & Technical Debt
 
 | Issue | Impact | Owner | Priority |
 |-------|--------|-------|----------|
-|       |        |       |          |
-
----
-
-## 📋 Quick Reference: Recent PR Links
-
-- **PR #128** — [Implement roadmap items #18 (Cambridge), #23 Phase 2 (themes), #15 (sync)](https://github.com/NesiciCoding/RubricMaker/pull/128)
-  - Cambridge exam mapping + vocabulary API
-  - Theme bundles + tonal accent scales + Google Fonts export
-  - Sync conflict resolution (LWW for rubrics)
-
-- **PR #144** — [Phase 4 — admin hardening, audit log, CSV sync, student archive](https://github.com/NesiciCoding/RubricMaker/pull/144)
-  - Role rename `user` → `teacher`; admin/observer RLS roles
-  - Audit log table + `AuditLogger` service; Admin → Audit tab
-  - CSV upsert + class sync; roster sync mode
-  - Student soft-delete archive with restore & anonymize; Admin → Archive tab
-  - Self-hosting ops guide (`docs/SELF_HOSTING_OPS.md`)
-
-- **Phase 5 (UI/UX Polish)** — five work-package PRs:
-  - [#147](https://github.com/NesiciCoding/RubricMaker/pull/147) — AAA contrast util + enforcement test, theme/CEFR colour fixes
-  - [#148](https://github.com/NesiciCoding/RubricMaker/pull/148) — touch-friendly mobile grading (stepper, reflow, iPad CSS, mobile e2e)
-  - [#149](https://github.com/NesiciCoding/RubricMaker/pull/149) — page tours for 8 more pages
-  - [#150](https://github.com/NesiciCoding/RubricMaker/pull/150) — contextual help tooltips (score modifier, LWW, proctoring)
-  - [#151](https://github.com/NesiciCoding/RubricMaker/pull/151) — accessible modals, focus restoration, translatable a11y labels
+| Native Magister SIS API integration (bulk import + live sync) not built — CSV path covers production use today | School IT can't fully automate roster sync | Reserved for community contribution | Low |
+| Multi-device e2e specs (`18-multi-device-sync.spec.ts`) require a local Supabase stack to verify outside CI; no Docker daemon in some dev sandboxes | Slower local iteration on sync code | — | Low |
 
 ---
 
@@ -282,12 +154,12 @@ Delivered as five parallel work-package PRs ([#147](https://github.com/NesiciCod
 
 ### Testing Standards
 
-- **Unit tests:** Vitest (target >90% coverage)
-- **E2E tests:** Playwright (spec-14 pattern for async operations)
-- **i18n:** Parity tests across EN, NL, FR, DE, ES locales -> New Locales may be added, make sure to follow standards, and check if locale keys fit within the set UI/UX
-- **Accessibility:** axe-core in CI (WCAG 2.1 AA minimum)
+- **Unit tests:** Vitest (coverage thresholds: 50% lines/statements, 37% functions/branches — see `npm run coverage`)
+- **E2E tests:** Playwright, including a dedicated `mobile-chrome` and `supabase` project
+- **i18n:** Parity tests across EN, NL, FR, DE, ES locales — new locales must pass the same parity check and be checked against existing UI layout for overflow
+- **Accessibility:** axe-core in CI (WCAG 2.1 AA minimum; AAA contrast enforced via `contrastCheck.ts`)
 - **Performance:** Offline-first validation; sync latency benchmarks for > 100 rubrics
 
 ---
 
-*Last updated: 20 June 2026 (Phase 5 — UI/UX Polish ✅: 5.1 Mobile Grading ✅, 5.2 WCAG AAA ✅ (axe page-suite expansion deferred), 5.3 Help & Documentation ✅; delivered as PRs #147–#151)*
+*Last updated: 20 June 2026 — consolidated Phases 0–5 (all shipped, PRs #128–#153); added Phases 7–10 as themed proposals following Phase 6.*

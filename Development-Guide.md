@@ -95,7 +95,7 @@ src/
 ├── utils/         # Pure utility functions (grade calc, PDF/DOCX export, OCR)
 ├── types/         # Shared TypeScript type definitions
 ├── data/          # Static data (CEFR descriptors, VO tracks, templates)
-└── locales/       # i18n translation files (en.json, nl.json)
+└── locales/       # i18n translation files (en, nl, fr, de, es)
 ```
 
 See [Architecture](Architecture) for a detailed breakdown.
@@ -155,4 +155,4 @@ All application state lives in `AppContext` (`src/context/AppContext.tsx`). It r
 1. Create `src/pages/MyPage.tsx`.
 2. Add the route in `src/App.tsx` inside the `<Routes>` block.
 3. Add a navigation entry in `src/components/Layout/Sidebar.tsx` (and optionally `Topbar.tsx`).
-4. Add translation keys for the page title and any UI strings in `src/locales/en.json` and `src/locales/nl.json`.
+4. Add translation keys for the page title and any UI strings to **all** locale files: `en.json`, `nl.json`, `fr.json`, `de.json`, `es.json`.

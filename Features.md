@@ -126,7 +126,55 @@ The grading interface is optimised for classroom tablet use:
 
 **Access:** Rubrics list → select a rubric → Compare
 
-Grade two students side-by-side in a split-screen view. Useful for calibrating scoring consistency — you can see both responses and scores simultaneously and adjust one without losing sight of the other.
+Grade two students side-by-side in a split-screen view. Useful for calibrating scoring consistency — you can see both responses and scores simultaneously and adjust one without losing sight of the other. On phones/small tablets, the split view reflows to a single stacked column.
+
+---
+
+## Testing Environment
+
+**Access:** Main menu → Tests
+
+Build no-auth, share-link-based tests, separate from the rubric/essay flow.
+
+- **Question types:** multiple-choice, short-answer, open-ended, cloze (`{{gap}}`) and hot-text (`[[clickable fragment]]`) passages, plus drag-and-drop ordering questions with optional images/hints.
+- **CEFR / Standards linking:** link any question to a CEFR level or an external standard, same picker used in the Rubric Builder.
+- **Student side (`/test/:code`):** no account needed, draft autosave, optional timer, and an advisory Safe Exam Browser gate (`requireSEB`) — this is a UA-based deterrent, not enforced lockdown.
+- **Results (`/tests/:testId/results/:studentTestId`):** MC/short-answer auto-scored, open questions graded manually, per-standard/CEFR rollups, mapped onto a grade scale.
+- **Class-average adjustment:** a reversible, audited curve (raw scores are always preserved alongside the adjustment).
+- **Live monitor (`/tests/:testId/monitor`, and the equivalent for essays at `/essays/:assignmentId/monitor`):** presence, a live response grid, and proctoring telemetry (tab-switch, copy/paste, battery, heartbeat). Offline mode falls back to a post-hoc event-log review instead of live updates.
+
+---
+
+## Vocabulary Profiling Dashboard
+
+**Access:** Main menu → Vocabulary
+
+Aggregates `DocumentAnalysisResult` data across a class or student into CEFR-banded vocabulary distribution charts (A1 → C2 stacked bars). Backed by an open CEFR word list, with the optional Cambridge Dictionary API used only for definition enrichment. Export the filtered word list to CSV.
+
+---
+
+## Peer Review Analytics
+
+**Access:** From a rubric → Compare/Peer Review → Analytics, or `/peer-analytics/:rubricId`
+
+Once peer reviews are traceable (each one records `gradedBy`), this page surfaces:
+
+- Consistency scoring — mean absolute deviation of peer scores vs. the teacher's baseline grade.
+- Per-reviewer leniency bias and inter-rater spread.
+- A comment-frequency heatmap reusing the same criterion heatmap component as Statistics.
+- Round-over-round trends, if a rubric is peer-reviewed more than once.
+
+---
+
+## Activity Dashboard
+
+**Access:** Main menu → Activity Dashboard
+
+A single grid for tracking what's been assigned and submitted across a whole cohort:
+
+- Rows are grouped by activity type (Rubrics / Tests / Essays); columns are classes, filtered by school year and track.
+- Each cell shows a `submitted/total` count badge.
+- Assign directly from the grid — link/unlink a rubric to a class, bulk-assign an essay to everyone not yet enrolled, or jump straight into a test's builder.
 
 ---
 
@@ -151,6 +199,10 @@ Grade two students side-by-side in a split-screen view. Useful for calibrating s
 | Learning goal chart | Aggregate attainment per learning goal |
 
 All charts update in real time as grading data changes.
+
+### Multi-class comparison
+
+A **Compare** view mode (alongside the per-rubric view) lets you select up to 4 classes on the same rubric for a grouped average bar chart, a per-criterion gap chart, and a multi-class trend line over time. A collapsible "Insights" panel surfaces rule-based flags: a struggling class (<55% avg), a weak criterion (≥15 pp below the class average), or the largest inter-class divergence (≥20 pp gap). Track (VMBO/HAVO/VWO) and school-year dropdowns filter the class selector in both modes.
 
 ---
 
@@ -290,6 +342,37 @@ Whatever accent color is active (bundle or custom), the app generates a full ton
 ### Export fonts
 
 Five decorative Google Fonts (Playfair Display, Oswald, Bebas Neue, Special Elite, Courier Prime) are available as heading/body fonts for PDF and DOCX exports, in addition to the standard system fonts. Pick one in the rubric's **Format** tab — a live preview shows how headings and body text will look before you export.
+
+---
+
+## Admin Dashboard
+
+**Access:** Main menu → Admin (admin role required)
+
+- **Roles:** `teacher` (renamed from `user`), `admin`, and `observer`, enforced via Supabase RLS.
+- **Integrations tab:** Standards API and Cambridge Dictionary API keys.
+- **Database tab:** Supabase connection management (same as Settings → Database).
+- **Archive tab:** soft-delete a student, then **Restore** or **Anonymize** them later. Anonymizing scrubs PII from the record while keeping aggregate grade history intact.
+- **Audit tab:** a searchable, category-filterable log of role changes, deletions, grade saves, rubric edits, exports, and auth events, with CSV export. Backed by Supabase `audit_logs` plus a `pg_cron` retention job (admin logs 3yr / grade data 1yr / export+auth logs 1mo).
+- **Roster sync:** CSV upsert updates existing students by email on re-import; an optional "remove students not in this file" mode keeps a class roster in lockstep with a school's SIS export.
+
+---
+
+## Accessibility
+
+RubricMaker targets **WCAG 2.1 AAA** where physically possible (button/large-text contrast uses the 4.5:1 bar; link/body text targets 7:1 — `src/utils/contrastCheck.ts` audits every theme bundle, accent preset, and CEFR badge color in CI).
+
+- **Keyboard:** full keyboard dragging in the Rubric Builder (`@hello-pangea/dnd`), a global `:focus-visible` outline, and a translated skip-to-content link.
+- **Focus management:** modals (GradeStudent, RubricBuilder) trap focus and restore it to the triggering element on close.
+- **Screen readers:** drag handles and proctoring flags carry translatable `aria-label`s; RubricBuilder, GradeStudent, and ComparativeGrading are covered by the jest-axe page suite in CI.
+
+---
+
+## Help & Page Tours
+
+- **"Tour this page"** — an interactive walkthrough (Joyride-based, no video) is available on most major pages: Rubric Builder, Export, Statistics, Grading, Comparative Grading, Essays, Tests, Activity Dashboard, CEFR Overview, Speaking Session, Student Profile, and Students.
+- **Contextual tooltips** — a hover/click help icon (`HelpPopover`) next to less-obvious controls, including the score modifier, the LWW sync indicator (Admin → Database), and proctoring flags on Test Results / Live Monitor.
+- All tour and tooltip text is translated across all 5 locales.
 
 ---
 

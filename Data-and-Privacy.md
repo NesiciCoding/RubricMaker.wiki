@@ -30,6 +30,9 @@ Network requests at runtime:
 | CEFR descriptors | Locally cached CEFR level reference data | No |
 | Standards favourites | Saved standard codes and titles | No |
 | Backup timestamp | Date of the last exported backup | No |
+| Speaking recordings | Audio/video blobs (IndexedDB, not localStorage) for oral assessment | Yes |
+| Tests & results | Test definitions, student responses, proctoring telemetry | Yes |
+| Audit log (Supabase only) | Role changes, deletions, grade saves, exports, auth events — admin-only | Yes (actor identity) |
 
 ---
 
@@ -63,11 +66,13 @@ The JSON file is human-readable and can be opened in any text editor.
 
 ## Transferring data between devices
 
-Rubric Maker has no sync mechanism. To move data from one device to another:
+Without Supabase sync enabled, the only way to move data between devices is a manual backup/restore:
 
 1. Export a backup on the source device.
 2. Open Rubric Maker on the target device.
 3. Import the backup file.
+
+If Supabase sync is enabled (see [Supabase Sync](Supabase-Sync)), signing in to the same account on a second device pulls the data automatically — no manual export/import needed.
 
 ---
 
@@ -83,6 +88,8 @@ Because student data (names, emails, submitted work) may be stored in `localStor
 - For EU institutions, use the **eu-central-1 (Frankfurt)** Supabase region to keep data within the EU.
 - A self-hosted Supabase instance on school infrastructure gives maximum control.
 - Document the Supabase instance as a sub-processor in your school's data processing register.
+- A `pg_cron` retention job automatically purges admin/audit logs (3yr), grade data (1yr), and export/auth logs (1mo) — see Admin → Audit in [Features](Features).
+- Students can be soft-deleted then anonymized from Admin → Archive, scrubbing PII while preserving aggregate grade history for school reporting.
 
 **General guidance:**
 - At the end of an assessment cycle, export a backup and clear browser site data to remove student records from the device.
