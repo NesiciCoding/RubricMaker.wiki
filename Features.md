@@ -225,6 +225,8 @@ Students can submit essays via a share code. The essay is stored locally (no ser
 - View the submitted essay inline with the rubric.
 - Export a slip sheet with the essay metadata.
 
+When the application is connected to a supabase database, the essay will be handed in automatically, with the code being a fallback method. The teacher is then able to import the essay in the grading view.
+
 ### Document analysis
 
 When a graded submission has an essay attachment, an **Analyse Document** button appears in the grading interface. It runs the document through the built-in NLP pipeline:
