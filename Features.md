@@ -18,6 +18,7 @@ A rubric consists of one or more **criteria** (rows) and **performance levels** 
 |---|---|
 | **Total Points** | Each criterion has a raw point value. The final score is the sum of all selected levels. |
 | **Weighted Score** | Each criterion has a weight (percentage). The final score is a weighted average, expressed as a percentage. |
+| **Single-Point Rubric** | Each criterion has three columns, one being below expectations, meets expectations (includes the criterion descriptor), and exceeding expectations. For the below and exceeding expectations columns, comments will be filled in here |
 
 ### Advanced level options
 
