@@ -118,6 +118,12 @@ Today, sharing is per-rubric/per-class (Phase 1). This phase scales that to a de
 #### 8.3 Grading task assignment
 - Assign batches of ungraded submissions to specific teachers (useful for large cohorts split across markers), tracked on the Activity Dashboard
 
+#### 8.4 Re-ordering of rubrics and tests
+- All views that have the rubrics and tests can be reordered using pangea/dnd. This is done on a teacher by teacher basis.
+
+#### 8.5 Cohort-based filtering of tests and rubrics
+- Building on phase 7, rubrics and tests can be ordered and tracked even better. => @claude, build on this idea more before starting work.
+
 ---
 
 ### Phase 9: Accessibility & Reach Expansion
@@ -133,6 +139,11 @@ Phase 5 covered AAA contrast and keyboard nav inside the app shell; this phase e
 
 #### 9.3 Dyslexia-friendly reading mode
 - Optional font/line-spacing preset (e.g. wider tracking, increased line-height) for rubric text and student-facing essay/test pages, toggled in Settings alongside the existing theme bundles
+
+#### 9.4 Expanded Exports
+- Essays written by students can be exported from HTML-code into Markdown, DOCX, and PDF.
+- Essays can be downloaded as separate documents or combined into a batch download (per class, or by selection)
+- Essays can be attached to the rubrics, and exported together. This can also include the grammar and vocabulary analysis.
 
 ---
 
