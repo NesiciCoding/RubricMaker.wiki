@@ -207,28 +207,26 @@ New page at `/activity-dashboard` (sidebar: LayoutGrid icon).
 
 ---
 
-### Phase 5: UI/UX Polish (Month 3–4)
+### Phase 5: UI/UX Polish (Month 3–4) ✅ Done
 
-#### 5.1 Mobile Grading Experience
-- Touch-friendly rubric level input (replace sliders for mobile)
-- Sticky score summary during grading
-- Responsive tests: iOS/Android, iPad portrait mode
-- **Estimated effort:** 2–3 weeks
+Delivered as five parallel work-package PRs ([#147](https://github.com/NesiciCoding/RubricMaker/pull/147)–[#151](https://github.com/NesiciCoding/RubricMaker/pull/151)). Two scoping decisions: "video tours" was implemented as the existing interactive Joyride walkthrough pattern (the app is offline-first with no video infrastructure); the AAA audit took the full-push interpretation, forcing every theme×accent to 7:1 where physically possible.
 
-#### 5.2 WCAG 2.1 AAA Audit
-- **Current:** AA compliant (axe-core in CI)
-- **Stretch Goals:**
-  - Focus management for complex workflows
-  - Color contrast audits on new theme bundles
-  - Keyboard navigation for rubric builder
-- **Tool:** axe DevTools + manual screen reader testing
-- **Estimated effort:** 2–3 weeks
+#### 5.1 Mobile Grading Experience ✅ ([PR #148](https://github.com/NesiciCoding/RubricMaker/pull/148))
+- ✅ **Touch-friendly level input** — a stepper (−/＋ + numeric readout) is shown alongside the sub-item/point-range sliders under `@media (hover: none)`, reusing the existing score handlers; the slider stays for pointer devices
+- ✅ **Sticky score summary** — already present (`.grade-footer`, fixed, safe-area insets)
+- ✅ **Responsive** — `ComparativeGrading` reflows to a single stacked column below 768px; iPad-portrait CSS overrides; enlarged range thumbs on touch
+- ✅ **Mobile e2e** — `04-grading` + new `04b-grading-mobile` spec added to the Playwright `mobile-chrome` project
 
-#### 5.3 Help & Documentation
-- **In-app:** Video tours (create rubric, grade, export)
-- **Tooltips:** Complex features (score modifiers, LWW sync behavior)
-- **Multilingual:** EN, NL, FR, DE, ES
-- **Estimated effort:** 2–3 weeks
+#### 5.2 WCAG 2.1 AAA Audit ✅ ([PR #147](https://github.com/NesiciCoding/RubricMaker/pull/147), [#151](https://github.com/NesiciCoding/RubricMaker/pull/151))
+- ✅ **Color contrast** — new `src/utils/contrastCheck.ts` (WCAG luminance/ratio, dependency-free) + an enforcement test that audits every theme bundle, accent preset, and CEFR badge colour against AAA thresholds; ~14 hex values nudged in `themes.ts`/`cefrDescriptors.ts` to clear 7:1 (button labels use the 4.5:1 large-text bar, link text uses the darker accent-700 at 7:1)
+- ✅ **Focus management** — `GradeStudent`/`RubricBuilder` modals routed through the shared Radix-backed `Modal` (focus trap + restoration to trigger + Escape-to-close)
+- ✅ **Keyboard navigation** — `@hello-pangea/dnd` keyboard dragging in the rubric builder with translatable drag-handle labels; global `:focus-visible` outline and skip-to-content link (now i18n'd)
+- ⬜ **Follow-up:** add `RubricBuilder`/`GradeStudent`/`ComparativeGrading` to the jest-axe page suite (deferred — heavy mocking for those large pages)
+
+#### 5.3 Help & Documentation ✅ ([PR #149](https://github.com/NesiciCoding/RubricMaker/pull/149), [#150](https://github.com/NesiciCoding/RubricMaker/pull/150))
+- ✅ **Interactive tours** — "Tour this page" Joyride walkthroughs added to 8 more pages (ComparativeGrading, Essays, Tests, Activity Dashboard, CEFR Overview, Speaking Session, Student Profile, Students), on top of the RubricBuilder/Export/Statistics/Grading tours from PR #146
+- ✅ **Tooltips** — `HelpPopover` promoted to a shared `src/components/ui/Tooltip.tsx`; contextual help added for score modifiers, LWW sync behaviour (Admin → Database), and proctoring flags (Test Results / Live Monitor)
+- ✅ **Multilingual** — all new tour/help strings translated in EN, NL, FR, DE, ES (i18n parity green)
 
 ---
 
@@ -271,6 +269,13 @@ New page at `/activity-dashboard` (sidebar: LayoutGrid icon).
   - Student soft-delete archive with restore & anonymize; Admin → Archive tab
   - Self-hosting ops guide (`docs/SELF_HOSTING_OPS.md`)
 
+- **Phase 5 (UI/UX Polish)** — five work-package PRs:
+  - [#147](https://github.com/NesiciCoding/RubricMaker/pull/147) — AAA contrast util + enforcement test, theme/CEFR colour fixes
+  - [#148](https://github.com/NesiciCoding/RubricMaker/pull/148) — touch-friendly mobile grading (stepper, reflow, iPad CSS, mobile e2e)
+  - [#149](https://github.com/NesiciCoding/RubricMaker/pull/149) — page tours for 8 more pages
+  - [#150](https://github.com/NesiciCoding/RubricMaker/pull/150) — contextual help tooltips (score modifier, LWW, proctoring)
+  - [#151](https://github.com/NesiciCoding/RubricMaker/pull/151) — accessible modals, focus restoration, translatable a11y labels
+
 ---
 
 ## 🎓 Development Notes
@@ -285,4 +290,4 @@ New page at `/activity-dashboard` (sidebar: LayoutGrid icon).
 
 ---
 
-*Last updated: 17 June 2026 (Phase 4 — 4.1 Expanded Statistics ✅, 4.2 Activity Dashboard ✅, 4.3 Admin hardening ✅, 4.5 self-hosting docs ✅; 4.4 CSV sync partial)*
+*Last updated: 20 June 2026 (Phase 5 — UI/UX Polish ✅: 5.1 Mobile Grading ✅, 5.2 WCAG AAA ✅ (axe page-suite expansion deferred), 5.3 Help & Documentation ✅; delivered as PRs #147–#151)*
