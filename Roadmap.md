@@ -64,9 +64,14 @@ Scoped down from the original proposal before implementation — see "Deferred f
 
 **Verification baseline (carried through every phase above):** typecheck/lint clean, full unit suite green (1755+ tests), i18n parity across en/nl/fr/de/es, e2e suite green on chromium/firefox/webkit/mobile-chrome (pre-existing/environmental flakes tracked separately, not regressions).
 
+### Phase 7: Longitudinal & Historical Insight ([PR #159](https://github.com/NesiciCoding/RubricMaker/pull/159))
+- ✅ 7.1 Multi-year student history — `Student.pastClassMemberships` recorded on every class change (manual move via Edit Student, and CSV sync-mode re-import transfers), with a confirmation summary before sync-mode CSV mutates anything; trail rendered on the student profile
+- ✅ 7.2 Rubric version diffing — "Compare" button per saved version opens a diff against the current rubric (criteria added/removed/changed, title/weight, level points/labels) (`src/utils/rubricVersionDiff.ts`, `RubricVersionDiffModal.tsx`); version history/snapshot/restore already existed
+- ✅ 7.3 Standards coverage gap analysis — class-level aggregator cross-references every linked standard against what's been graded, split into Assessed/Not yet assessed, surfaced on the Activity Dashboard (`src/utils/standardsCoverageAggregator.ts`, `ClassCoverageGapPanel.tsx`)
+
 ---
 
-## 🔭 Future Roadmap: Phase 7 and beyond
+## 🔭 Future Roadmap: Phase 8 and beyond
 
 Each phase below groups proposals under one theme so they can be scoped and shipped independently. None of these involve AI/LLM content generation — that remains explicitly out of scope for this project.
 
@@ -76,22 +81,6 @@ Two items from the original Phase 6 proposal were cut from scope before implemen
 - **Public/cross-tenant rubric marketplace** — shipped as school-scoped only (reuses `schools`/`school_members`); a public marketplace would need a moderation queue, abuse controls, and report/flag tooling that don't exist yet.
 
 Both remain candidates for a future phase if there's demand.
-
-### Phase 7: Longitudinal & Historical Insight
-Tracking a student or rubric over time, not just in the current snapshot.
-
-#### 7.1 Multi-year student history
-- Carry a student's grading/CEFR/vocabulary history across class/year promotions instead of resetting at rollover
-- Year-over-year growth chart per student (existing per-criterion data, new time axis)
-
-#### 7.2 Rubric versioning
-- Snapshot a rubric whenever it's edited after grades already exist against it, so historical grades stay interpretable
-- Diff view between two rubric versions
-
-#### 7.3 Standards coverage gap analysis
-- Aggregate which linked standards (CCSS/NGSS/state) a class has and hasn't been assessed against over a term, surfaced on the Activity Dashboard
-
----
 
 ### Phase 8: Collaboration & Department Workflow
 Today, sharing is per-rubric/per-class (Phase 1). This phase scales that to a department.
@@ -110,8 +99,11 @@ Today, sharing is per-rubric/per-class (Phase 1). This phase scales that to a de
 #### 8.4 Re-ordering of rubrics and tests
 - All views that have the rubrics and tests can be reordered using pangea/dnd. This is done on a teacher by teacher basis.
 
-#### 8.5 Cohort-based filtering of tests and rubrics
-- Building on phase 7, rubrics and tests can be ordered and tracked even better. => @claude, build on this idea more before starting work.
+#### 8.5 Cohort-based filtering of tests and rubrics *(Proposed — not yet scheduled)*
+A cohort is a group of students who share a track/entry-year (e.g. "Class of 2027") rather than a single current class. Statistics already filters by track/year per Phase 4.1, but only within one class at a time. Phase 7.1's `Student.pastClassMemberships` makes cohort membership derivable for free — a cohort is just every class a student has ever belonged to that shares the same entry-year/track tag, no new membership table needed.
+- Auto-derive cohorts from `pastClassMemberships` (entry-year and/or track), no manual cohort management UI needed for v1
+- Add a cohort filter (alongside the existing class filter) to the rubric/test list views and the Activity Dashboard, so a teacher can see a cohort's rubrics/tests/grading progress across every class it has passed through, not just its current one
+- Reuses the existing Statistics track/year filter UI pattern rather than introducing a new filter component
 
 ---
 
@@ -171,4 +163,4 @@ Closes the loop on "data leaves the device" use cases beyond JSON backup.
 
 ---
 
-*Last updated: 21 June 2026 — Phase 6 shipped ([PR #157](https://github.com/NesiciCoding/RubricMaker/pull/157)), scoped down to school-scoped marketplace and CSV-only integration (LTI 1.3 and a public marketplace deferred, see Future Roadmap); Phases 7–10 remain themed proposals.*
+*Last updated: 21 June 2026 — Phase 7 shipped ([PR #159](https://github.com/NesiciCoding/RubricMaker/pull/159)): multi-year student history, rubric version diffing, standards coverage gap analysis. Phase 8 (Collaboration & Department Workflow) is in progress for 8.1–8.4; 8.5 fleshed out into a concrete proposal but not yet scheduled. Phases 9–10 remain themed proposals.*
