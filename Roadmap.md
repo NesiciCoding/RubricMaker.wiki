@@ -69,6 +69,12 @@ Scoped down from the original proposal before implementation — see "Deferred f
 - ✅ 7.2 Rubric version diffing — "Compare" button per saved version opens a diff against the current rubric (criteria added/removed/changed, title/weight, level points/labels) (`src/utils/rubricVersionDiff.ts`, `RubricVersionDiffModal.tsx`); version history/snapshot/restore already existed
 - ✅ 7.3 Standards coverage gap analysis — class-level aggregator cross-references every linked standard against what's been graded, split into Assessed/Not yet assessed, surfaced on the Activity Dashboard (`src/utils/standardsCoverageAggregator.ts`, `ClassCoverageGapPanel.tsx`)
 
+### Phase 8: Collaboration & Department Workflow ([PR #160](https://github.com/NesiciCoding/RubricMaker/pull/160))
+- ✅ 8.1 Co-grading & moderation — second-marker grade reuses the peer-review data model (`StudentRubric` with `isPeerReview: true`); `src/utils/coGradingModerationQueue.ts` flags disputes above a configurable point threshold; `/moderation` lists disputes with a per-criterion delta and keep/accept resolution
+- ✅ 8.2 Department rubric/comment-bank libraries — `sharedWithSchool` flag on rubrics and comment-bank items, read-only to every teacher in the same school (`041_school_sharing.sql`, mirrors the Phase 6 marketplace's school_members join pattern)
+- ✅ 8.3 Grading task assignment — batch-assign a class's ungraded submissions for a rubric to a colleague from the Activity Dashboard (`GradingTask` type, `042_grading_tasks.sql`); completion is derived, not a stored flag
+- ✅ 8.4 Manual reordering — drag-and-drop reordering (`src/utils/displayOrder.ts`, `@hello-pangea/dnd`) on RubricList, TestListPage, EssayListPage, and the Activity Dashboard, per teacher
+
 ---
 
 ## 🔭 Future Roadmap: Phase 8 and beyond
@@ -82,24 +88,9 @@ Two items from the original Phase 6 proposal were cut from scope before implemen
 
 Both remain candidates for a future phase if there's demand.
 
-### Phase 8: Collaboration & Department Workflow
-Today, sharing is per-rubric/per-class (Phase 1). This phase scales that to a department.
+### Phase 8.5: Cohort-Based Filtering *(Proposed — not yet scheduled)*
+Phase 8 (Collaboration & Department Workflow — co-grading/moderation, department libraries, grading task assignment, manual reordering) shipped in full; see [PR #160](https://github.com/NesiciCoding/RubricMaker/pull/160) above. This item was scoped as part of that proposal but deferred as a separate follow-up.
 
-#### 8.1 Co-grading & moderation
-- Second-marker workflow: a colleague grades the same submission independently, app surfaces the delta (reuses `peerReviewAggregator.ts` math, applied teacher-to-teacher)
-- Moderation queue for borderline/disputed grades before they're finalized
-
-#### 8.2 Department rubric libraries
-- A shared, read-only rubric collection scoped to a school/department (built on existing `class_members`-style RLS sharing, generalized beyond one class)
-- Comment bank sharing across colleagues, opt-in per snippet
-
-#### 8.3 Grading task assignment
-- Assign batches of ungraded submissions to specific teachers (useful for large cohorts split across markers), tracked on the Activity Dashboard
-
-#### 8.4 Re-ordering of rubrics and tests
-- All views that have the rubrics and tests can be reordered using pangea/dnd. This is done on a teacher by teacher basis.
-
-#### 8.5 Cohort-based filtering of tests and rubrics *(Proposed — not yet scheduled)*
 A cohort is a group of students who share a track/entry-year (e.g. "Class of 2027") rather than a single current class. Statistics already filters by track/year per Phase 4.1, but only within one class at a time. Phase 7.1's `Student.pastClassMemberships` makes cohort membership derivable for free — a cohort is just every class a student has ever belonged to that shares the same entry-year/track tag, no new membership table needed.
 - Auto-derive cohorts from `pastClassMemberships` (entry-year and/or track), no manual cohort management UI needed for v1
 - Add a cohort filter (alongside the existing class filter) to the rubric/test list views and the Activity Dashboard, so a teacher can see a cohort's rubrics/tests/grading progress across every class it has passed through, not just its current one
@@ -163,4 +154,4 @@ Closes the loop on "data leaves the device" use cases beyond JSON backup.
 
 ---
 
-*Last updated: 21 June 2026 — Phase 7 shipped ([PR #159](https://github.com/NesiciCoding/RubricMaker/pull/159)): multi-year student history, rubric version diffing, standards coverage gap analysis. Phase 8 (Collaboration & Department Workflow) is in progress for 8.1–8.4; 8.5 fleshed out into a concrete proposal but not yet scheduled. Phases 9–10 remain themed proposals.*
+*Last updated: 23 June 2026 — Phase 8 shipped ([PR #160](https://github.com/NesiciCoding/RubricMaker/pull/160)): co-grading & moderation, department rubric/comment-bank sharing, grading task assignment, manual list reordering. 8.5 (cohort-based filtering) remains a fleshed-out proposal, not yet scheduled. Phases 9–10 remain themed proposals.*
