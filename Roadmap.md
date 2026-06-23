@@ -73,7 +73,8 @@ Scoped down from the original proposal before implementation — see "Deferred f
 - ✅ 8.1 Co-grading & moderation — second-marker grade reuses the peer-review data model (`StudentRubric` with `isPeerReview: true`); `src/utils/coGradingModerationQueue.ts` flags disputes above a configurable point threshold; `/moderation` lists disputes with a per-criterion delta and keep/accept resolution
 - ✅ 8.2 Department rubric/comment-bank libraries — `sharedWithSchool` flag on rubrics and comment-bank items, read-only to every teacher in the same school (`041_school_sharing.sql`, mirrors the Phase 6 marketplace's school_members join pattern)
 - ✅ 8.3 Grading task assignment — batch-assign a class's ungraded submissions for a rubric to a colleague from the Activity Dashboard (`GradingTask` type, `042_grading_tasks.sql`); completion is derived, not a stored flag
-- ✅ 8.4 Manual reordering — drag-and-drop reordering (`src/utils/displayOrder.ts`, `@hello-pangea/dnd`) on RubricList, TestListPage, EssayListPage, and the Activity Dashboard, per teacher
+- ✅ 8.4 Manual reordering — drag-and-drop reordering (`src/utils/displayOrder.ts`, `@hello-pangea/dnd`) on RubricList, TestListPage, EssayListPage, the Activity Dashboard, and the class list on the Students page, per teacher. List containers use flexbox-wrap rather than CSS grid, since `@hello-pangea/dnd` computes drag displacement from sibling bounding rects and doesn't support CSS grid track layout — grid caused incorrect cross-row drag animation and made it impossible to drop a card between two others in a different row.
+- ✅ 8.5 Cohort-based filtering — year/track cohort filter on the Rubrics, Tests, and Essays lists (`src/utils/cohortAggregator.ts`, `src/components/CohortFilter.tsx`); a student counts as in-cohort via their current class or any past class from `pastClassMemberships`, so an item stays visible to a cohort across a class transfer. Manual reordering is disabled while a cohort filter is active. Not added to the Activity Dashboard, since its existing class-level year/track filter already serves the same need for that per-class matrix view.
 
 ---
 
@@ -87,15 +88,6 @@ Two items from the original Phase 6 proposal were cut from scope before implemen
 - **Public/cross-tenant rubric marketplace** — shipped as school-scoped only (reuses `schools`/`school_members`); a public marketplace would need a moderation queue, abuse controls, and report/flag tooling that don't exist yet.
 
 Both remain candidates for a future phase if there's demand.
-
-### Phase 8.5: Cohort-Based Filtering *(Proposed — not yet scheduled)*
-Phase 8 (Collaboration & Department Workflow — co-grading/moderation, department libraries, grading task assignment, manual reordering) shipped in full; see [PR #160](https://github.com/NesiciCoding/RubricMaker/pull/160) above. This item was scoped as part of that proposal but deferred as a separate follow-up.
-
-A cohort is a group of students who share a track/entry-year (e.g. "Class of 2027") rather than a single current class. Statistics already filters by track/year per Phase 4.1, but only within one class at a time. Phase 7.1's `Student.pastClassMemberships` makes cohort membership derivable for free — a cohort is just every class a student has ever belonged to that shares the same entry-year/track tag, no new membership table needed.
-- Auto-derive cohorts from `pastClassMemberships` (entry-year and/or track), no manual cohort management UI needed for v1
-- Add a cohort filter (alongside the existing class filter) to the rubric/test list views and the Activity Dashboard, so a teacher can see a cohort's rubrics/tests/grading progress across every class it has passed through, not just its current one
-- Reuses the existing Statistics track/year filter UI pattern rather than introducing a new filter component
-
 ---
 
 ### Phase 9: Accessibility & Reach Expansion
@@ -154,4 +146,4 @@ Closes the loop on "data leaves the device" use cases beyond JSON backup.
 
 ---
 
-*Last updated: 23 June 2026 — Phase 8 shipped ([PR #160](https://github.com/NesiciCoding/RubricMaker/pull/160)): co-grading & moderation, department rubric/comment-bank sharing, grading task assignment, manual list reordering. 8.5 (cohort-based filtering) remains a fleshed-out proposal, not yet scheduled. Phases 9–10 remain themed proposals.*
+*Last updated: 23 June 2026 — Phase 8 complete (8.1–8.5): co-grading & moderation, department rubric/comment-bank sharing, grading task assignment, manual list reordering ([PR #160](https://github.com/NesiciCoding/RubricMaker/pull/160)), plus cohort-based filtering and a class-list/grid drag-and-drop fix shipped in this session. Phases 9–10 remain themed proposals.*
