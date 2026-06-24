@@ -76,6 +76,19 @@ Scoped down from the original proposal before implementation — see "Deferred f
 - ✅ 8.4 Manual reordering — drag-and-drop reordering (`src/utils/displayOrder.ts`, `@hello-pangea/dnd`) on RubricList, TestListPage, EssayListPage, the Activity Dashboard, and the class list on the Students page, per teacher. List containers use flexbox-wrap rather than CSS grid, since `@hello-pangea/dnd` computes drag displacement from sibling bounding rects and doesn't support CSS grid track layout — grid caused incorrect cross-row drag animation and made it impossible to drop a card between two others in a different row.
 - ✅ 8.5 Cohort-based filtering — year/track cohort filter on the Rubrics, Tests, and Essays lists (`src/utils/cohortAggregator.ts`, `src/components/CohortFilter.tsx`); a student counts as in-cohort via their current class or any past class from `pastClassMemberships`, so an item stays visible to a cohort across a class transfer. Manual reordering is disabled while a cohort filter is active. Not added to the Activity Dashboard, since its existing class-level year/track filter already serves the same need for that per-class matrix view.
 
+### Phase 9: Accessibility & Reach Expansion (9.1–9.3)
+Scoped to three of the four originally-proposed items; 9.4 (expanded essay exports) needs a new essay-rubric attachment data model and stayed out of scope — see "Carried forward from Phase 9" below.
+- ✅ 9.1 RTL readiness — CSS logical-properties audit (`src/index.css`): physical `left`/`right`/`margin-left`/`padding-left`/`border-right`/`text-align: left` rules converted to `inset-inline-*`/`margin-inline-*`/`padding-inline-*`/`border-inline-*`/`text-align: start`, a no-op in the 5 existing LTR locales. New `src/utils/rtlLanguages.ts` + an `AppContext` effect sets `dir="rtl"` on `<html>` when an RTL language is active — inert today (no RTL locale shipped yet) but ready for one. The mobile sidebar drawer's `transform: translateX()` slide animation has no logical-property equivalent and was deliberately left sliding from the left edge only — tracked below as a known gap, not fixed in this pass.
+- ✅ 9.2 Installable offline PWA — `vite-plugin-pwa` (Workbox) generates the manifest + service worker at build time; `registerType: 'prompt'` (not `autoUpdate`) so a new build never silently swaps JS under a mid-session sync — the user gets a native confirm prompt (`src/pwa.ts`) before reloading. Supabase requests (`/rest/`, `/auth/`, `/realtime/`, `/storage/`, `/functions/` + version segment, matched by path so it covers both hosted and self-hosted Supabase) are explicitly `NetworkOnly` in the Workbox runtime-caching config — the service worker must never make a failed sync request look like it succeeded. Works under the existing relative `base: './'` sub-path hosting config. Ships with a simple SVG app icon (`public/rubric-icon.svg`) — see Known Issues for the PNG/maskable-icon follow-up.
+- ✅ 9.3 Dyslexia-friendly reading mode — new Settings toggle (`dyslexiaFriendlyMode`) sets `--line-height: 1.8` / `--letter-spacing: 0.04em` app-wide via the same CSS-custom-property pattern as the existing theme bundles; no new component, just two new `:root` vars in `src/index.css` with their `var(--x, default)` fallback as the single source of truth for the off state.
+
+**Carried forward from Phase 9:**
+
+#### 9.4 Expanded Exports (not yet scoped)
+- Essays written by students can be exported from HTML-code into Markdown, DOCX, and PDF.
+- Essays can be downloaded as separate documents or combined into a batch download (per class, or by selection)
+- Essays can be attached to the rubrics, and exported together. This can also include the grammar and vocabulary analysis.
+
 ---
 
 ## 🔭 Future Roadmap: Phase 8 and beyond
@@ -88,26 +101,8 @@ Two items from the original Phase 6 proposal were cut from scope before implemen
 - **Public/cross-tenant rubric marketplace** — shipped as school-scoped only (reuses `schools`/`school_members`); a public marketplace would need a moderation queue, abuse controls, and report/flag tooling that don't exist yet.
 
 Both remain candidates for a future phase if there's demand.
----
 
-### Phase 9: Accessibility & Reach Expansion
-Phase 5 covered AAA contrast and keyboard nav inside the app shell; this phase extends reach further.
-
-#### 9.1 Additional locales
-- Expand beyond EN/NL/FR/DE/ES based on adopter demand (candidates: Portuguese, Polish, Turkish — common in EU language-education deployments)
-- RTL layout support (Arabic) — CSS logical properties audit, not a new framework
-
-#### 9.2 Installable offline app (PWA)
-- Service worker + manifest so the app installs to a home screen / desktop and launches without a browser chrome, while keeping the existing offline-first localStorage model unchanged
-- Useful for shared classroom devices
-
-#### 9.3 Dyslexia-friendly reading mode
-- Optional font/line-spacing preset (e.g. wider tracking, increased line-height) for rubric text and student-facing essay/test pages, toggled in Settings alongside the existing theme bundles
-
-#### 9.4 Expanded Exports
-- Essays written by students can be exported from HTML-code into Markdown, DOCX, and PDF.
-- Essays can be downloaded as separate documents or combined into a batch download (per class, or by selection)
-- Essays can be attached to the rubrics, and exported together. This can also include the grammar and vocabulary analysis.
+Phase 9 (Accessibility & Reach Expansion) is now mostly complete — see the "✅ Completed Phases" section above. Its 9.4 item (expanded essay exports) remains unscoped and is listed there as carried forward.
 
 ---
 
@@ -131,6 +126,8 @@ Closes the loop on "data leaves the device" use cases beyond JSON backup.
 |-------|--------|-------|----------|
 | Native Magister SIS API integration (bulk import + live sync) not built — CSV path covers production use today | School IT can't fully automate roster sync | Reserved for community contribution | Low |
 | Multi-device e2e specs (`18-multi-device-sync.spec.ts`) require a local Supabase stack to verify outside CI; no Docker daemon in some dev sandboxes | Slower local iteration on sync code | — | Low |
+| Mobile sidebar drawer (`.sidebar` overlay, `transform: translateX()`) always slides in from the left edge, even under `dir="rtl"` — `translateX` has no CSS logical-property equivalent | Cosmetic-only RTL gap on mobile nav; inert until an RTL locale ships | — | Low |
+| PWA app icon (`public/rubric-icon.svg`) is SVG-only — no dedicated 192×192/512×512 PNG or maskable variant | Install icon may render generically on older Android/iOS install flows | — | Low |
 
 ---
 
@@ -146,4 +143,4 @@ Closes the loop on "data leaves the device" use cases beyond JSON backup.
 
 ---
 
-*Last updated: 23 June 2026 — Phase 8 complete (8.1–8.5): co-grading & moderation, department rubric/comment-bank sharing, grading task assignment, manual list reordering ([PR #160](https://github.com/NesiciCoding/RubricMaker/pull/160)), plus cohort-based filtering and a class-list/grid drag-and-drop fix shipped in this session. Phases 9–10 remain themed proposals.*
+*Last updated: 24 June 2026 — Phase 9 mostly complete (9.1–9.3): RTL CSS logical-properties readiness, installable offline PWA (`vite-plugin-pwa`, prompt-based update, Supabase requests excluded from SW caching), and a dyslexia-friendly reading mode toggle. 9.4 (expanded essay exports) carried forward, unscoped. Phase 10 remains a themed proposal.*
