@@ -76,18 +76,11 @@ Scoped down from the original proposal before implementation — see "Deferred f
 - ✅ 8.4 Manual reordering — drag-and-drop reordering (`src/utils/displayOrder.ts`, `@hello-pangea/dnd`) on RubricList, TestListPage, EssayListPage, the Activity Dashboard, and the class list on the Students page, per teacher. List containers use flexbox-wrap rather than CSS grid, since `@hello-pangea/dnd` computes drag displacement from sibling bounding rects and doesn't support CSS grid track layout — grid caused incorrect cross-row drag animation and made it impossible to drop a card between two others in a different row.
 - ✅ 8.5 Cohort-based filtering — year/track cohort filter on the Rubrics, Tests, and Essays lists (`src/utils/cohortAggregator.ts`, `src/components/CohortFilter.tsx`); a student counts as in-cohort via their current class or any past class from `pastClassMemberships`, so an item stays visible to a cohort across a class transfer. Manual reordering is disabled while a cohort filter is active. Not added to the Activity Dashboard, since its existing class-level year/track filter already serves the same need for that per-class matrix view.
 
-### Phase 9: Accessibility & Reach Expansion (9.1–9.3)
-Scoped to three of the four originally-proposed items; 9.4 (expanded essay exports) needs a new essay-rubric attachment data model and stayed out of scope — see "Carried forward from Phase 9" below.
+### Phase 9: Accessibility & Reach Expansion (9.1–9.4, complete)
 - ✅ 9.1 RTL readiness — CSS logical-properties audit (`src/index.css`): physical `left`/`right`/`margin-left`/`padding-left`/`border-right`/`text-align: left` rules converted to `inset-inline-*`/`margin-inline-*`/`padding-inline-*`/`border-inline-*`/`text-align: start`, a no-op in the 5 existing LTR locales. New `src/utils/rtlLanguages.ts` + an `AppContext` effect sets `dir="rtl"` on `<html>` when an RTL language is active — inert today (no RTL locale shipped yet) but ready for one. The mobile sidebar drawer's `transform: translateX()` slide animation has no logical-property equivalent and was deliberately left sliding from the left edge only — tracked below as a known gap, not fixed in this pass.
 - ✅ 9.2 Installable offline PWA — `vite-plugin-pwa` (Workbox) generates the manifest + service worker at build time; `registerType: 'prompt'` (not `autoUpdate`) so a new build never silently swaps JS under a mid-session sync — the user gets a native confirm prompt (`src/pwa.ts`) before reloading. Supabase requests (`/rest/`, `/auth/`, `/realtime/`, `/storage/`, `/functions/` + version segment, matched by path so it covers both hosted and self-hosted Supabase) are explicitly `NetworkOnly` in the Workbox runtime-caching config — the service worker must never make a failed sync request look like it succeeded. Works under the existing relative `base: './'` sub-path hosting config. Manifest icons: `rubric-icon.svg` (`sizes: any`) plus 192×192/512×512 PNG fallbacks (`pwa-192.png`/`pwa-512.png`, rasterized from the same SVG via a one-off Playwright screenshot script — no new dependency) for broader Chrome/Android installability. A dedicated `maskable` purpose variant is still a follow-up, see Known Issues.
 - ✅ 9.3 Dyslexia-friendly reading mode — new Settings toggle (`dyslexiaFriendlyMode`) sets `--line-height: 1.8` / `--letter-spacing: 0.04em` app-wide via the same CSS-custom-property pattern as the existing theme bundles; no new component, just two new `:root` vars in `src/index.css` with their `var(--x, default)` fallback as the single source of truth for the off state.
-
-**Carried forward from Phase 9:**
-
-#### 9.4 Expanded Exports (not yet scoped)
-- Essays written by students can be exported from HTML-code into Markdown, DOCX, and PDF.
-- Essays can be downloaded as separate documents or combined into a batch download (per class, or by selection)
-- Essays can be attached to the rubrics, and exported together. This can also include the grammar and vocabulary analysis.
+- ✅ 9.4 Expanded essay exports — new "Essay Export" section on the Export page (`src/pages/ExportPage.tsx`) and `src/utils/essayExport.ts`. Exports a TipTap essay submission (`EssaySubmission.contentHtml`) to Markdown, DOCX, or PDF, either as a single essay, separate files for several selected students, or combined into one document (Markdown `---` join, DOCX `PageBreak`, PDF `page-break-after`). No new data model was needed: the essay/rubric/analysis combined export (`exportEssayWithRubric`) joins `EssaySubmission` ↔ `StudentRubric` ↔ `DocumentAnalysisResult` at export time by `(rubricId, studentId)`, rather than adding a stored attachment FK — avoiding the schema change the original proposal assumed was required. The HTML→Markdown/DOCX conversion is a small custom DOM walker scoped to exactly the tags TipTap's `EssayEditor` emits (no new dependency); tables/task-lists degrade to plain text in Markdown/DOCX (PDF keeps full fidelity since it prints the HTML directly via the existing `printHtml`/browser-print pattern). Batch "separate files" mode loops single-file downloads rather than zipping — no JSZip added.
 
 ---
 
@@ -102,7 +95,7 @@ Two items from the original Phase 6 proposal were cut from scope before implemen
 
 Both remain candidates for a future phase if there's demand.
 
-Phase 9 (Accessibility & Reach Expansion) is now mostly complete — see the "✅ Completed Phases" section above. Its 9.4 item (expanded essay exports) remains unscoped and is listed there as carried forward.
+Phase 9 (Accessibility & Reach Expansion) is now complete — see the "✅ Completed Phases" section above.
 
 ---
 
@@ -143,4 +136,4 @@ Closes the loop on "data leaves the device" use cases beyond JSON backup.
 
 ---
 
-*Last updated: 24 June 2026 — Phase 9 mostly complete (9.1–9.3): RTL CSS logical-properties readiness, installable offline PWA (`vite-plugin-pwa`, prompt-based update, Supabase requests excluded from SW caching), and a dyslexia-friendly reading mode toggle. 9.4 (expanded essay exports) carried forward, unscoped. Phase 10 remains a themed proposal.*
+*Last updated: 24 June 2026 — Phase 9 complete (9.1–9.4): RTL CSS logical-properties readiness, installable offline PWA (`vite-plugin-pwa`, prompt-based update, Supabase requests excluded from SW caching), a dyslexia-friendly reading mode toggle, and expanded essay exports (Markdown/DOCX/PDF, single/batch/combined-with-rubric). Phase 10 remains a themed proposal.*
