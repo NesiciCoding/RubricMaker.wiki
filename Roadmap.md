@@ -99,17 +99,61 @@ Phase 9 (Accessibility & Reach Expansion) is now complete — see the "✅ Compl
 
 ---
 
-### Phase 10: Data Portability & School-System Interop
+### Phase 10: Improved searching and querying
+Makes it easier to find data and improves searchability throughout the application.
+
+#### 10.1: Top searchbar
+- A global searchbar on the teacher view, that allows for searching and finding tests, rubrics, results, students and anything else that may be searchable
+- Allows for simple and more complex queries, to be able to finely adjust what you want to find
+- Is available both through a search bar and a hot key (leads to a spotlight type of searchbar)
+
+#### 10.2: Global class selectors
+- In the top bar, there should be a place to quickly switch between classes.
+- Improves usability of some features such as the speaking sessions (which works only for the selected class, but requires changing in a different menu)
+
+#### 10.3: Extended statistics views
+- Using already existing data, make it possible for teachers to create custom views using different recharts charts.
+- Users can change the charts' colours and style
+- Give a list of recommended charts, with populated data
+- Make sure the charts can be exported as well.
+- Criterion heatmap should be updated to only reflect the selected class(es)
+
+#### 10.4: Move student selector in export page to a separate card
+- Currently the student selector is placed within the rubric export card. This makes exporting the other three formats a lot more difficult.
+- Move this to its own card or below the currently existing cards.
+
+---
+
+### Phase 11: Data Portability & School-System Interop
 Closes the loop on "data leaves the device" use cases beyond JSON backup.
 
-#### 10.1 Gradebook export templates
+#### 11.1 Gradebook export templates
 - Per-SIS CSV export presets (beyond the generic CSV in Phase 0) for common Dutch/EU school administration systems, so a Statistics export drops straight into the receiving gradebook's expected columns
 
-#### 10.2 Calendar/due-date sync
+#### 11.2 Calendar/due-date sync
 - Export essay/test assignment due dates as a downloadable `.ics` file — no calendar API integration required, keeps the offline-first model intact
 
-#### 10.3 Read-only public API for institutional reporting
+#### 11.3 Read-only public API for institutional reporting
 - Optional, opt-in HTTP endpoint (Supabase Edge Function) exposing aggregated, anonymized class statistics for school-level reporting dashboards — gated behind the existing admin role, off by default
+
+---
+
+### Phase 12: Improving export formats
+
+#### 12.1: Essay export
+- Include a template download and import similar to the rubric export
+- Make sure that the template includes the themes of all the possible Tip Tap modifications
+
+#### 12.2: Period Report / Report Card
+- Include a template download and import similar to the rubric export
+- Naming should be changed to just Period Report
+- Make sure that any HTML tags are removed
+- Add in any relevant graphs
+
+#### 12.3: Report Card
+- Include a template download and import similar to the rubric export
+- Make sure that any HTML tags are removed
+- Add in any relevant graphs
 
 ---
 
