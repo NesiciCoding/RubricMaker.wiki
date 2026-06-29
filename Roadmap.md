@@ -157,8 +157,27 @@ Closes the loop on "data leaves the device" use cases beyond JSON backup.
 
 ---
 
-## 📌 Known Issues & Technical Debt
+### Phase 13: Extending testing
 
+#### 13.1: Extend Coverage
+- Extend coverage on all fronts to at least 70% coverage on all categories and pages
+- Up the coverage gating to 65% after achieving the above
+
+#### 13.2: Extend E2E testing
+- Extend testing suite to cover all routes in the teacher and student views
+- Extend the Supabase testing suite to cover all the supabase methods
+
+#### 13.3: Fix lighthouse issues
+- Run a lighthouse audit
+- Fix any issues that make the application less usable or responsive
+
+#### 13.4: Unexpected 'Any' fixes
+- Fix all the unexpected 'any' warnings
+- Triage all the issues, and order them from simple to complex fixes
+
+---
+
+## 📌 Known Issues & Technical Debt
 | Issue | Impact | Owner | Priority |
 |-------|--------|-------|----------|
 | Native Magister SIS API integration (bulk import + live sync) not built — CSV path covers production use today | School IT can't fully automate roster sync | Reserved for community contribution | Low |
