@@ -136,7 +136,7 @@ Closes the loop on "data leaves the device" use cases beyond JSON backup. Scoped
 
 ---
 
-### Phase 12: Improving export formats
+### Phase 12: Improving the application (exports and group work)
 
 #### 12.1: Essay export
 - Include a template download and import similar to the rubric export
@@ -152,6 +152,10 @@ Closes the loop on "data leaves the device" use cases beyond JSON backup. Scoped
 - Include a template download and import similar to the rubric export
 - Make sure that any HTML tags are removed
 - Add in any relevant graphs
+
+#### 12.4: Group graded rubric
+- Ability to connect a certain rubric to multiple students
+- Some of the criteria should be collaborative in grading, and some individual (or have it be a group grade, with specific changes for certain students)
 
 ---
 
