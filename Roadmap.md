@@ -82,9 +82,28 @@ Scoped down from the original proposal before implementation — see "Deferred f
 - ✅ 9.3 Dyslexia-friendly reading mode — new Settings toggle (`dyslexiaFriendlyMode`) sets `--line-height: 1.8` / `--letter-spacing: 0.04em` app-wide via the same CSS-custom-property pattern as the existing theme bundles; no new component, just two new `:root` vars in `src/index.css` with their `var(--x, default)` fallback as the single source of truth for the off state.
 - ✅ 9.4 Expanded essay exports — new "Essay Export" section on the Export page (`src/pages/ExportPage.tsx`) and `src/utils/essayExport.ts`. Exports a TipTap essay submission (`EssaySubmission.contentHtml`) to Markdown, DOCX, or PDF, either as a single essay, separate files for several selected students, or combined into one document (Markdown `---` join, DOCX `PageBreak`, PDF `page-break-after`). No new data model was needed: the essay/rubric/analysis combined export (`exportEssayWithRubric`) joins `EssaySubmission` ↔ `StudentRubric` ↔ `DocumentAnalysisResult` at export time by `(rubricId, studentId)`, rather than adding a stored attachment FK — avoiding the schema change the original proposal assumed was required. The HTML→Markdown/DOCX conversion is a small custom DOM walker scoped to exactly the tags TipTap's `EssayEditor` emits (no new dependency); tables/task-lists degrade to plain text in Markdown/DOCX (PDF keeps full fidelity since it prints the HTML directly via the existing `printHtml`/browser-print pattern). Batch "separate files" mode loops single-file downloads rather than zipping — no JSZip added.
 
+### Phase 9.5: UX Audit, Navigation Redesign & Visual Refresh ([PR #202](https://github.com/NesiciCoding/RubricMaker/pull/202)–[#226](https://github.com/NesiciCoding/RubricMaker/pull/226), [#237](https://github.com/NesiciCoding/RubricMaker/pull/237))
+- ✅ Two-tier navigation — `Sidebar.tsx` rebuilt as an icon rail + sub-panel, grouped into 6 domains; fixed the rail mis-highlighting "Overview" on dynamic grading/session routes
+- ✅ "Warm Scholar" re-skin — new color tokens and fonts (Bricolage Grotesque/Hanken Grotesk), CEFR badge palette retuned to keep 4.5:1 contrast; fixed a bug where `AppContext.tsx` hardcoded `--accent`/`--font` as JS inline-style overrides that silently beat whatever the CSS theme said
+- ✅ Per-student CEFR profile depth — per-cell evidence (rubric/date/score) in `cefrStudentAggregator.ts`, surfaced as a "Skill Evidence" section on the CEFR detail page
+- ✅ Live-session nudge — teacher can nudge a student mid essay/test live-monitor session (`useLiveSessionTelemetry.ts`)
+- ✅ Marketplace CEFR tags — chip picker on the publish form, new migration
+- ✅ Moderation Reconcile — third resolution action in `ModerationQueuePage.tsx` (per-criterion average, via `coGradingModerationQueue.ts`)
+- ✅ Dev seed-data tool — "Load sample data" button (Settings → Administration, dev-only) for realistic demo data during design review
+- ✅ Full desktop/tablet UX audit (`docs/UX_AUDIT.md`, tracking issue [#201](https://github.com/NesiciCoding/RubricMaker/issues/201)) — 23 findings filed, all resolved: grade-pill clutter on Students, CEFR Overview sticky columns, rubric editor/Comparative Grading/Grade Student tablet clipping, Statistics heatmap-vs-table/histogram redundancy, rubrics card-grid wrap, test/essay action-button stacking, moderation baseline-zero bug, CEFR↔Learning Path↔Vocabulary cross-links, notification panel clipping, Activity Dashboard date grouping/legend, Marketplace filter/sort, Student Portal nav + teacher-preview banner, dev-only direct-access share-code links, spotlight-search open animation
+- ✅ Co-grading reviewer identity — colleague picker replaces free-text reviewer name entry ([PR #173](https://github.com/NesiciCoding/RubricMaker/pull/173))
+- ✅ DocsPage i18n migration — remaining hardcoded body content moved to translation keys ([PR #174](https://github.com/NesiciCoding/RubricMaker/pull/174))
+- ✅ Offline-first storage fix — stopped writing a full duplicate copy to `localStorage` while connected to Supabase; persistence now gated through `isOffline()`/the pending-sync queue per the rule in `CLAUDE.md` ([PR #175](https://github.com/NesiciCoding/RubricMaker/pull/175))
+
+### Phase 10: Improved Searching & Querying ([PR #227](https://github.com/NesiciCoding/RubricMaker/pull/227)–[#231](https://github.com/NesiciCoding/RubricMaker/pull/231))
+- ✅ 10.1 Global search — spotlight modal (`Ctrl`/`Cmd`+`K` or the Topbar search icon) over rubrics, tests, students, classes, and essay assignments; `type:`/`class:` filter tokens plus diacritic-insensitive substring matching (`searchAll()`)
+- ✅ 10.2 Global active-class selector — Topbar `<select>` two-way bound to `settings.activeClassId`; Statistics' own class filter initializes from and syncs back to it live
+- ✅ 10.3 Statistics Custom Views — gallery of 3 recommended charts, independently recolorable/toggleable, exportable as PNG (`statsChartPresets.ts`); fixed a bug where the Criterion Heat Map ignored the page's class filter and exclude-not-handed-in toggle
+- ✅ 10.4 Export page student selector — split out of the Rubric Export card into its own collapsible section, so it no longer gets in the way of Essay/Period/Report-card export
+
 ---
 
-## 🔭 Future Roadmap: Phase 8 and beyond
+## 🔭 Future Roadmap: Phase 11 and beyond
 
 Each phase below groups proposals under one theme so they can be scoped and shipped independently. None of these involve AI/LLM content generation — that remains explicitly out of scope for this project.
 
@@ -95,46 +114,25 @@ Two items from the original Phase 6 proposal were cut from scope before implemen
 
 Both remain candidates for a future phase if there's demand.
 
-Phase 9 (Accessibility & Reach Expansion) is now complete — see the "✅ Completed Phases" section above.
-
----
-
-### Phase 10: Improved searching and querying
-Makes it easier to find data and improves searchability throughout the application.
-
-#### 10.1: Top searchbar
-- A global searchbar on the teacher view, that allows for searching and finding tests, rubrics, results, students and anything else that may be searchable
-- Allows for simple and more complex queries, to be able to finely adjust what you want to find
-- Is available both through a search bar and a hot key (leads to a spotlight type of searchbar)
-
-#### 10.2: Global class selectors
-- In the top bar, there should be a place to quickly switch between classes.
-- Improves usability of some features such as the speaking sessions (which works only for the selected class, but requires changing in a different menu)
-
-#### 10.3: Extended statistics views
-- Using already existing data, make it possible for teachers to create custom views using different recharts charts.
-- Users can change the charts' colours and style
-- Give a list of recommended charts, with populated data
-- Make sure the charts can be exported as well.
-- Criterion heatmap should be updated to only reflect the selected class(es)
-
-#### 10.4: Move student selector in export page to a separate card
-- Currently the student selector is placed within the rubric export card. This makes exporting the other three formats a lot more difficult.
-- Move this to its own card or below the currently existing cards.
+Phase 9 (Accessibility & Reach Expansion) and Phase 10 (Improved Searching & Querying) are now complete — see the "✅ Completed Phases" section above.
 
 ---
 
 ### Phase 11: Data Portability & School-System Interop
-Closes the loop on "data leaves the device" use cases beyond JSON backup.
+Closes the loop on "data leaves the device" use cases beyond JSON backup. Scoped against the current export surface: `ExportPage.tsx`'s CSV path today is a single generic `rubric.criteria`-shaped dump (`handleCsvExport`, via `Papa.unparse`); assignment due dates already exist (`EssayAssignment.dueDate`/`Test.dueDate` in `src/types/index.ts`) but nothing reads them outside the app; there is no public-facing HTTP surface today (`AdminPage.tsx`'s `IntegrationsTab` only holds API *keys* the app calls outward, not an endpoint others call in).
 
 #### 11.1 Gradebook export templates
-- Per-SIS CSV export presets (beyond the generic CSV in Phase 0) for common Dutch/EU school administration systems, so a Statistics export drops straight into the receiving gradebook's expected columns
+- New CSV column-mapping presets alongside the existing generic export on the Export page — same `Papa.unparse` pipeline, different column set/order/header names per target system. Start with 1-2 concrete Dutch/EU systems (e.g. Magister, SOMtoday) rather than a generic mapper, since "generic" is what the existing CSV export already is.
+- A preset is just a `{ id, label, columns: { csvHeader, valueFn }[] }` list — no new settings/admin UI beyond a dropdown next to the current CSV button.
 
 #### 11.2 Calendar/due-date sync
-- Export essay/test assignment due dates as a downloadable `.ics` file — no calendar API integration required, keeps the offline-first model intact
+- One new utility (`src/utils/icsExport.ts`) that takes the existing `EssayAssignment[]`/`Test[]` (already carry `dueDate`) and emits a minimal `.ics` (VCALENDAR/VEVENT, no recurrence/timezone-DB dependency — stdlib string building is enough). Download button next to each assignment list and one "export all upcoming due dates" button on the Export page.
+- No calendar API integration, no new dependency — keeps the offline-first model intact.
 
 #### 11.3 Read-only public API for institutional reporting
-- Optional, opt-in HTTP endpoint (Supabase Edge Function) exposing aggregated, anonymized class statistics for school-level reporting dashboards — gated behind the existing admin role, off by default
+- Biggest item of the three — the only one introducing a new attack surface. Needs: a Supabase Edge Function reading already-aggregated stats (reuse `gradeCalc.ts`/`statisticsAggregator`-style logic, not raw tables), an opt-in toggle in `AdminPage.tsx` → `IntegrationsTab` (off by default, per-school), and a scoped API key/token distinct from the existing Standards/Cambridge keys (those are outbound-only; this is inbound).
+- Response must be pre-anonymized server-side (no student names/IDs) — do this in the SQL/function layer, not by trusting the caller to discard fields.
+- Recommend shipping 11.1/11.2 first and treating 11.3 as a separate, smaller PR once there's a concrete consuming dashboard to validate the shape against — building a public API against a hypothetical consumer risks guessing the wrong response shape.
 
 ---
 
@@ -208,4 +206,4 @@ Closes the loop on "data leaves the device" use cases beyond JSON backup.
 
 ---
 
-*Last updated: 24 June 2026 — Phase 9 complete (9.1–9.4): RTL CSS logical-properties readiness, installable offline PWA (`vite-plugin-pwa`, prompt-based update, Supabase requests excluded from SW caching), a dyslexia-friendly reading mode toggle, and expanded essay exports (Markdown/DOCX/PDF, single/batch/combined-with-rubric). Phase 10 remains a themed proposal.*
+*Last updated: 29 June 2026 — Phase 9.5 (UX audit + navigation/visual refresh, 23 audit findings resolved) and Phase 10 (global search, active-class selector, Statistics Custom Views, Export page restructure) both complete. Phase 11 (Data Portability & School-System Interop) scoped and ready to start.*
