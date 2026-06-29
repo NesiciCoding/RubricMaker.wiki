@@ -175,6 +175,15 @@ Closes the loop on "data leaves the device" use cases beyond JSON backup.
 - Fix all the unexpected 'any' warnings
 - Triage all the issues, and order them from simple to complex fixes
 
+#### 13.5: Husky Pre-Commit Hooks
+- Add pre-commit hooks that help the commits work more cleanly. Think `prettier --write` and `eslint --fix`
+
+#### 13.6: Research further CI/CD additions
+- Audit the CI/CD pipeline
+- See if any of the ordering should be changed
+- Add extra reporting for critical CI/CD tests
+- Research any additions that could fill CI/CD gaps (free tools are a requirement)
+
 ---
 
 ## 📌 Known Issues & Technical Debt
