@@ -111,46 +111,32 @@ Scoped down from the original proposal before implementation — see "Deferred f
 
 Each phase below groups proposals under one theme so they can be scoped and shipped independently. None of these involve AI/LLM content generation — that remains explicitly out of scope for this project.
 
-### Deferred from Phase 6
-Two items from the original Phase 6 proposal were cut from scope before implementation, since neither could be built *and verified* in the implementation environment:
-- **LTI 1.3 LMS integration** (Canvas, Blackboard, Moodle) — needs a live LMS sandbox to verify OAuth/launch flows; CSV-based roster import (Clever, OneRoster) shipped instead as a same-outcome, locally-testable substitute for the common "get students into the app" need.
-- **Public/cross-tenant rubric marketplace** — shipped as school-scoped only (reuses `schools`/`school_members`); a public marketplace would need a moderation queue, abuse controls, and report/flag tooling that don't exist yet.
-
-Both remain candidates for a future phase if there's demand.
-
 Phase 9 (Accessibility & Reach Expansion), Phase 10 (Improved Searching & Querying), and Phase 11 (Data Portability & School-System Interop) are now complete — see the "✅ Completed Phases" section above.
 
 ---
 
-### Deferred from Phase 11
-Two items were cut from Phase 11's scope before/during implementation:
-- **11.3 Read-only public API for institutional reporting** — not started. The biggest item of the original three and the only one introducing a new attack surface. Needs: a Supabase Edge Function reading already-aggregated stats (reuse `gradeCalc.ts`-style logic, not raw tables), an opt-in toggle in `AdminPage.tsx` → `IntegrationsTab` (off by default, per-school), and a scoped inbound API key/token distinct from the existing outbound Standards/Cambridge keys. Response must be pre-anonymized server-side (no student names/IDs) in the SQL/function layer, not left to the caller to discard fields. Recommend scoping this against a concrete consuming dashboard once one exists, rather than guessing the response shape — a small follow-up PR, not a large one.
-- **Test due-date export** — `Test` has no due-date field in the current data model (only `EssayAssignment.expiresAt` does), so 11.2 shipped essay-deadline export only. Adding a `dueDate`/`expiresAt` field to `Test` and wiring it into `icsExport.ts`'s event list is a small follow-up if test deadlines turn out to matter in practice — not added speculatively.
-
-Both remain candidates for a future phase if there's demand.
-
----
-
 ### Phase 12: Improving the application (exports and group work)
+Scoped against the current codebase before implementation, same approach as the Phase 11 scoping pass.
 
-#### 12.1: Essay export
+#### 12.1: Essay export — styling template + full TipTap mark coverage
 - Include a template download and import similar to the rubric export
-- Make sure that the template includes the themes of all the possible Tip Tap modifications
+- Make sure that the template includes the themes of all the possible TipTap modifications
 
-#### 12.2: Period Report / Report Card
+**Scoping note:** The rubric template flow (`ExportTemplate` type, `docxTemplateExport.ts`: `parseTemplateHeaders()` extracts a table header row + bg color from an uploaded blank DOCX) doesn't map onto essays, which aren't tabular — essay templates would need a new shape (paragraph/heading styles, not column headers) and new parsing logic, not a reuse of `ExportTemplate` as-is. Separately, `essayExport.ts` carries an explicit `ponytail:` comment scoping its HTML→DOCX/Markdown walker (`inlineDocxRuns`/`htmlToDocxChildren`) to `p/h1-3/strong/em/u/s/sup/sub/ul/ol/li/blockquote/hr/a/br/table`, with tables/task-lists flattened to plain text. `EssayEditor.tsx` (the full editor — note a separate, smaller `TiptapEditor.tsx` exists elsewhere with only `StarterKit`, worth confirming which one this item targets) additionally enables `TextAlign`, `Color`, `Highlight`, custom `FontFamily`/`FontSize`/`LineHeight`, and `TaskList` — none of those are handled by the walker, so they're silently dropped in Markdown/DOCX exports (PDF is fine, it prints raw HTML via `printHtml`). **Size: medium-large, split into 2 PRs:** (1) template download/import scaffolding, new design since there's no tabular pattern to copy; (2) extending the walker for color/highlight/font/align/line-height marks plus real table/task-list fidelity — a substantial rewrite of the documented-as-incomplete walker, independent of the template feature.
+
+#### 12.2: Period Report (merges old 12.2 + 12.3 — overlapping features, not literally one function)
 - Include a template download and import similar to the rubric export
-- Naming should be changed to just Period Report
-- Make sure that any HTML tags are removed
-- Add in any relevant graphs
+- Consolidate naming to "Period Report"
+- Strip any HTML tags from embedded text
+- Add relevant graphs
 
-#### 12.3: Report Card
-- Include a template download and import similar to the rubric export
-- Make sure that any HTML tags are removed
-- Add in any relevant graphs
+**Scoping note:** "Period Report" and "Report Card" are two distinct exports today, not one feature wearing two names — `exportPeriodReport(input: PeriodReportInput)` (fixed structure: grade trend + table + goals + comments) vs. `exportReportCard(data: ReportCardData)` (configurable sections: rubrics/standards/learningGoals/cefr/testSummary, built via `reportCardAggregator.ts`'s `buildReportCardData`). Both live in `periodReportExport.ts` and share helpers (`buildRubricGradeSections`, `gradeColor`) but render as two separate collapsible panels in `ExportPage.tsx` — the locale title at `period_report_title` is already the ambiguous combined heading `"Period Report / Report Card"`, which is presumably what prompted this item. Folding them into one export — or just relabeling Report Card as a sub-mode — is a product call, not just an i18n sweep; "consolidate naming" alone (small) is very different from "unify the two export functions" (medium-large, since `PeriodReportInput` and `ReportCardData` don't share a shape and `exportPeriodReport`'s comments section has no `ReportCardSection` equivalent). HTML-stripping: comment text is interpolated directly into `TextRun({ text })` with no stripping (the `&lt;...&gt;`-stripping pattern already used in `docxExport.ts`/`essayUtils.ts` isn't applied here) — `TextRun` text isn't HTML-parsed so this isn't a rendering bug today, only a literal-tags-visible risk if a comment carries pasted HTML. Graphs: no chart-to-image path exists anywhere in the codebase — `periodReportExport.ts` uses a Unicode sparkline (`sparkBar`) instead of a real chart, and there's no `ImageRun` usage in any DOCX export to embed a rasterized Recharts PNG; report cards also have no PDF path at all today (DOCX-only), so embedding via `printHtml` (the easier route, used for essay PDFs) isn't available without adding one first. **Size: large overall — split into naming/i18n (small), HTML-stripping (small, known pattern to reuse), and chart embedding (large, genuinely new infra) as separate PRs.**
 
-#### 12.4: Group graded rubric
+#### 12.3: Group graded rubric
 - Ability to connect a certain rubric to multiple students
-- Some of the criteria should be collaborative in grading, and some individual (or have it be a group grade, with specific changes for certain students)
+- Some criteria collaborative in grading, some individual (or a group grade with per-student overrides)
+
+**Scoping note:** No group-linkage concept exists anywhere — `StudentRubric` is hard 1:1 (`studentId: string`), `RubricCriterion` has no `scope: 'individual' | 'group'` flag, and the only `groupId` in `types/index.ts` belongs to the unrelated `TestSkillBreakdown` test-analytics type. The closest reusable pattern is co-grading/moderation (`coGradingModerationQueue.ts`): a second grader's record is stored as another `StudentRubric` row for the same `(rubricId, studentId)` with `isPeerReview: true` + `gradedBy` as the discriminator — demonstrates "cross-referenced sibling records via a shared key," which a group feature could extend (base record + per-student override rows linked by a new `groupId`), but it's a different axis (multiple graders vs. multiple students). `gradeCalc.ts`'s scoring engine assumes a single uniform `StudentRubric` and would need scope-awareness; `rubricSnapshot` is per-record today so group members' frozen rubric snapshots could diverge; and per CLAUDE.md's offline-first rule, a "collaborative" criterion edit would need to fan out to every group member's record, but every existing dispatch action (e.g. `SAVE_STUDENT_RUBRIC`) is single-record — no atomic multi-record fan-out path exists in the reducer today, and concurrent edits across group members under LWW (`updatedAt`-based) sync get materially harder than the current single-record case. **Size: large, do not merge with 12.1/12.2 — recommend a 2-phase epic: phase 1 = group entity + simple "duplicate scores to N students" (no collaborative/individual split, much smaller); phase 2 = per-criterion scope split with fan-out edits (the harder part actually requested). Scope a UI flow before touching the data model.**
 
 ---
 
@@ -183,6 +169,20 @@ Both remain candidates for a future phase if there's demand.
 
 ---
 
+## 🗂️ Deferred Items
+
+Scoped out of an earlier phase's implementation, not dropped. All remain candidates for a future phase if there's demand.
+
+### Deferred from Phase 6
+- **LTI 1.3 LMS integration** (Canvas, Blackboard, Moodle) — needs a live LMS sandbox to verify OAuth/launch flows; CSV-based roster import (Clever, OneRoster) shipped instead as a same-outcome, locally-testable substitute for the common "get students into the app" need.
+- **Public/cross-tenant rubric marketplace** — shipped as school-scoped only (reuses `schools`/`school_members`); a public marketplace would need a moderation queue, abuse controls, and report/flag tooling that don't exist yet.
+
+### Deferred from Phase 11
+- **11.3 Read-only public API for institutional reporting** — not started. The biggest item of the original three and the only one introducing a new attack surface. Needs: a Supabase Edge Function reading already-aggregated stats (reuse `gradeCalc.ts`-style logic, not raw tables), an opt-in toggle in `AdminPage.tsx` → `IntegrationsTab` (off by default, per-school), and a scoped inbound API key/token distinct from the existing outbound Standards/Cambridge keys. Response must be pre-anonymized server-side (no student names/IDs) in the SQL/function layer, not left to the caller to discard fields. Recommend scoping this against a concrete consuming dashboard once one exists, rather than guessing the response shape — a small follow-up PR, not a large one.
+- **Test due-date export** — `Test` has no due-date field in the current data model (only `EssayAssignment.expiresAt` does), so 11.2 shipped essay-deadline export only. Adding a `dueDate`/`expiresAt` field to `Test` and wiring it into `icsExport.ts`'s event list is a small follow-up if test deadlines turn out to matter in practice — not added speculatively.
+
+---
+
 ## 📌 Known Issues & Technical Debt
 | Issue | Impact | Owner | Priority |
 |-------|--------|-------|----------|
@@ -205,4 +205,4 @@ Both remain candidates for a future phase if there's demand.
 
 ---
 
-*Last updated: 30 June 2026 — Phase 11 (11.1 gradebook export presets, 11.2 essay-deadline .ics export) complete via [PR #238](https://github.com/NesiciCoding/RubricMaker/pull/238). 11.3 (public reporting API) and test due-date export deferred — see "Deferred from Phase 11".*
+*Last updated: 30 June 2026 — Phase 11 (11.1 gradebook export presets, 11.2 essay-deadline .ics export) complete via [PR #238](https://github.com/NesiciCoding/RubricMaker/pull/238). Phase 12 scoped against current code (12.1 essay template + TipTap mark coverage, 12.2 Period Report/Report Card consolidation, 12.3 group-graded rubric — merged old 12.2/12.3 duplicate). All deferred items (Phase 6, Phase 11) consolidated under one "Deferred Items" heading after Phase 13.*
