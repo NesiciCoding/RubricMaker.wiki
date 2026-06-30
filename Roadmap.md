@@ -101,9 +101,13 @@ Scoped down from the original proposal before implementation — see "Deferred f
 - ✅ 10.3 Statistics Custom Views — gallery of 3 recommended charts, independently recolorable/toggleable, exportable as PNG (`statsChartPresets.ts`); fixed a bug where the Criterion Heat Map ignored the page's class filter and exclude-not-handed-in toggle
 - ✅ 10.4 Export page student selector — split out of the Rubric Export card into its own collapsible section, so it no longer gets in the way of Essay/Period/Report-card export
 
+### Phase 11: Data Portability & School-System Interop (11.1–11.2, complete) ([PR #238](https://github.com/NesiciCoding/RubricMaker/pull/238))
+- ✅ 11.1 Gradebook export presets — `src/utils/gradebookExportPresets.ts`, a "Gradebook format" dropdown next to the Export page's CSV button switches between the existing generic export and ready-made column presets for Magister and SOMtoday (student name/number + grade converted to the Dutch 1-10 scale via `1 + pct/100*9`). Reuses the existing `Papa.unparse`/`handleCsvExport` pipeline — generic export behavior unchanged.
+- ✅ 11.2 Calendar/due-date export — `src/utils/icsExport.ts`, a minimal VCALENDAR/VEVENT builder (no new dependency, no recurrence/timezone-DB). "Export due dates (.ics)" button on the Essay Export section downloads every essay assignment's deadline (`EssayAssignment.expiresAt`) as one file. Scoped to essay assignments only — `Test` has no due-date field in the current data model, so test deadlines were dropped from this item rather than adding a new field speculatively; see below.
+
 ---
 
-## 🔭 Future Roadmap: Phase 11 and beyond
+## 🔭 Future Roadmap: Phase 12 and beyond
 
 Each phase below groups proposals under one theme so they can be scoped and shipped independently. None of these involve AI/LLM content generation — that remains explicitly out of scope for this project.
 
@@ -114,25 +118,16 @@ Two items from the original Phase 6 proposal were cut from scope before implemen
 
 Both remain candidates for a future phase if there's demand.
 
-Phase 9 (Accessibility & Reach Expansion) and Phase 10 (Improved Searching & Querying) are now complete — see the "✅ Completed Phases" section above.
+Phase 9 (Accessibility & Reach Expansion), Phase 10 (Improved Searching & Querying), and Phase 11 (Data Portability & School-System Interop) are now complete — see the "✅ Completed Phases" section above.
 
 ---
 
-### Phase 11: Data Portability & School-System Interop
-Closes the loop on "data leaves the device" use cases beyond JSON backup. Scoped against the current export surface: `ExportPage.tsx`'s CSV path today is a single generic `rubric.criteria`-shaped dump (`handleCsvExport`, via `Papa.unparse`); assignment due dates already exist (`EssayAssignment.dueDate`/`Test.dueDate` in `src/types/index.ts`) but nothing reads them outside the app; there is no public-facing HTTP surface today (`AdminPage.tsx`'s `IntegrationsTab` only holds API *keys* the app calls outward, not an endpoint others call in).
+### Deferred from Phase 11
+Two items were cut from Phase 11's scope before/during implementation:
+- **11.3 Read-only public API for institutional reporting** — not started. The biggest item of the original three and the only one introducing a new attack surface. Needs: a Supabase Edge Function reading already-aggregated stats (reuse `gradeCalc.ts`-style logic, not raw tables), an opt-in toggle in `AdminPage.tsx` → `IntegrationsTab` (off by default, per-school), and a scoped inbound API key/token distinct from the existing outbound Standards/Cambridge keys. Response must be pre-anonymized server-side (no student names/IDs) in the SQL/function layer, not left to the caller to discard fields. Recommend scoping this against a concrete consuming dashboard once one exists, rather than guessing the response shape — a small follow-up PR, not a large one.
+- **Test due-date export** — `Test` has no due-date field in the current data model (only `EssayAssignment.expiresAt` does), so 11.2 shipped essay-deadline export only. Adding a `dueDate`/`expiresAt` field to `Test` and wiring it into `icsExport.ts`'s event list is a small follow-up if test deadlines turn out to matter in practice — not added speculatively.
 
-#### 11.1 Gradebook export templates
-- New CSV column-mapping presets alongside the existing generic export on the Export page — same `Papa.unparse` pipeline, different column set/order/header names per target system. Start with 1-2 concrete Dutch/EU systems (e.g. Magister, SOMtoday) rather than a generic mapper, since "generic" is what the existing CSV export already is.
-- A preset is just a `{ id, label, columns: { csvHeader, valueFn }[] }` list — no new settings/admin UI beyond a dropdown next to the current CSV button.
-
-#### 11.2 Calendar/due-date sync
-- One new utility (`src/utils/icsExport.ts`) that takes the existing `EssayAssignment[]`/`Test[]` (already carry `dueDate`) and emits a minimal `.ics` (VCALENDAR/VEVENT, no recurrence/timezone-DB dependency — stdlib string building is enough). Download button next to each assignment list and one "export all upcoming due dates" button on the Export page.
-- No calendar API integration, no new dependency — keeps the offline-first model intact.
-
-#### 11.3 Read-only public API for institutional reporting
-- Biggest item of the three — the only one introducing a new attack surface. Needs: a Supabase Edge Function reading already-aggregated stats (reuse `gradeCalc.ts`/`statisticsAggregator`-style logic, not raw tables), an opt-in toggle in `AdminPage.tsx` → `IntegrationsTab` (off by default, per-school), and a scoped API key/token distinct from the existing Standards/Cambridge keys (those are outbound-only; this is inbound).
-- Response must be pre-anonymized server-side (no student names/IDs) — do this in the SQL/function layer, not by trusting the caller to discard fields.
-- Recommend shipping 11.1/11.2 first and treating 11.3 as a separate, smaller PR once there's a concrete consuming dashboard to validate the shape against — building a public API against a hypothetical consumer risks guessing the wrong response shape.
+Both remain candidates for a future phase if there's demand.
 
 ---
 
@@ -210,4 +205,4 @@ Closes the loop on "data leaves the device" use cases beyond JSON backup. Scoped
 
 ---
 
-*Last updated: 29 June 2026 — Phase 9.5 (UX audit + navigation/visual refresh, 23 audit findings resolved) and Phase 10 (global search, active-class selector, Statistics Custom Views, Export page restructure) both complete. Phase 11 (Data Portability & School-System Interop) scoped and ready to start.*
+*Last updated: 30 June 2026 — Phase 11 (11.1 gradebook export presets, 11.2 essay-deadline .ics export) complete via [PR #238](https://github.com/NesiciCoding/RubricMaker/pull/238). 11.3 (public reporting API) and test due-date export deferred — see "Deferred from Phase 11".*
