@@ -151,6 +151,25 @@ Phase 9 (Accessibility & Reach Expansion), Phase 10 (Improved Searching & Queryi
 
 ---
 
+### Phase 14: Expanding the student portal
+
+#### 14.1: Expand the statistics views
+- Show students some of the statistics teachers can already see (think about progress which is already partially implemented with the grade history)
+- Also show the radar views for all of the rubrics (combined and separated)
+
+#### 14.2: Better planned view for students
+- Show a list view of everything planned or overdue
+
+#### 14.3: Messaging between student and teacher
+- Allow a student to ask for additional feedback and explanation on a test, rubric, or essay
+- Send this to the teacher's notifications, allowing extra feedback or explanation to be given in a reply or the assessment
+
+#### 14.4: Anki-like flashcards for vocabulary
+- Allow for students to use teacher made flashcard decks for vocabulary
+- .csv, .xls(x), and .doc(x) imports
+
+---
+
 ## 🗂️ Deferred Items
 
 Scoped out of an earlier phase's implementation, not dropped. All remain candidates for a future phase if there's demand.
