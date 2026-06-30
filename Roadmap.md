@@ -168,6 +168,11 @@ Phase 9 (Accessibility & Reach Expansion), Phase 10 (Improved Searching & Queryi
 - Allow for students to use teacher made flashcard decks for vocabulary
 - .csv, .xls(x), and .doc(x) imports
 
+#### 14.5: Student to-do list for tests and essays
+- Students currently have no single view of outstanding tests and essays assigned to them — they only find work via a direct share-code link.
+- Add a to-do list (could build on 14.2's planned/overdue list view) that surfaces open `Test` and `EssayAssignment` items per student, with status (not started / in progress / submitted) and due/expiry date where set.
+- Note: `Test` has no due-date field today (only `EssayAssignment.expiresAt` does — see "Deferred from Phase 11" below); adding one would make this list more useful but isn't a hard prerequisite for a first version.
+
 ---
 
 ## 🗂️ Deferred Items
