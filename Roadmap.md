@@ -152,7 +152,7 @@ Phase 9 (Accessibility & Reach Expansion), Phase 10 (Improved Searching & Queryi
 
 ---
 
-### Phase 14: Expanding the student portal (14.1, 14.2, 14.5 complete)
+### Phase 14: Expanding the student portal (14.1, 14.2, 14.5 complete via [PR #248](https://github.com/NesiciCoding/RubricMaker/pull/248), pending merge)
 
 #### 14.1: Expand the statistics views ✅
 - ✅ "My Progress" section on the student portal — a `CriterionRadarChart` of the student's own per-criterion scores, either combined across every graded rubric (criteria with matching titles averaged together, e.g. shared skill categories across rubric templates) or filtered to a single rubric via a picker. Shown once at least 3 distinct graded criteria exist. Reuses the existing radar component and `calcEntryPoints` — no new aggregator file.
@@ -227,4 +227,4 @@ Scoped out of an earlier phase's implementation, not dropped. All remain candida
 
 ---
 
-*Last updated: 2 July 2026 — Phase 14 (14.1 My Progress radar, 14.2+14.5 combined My Work to-do list) implemented, pending PR; 14.3/14.4 remain open. DB-mode test-taking auth/edge-function fix scoped out as its own follow-up — see "Deferred from Phase 14". Phase 13.1 (extend test coverage to 70%, raise CI gating to 65/65/60/58) confirmed merged via [PR #245](https://github.com/NesiciCoding/RubricMaker/pull/245). 13.2–13.6 remain open. Phase 11 (11.1/11.2) confirmed merged via [PR #238](https://github.com/NesiciCoding/RubricMaker/pull/238). Phase 12 implemented in scoped slices: 12.1 TipTap mark coverage in essay exports, 12.2 Period Report naming/HTML-stripping/grade-trend chart, 12.3 phase-1 group grading (duplicate-scores). Template download/import (12.1/12.2) and per-criterion group scope (12.3 phase 2) deferred. All deferred items (Phase 6, 11, 12, 14) consolidated under one "Deferred Items" heading after Phase 13.*
+*Last updated: 2 July 2026 — Phase 14 (14.1 My Progress radar, 14.2+14.5 combined My Work to-do list) implemented via [PR #248](https://github.com/NesiciCoding/RubricMaker/pull/248), pending merge; 14.3/14.4 remain open. DB-mode test-taking auth/edge-function fix scoped out as its own follow-up — see "Deferred from Phase 14". Phase 13.1 (extend test coverage to 70%, raise CI gating to 65/65/60/58) confirmed merged via [PR #245](https://github.com/NesiciCoding/RubricMaker/pull/245). 13.2–13.6 remain open. Phase 11 (11.1/11.2) confirmed merged via [PR #238](https://github.com/NesiciCoding/RubricMaker/pull/238). Phase 12 implemented in scoped slices: 12.1 TipTap mark coverage in essay exports, 12.2 Period Report naming/HTML-stripping/grade-trend chart, 12.3 phase-1 group grading (duplicate-scores). Template download/import (12.1/12.2) and per-criterion group scope (12.3 phase 2) deferred. All deferred items (Phase 6, 11, 12, 14) consolidated under one "Deferred Items" heading after Phase 13.*
