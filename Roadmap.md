@@ -177,6 +177,67 @@ Phase 9 (Accessibility & Reach Expansion), Phase 10 (Improved Searching & Queryi
 
 ---
 
+### Phase 15: Improved data management and fidelity
+
+#### 15.1: Improved class editing.
+- At the moment classes have the option of being edited only by way of linking rubrics, merging with another class and deleting
+- I would like to be able to also add school years (following the full Dutch system, aka groep 1 through to groep 8, and year 1 through to 6). 
+- I would also like to be able to connect the students level/VO-track (VMBO-B, VMBO-K, VMBO-TL, HAVO, VWO) as well (also allow combining multiple levels in one class, and per student => Just adjacent levels however per student)
+- Ability to assign a custom colour or picture to each class
+
+#### 15.2: Per student tracking of level through VO-Tracks
+- Couple CEFR levels and SLO goals to a certain level/VO-track and year
+- Ability to project the students progress and level onto a graph to be able to easily show how a student is doing compared to the required/expected level
+
+#### 15.3: Improved data deletion
+- At the moment, filled in rubric data is not easily deleted. This means (especially when making a small mistake with group grading for example) that the same rubric can be filled in multiple times, causing issues
+- Check for other patterns that might require better data deletion/management as well
+
+#### 15.4: Per term filtering and grouping
+- At the moment, all the tests and rubrics live in a combined overview. To make it easier for students and teachers to see what is done when (apart from titles), it would be great if the data model for all of the tests and rubrics could be connected to a school year and VO-track. This way, students and teachers can more easily find relevant rubrics and materials
+
+#### 15.5: Extended searching.
+- At the moment there is a basic version of search implemented, but this could be expanded by being able to for example search for [student name], [rubric name] => Direct link to grading page for the rubric and searched student.
+- Include all the new information as optional searches as well (School year, VO track, CEFR level, et cetera)
+- Student portal also gets access to searching (expanded each time students get new functionality or data
+
+---
+
+### Phase 16: Extended (practice) functionality
+
+#### 15.1: Grammar Practice
+- Building on the framework set up with the testing environment to be able to create grammar practice materials that lives alongside the flash cards functionality for students
+- Tracking per grammar item (data model already available and connected to CEFR levels)
+- Assignable to certain terms and years
+- Automatically recommend certain practice materials to student who have done poorly on certain grammar parts in tests or in rubrics
+- Searchable by students as well
+- Assignable and creatable by teachers
+
+#### 15.2: Watching and Listening practice / testing
+- Building on the framework set up with the testing environment to be able to create watching & Listening practice materials and tests
+- Tracking per CEFR level
+- Assignable to certain terms and years for the practice materials
+- Per class assigning for the tests
+- Practice materials are searchable by students as well
+- Assignable and creatable by teachers
+
+#### 15.3: Reading practice / testing
+- Building on the framework set up with the testing environment to be able to create reading practice materials and tests
+- Tracking per CEFR level
+- Assignable to certain terms and years for the practice materials
+- Per class assigning for the tests
+- Automatically recommend certain practice materials to student who have done poorly on certain grammar parts in tests or in rubrics
+- Practice materials are searchable by students as well
+- Assignable and creatable by teachers
+
+#### 15.4: News Flashes
+- Allow sending news flashes to student portals and their mailboxes (opt-in)
+- Sort of a newsletter, with teacher created/curated articles, books, videos et cetera
+- Taggable and searchable by students
+- **Expand with extra ideas where possible @claude**
+
+---
+
 ## 🗂️ Deferred Items
 
 Scoped out of an earlier phase's implementation, not dropped. All remain candidates for a future phase if there's demand.
