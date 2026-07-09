@@ -19,18 +19,18 @@ Welcome to the Rubric Maker wiki. Use the sidebar to navigate between topics, or
 
 ## What is Rubric Maker?
 
-Rubric Maker is a **client-side, offline-first** web application that lets educators:
+Rubric Maker is a web application that lets educators:
 
 - Design rubrics with flexible criteria, scoring modes, and CEFR levels.
 - Grade students interactively with a comment bank, voice input, and attachment viewer.
 - Analyse class performance through charts and a statistics dashboard.
 - Export reports to PDF, Word (.docx), or CSV.
-- Optionally sync data across devices and share with colleagues via Supabase.
+- Sync data across devices and share with colleagues via Supabase.
 
-No account required. Everything works offline via the browser's `localStorage`. Supabase sync is opt-in.
+No account required. Basic functionality works offline via the browser's `localStorage`. Supabase sync is opt-in, but required for more complex workflows.
 
 ## Repository
 
 [https://github.com/NesiciCoding/RubricMaker](https://github.com/NesiciCoding/RubricMaker)
 
-Live app: [https://nesicicoding.github.io/RubricMaker/](https://nesicicoding.github.io/RubricMaker/)
+Live test application: [https://nesicicoding.github.io/RubricMaker/](https://nesicicoding.github.io/RubricMaker/)
