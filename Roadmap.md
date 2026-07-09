@@ -188,7 +188,33 @@ Consolidates smaller items scoped out of earlier phases that don't share a singl
 ---
 
 ### Phase 18: Performance improvements
--> Steps to be decided based on a performance audit. @claude
+
+Audit completed 2026-07-09 (production build + bundle-visualizer breakdown + code trace of the state/sync hot paths). Steps below are ordered by value-per-effort; 18.1 is a single small PR, 18.4 is a data-model change that should wait for a measured need.
+
+**What the audit found already healthy (don't re-do):** all routes lazy-load; heavy libs (pdfjs, tesseract, mammoth, jszip/docx, read-excel-file) are behind dynamic imports; non-EN locales lazy-load (Phase 13.3); Rubric Builder and grading dispatch on explicit save, not per keystroke — so the hot-path costs below are per-save, not per-keystroke. Entry JS is ~678 KB (~210 KB gzip) and is mostly the react-dom + react-router + i18next floor; not worth attacking.
+
+#### 18.1: Quick wins (one small PR) 🔜
+- **Stop shipping `dist/stats.html`** — `rollup-plugin-visualizer` emits a **1.4 MB** analysis page into `dist/` on every build; the PWA service worker then precaches it onto every user's device (it's ~20% of the 7.3 MB precache). Gate the plugin behind an env flag (e.g. only push it into `plugins` when `process.env.ANALYZE` is set) and add `stats.html` to workbox `globIgnores` as belt-and-braces.
+- **Reference-equality short-circuit in the delta-sync diff** (`AppContext.tsx` `useEffect` on `[state]`): today every dispatch `JSON.stringify`s **every entity in all ~26 collections twice** (prev + curr maps) to find the one changed record — O(entire store) serialization per mutation, and the store can contain base64 attachment/audio blobs. The reducer already preserves references for untouched collections and untouched items (`{...state, rubrics: next}` / `.map()`), so: skip a collection when `prevArr === currArr`, and inside a changed collection only stringify items where `prevItem !== currItem`. Cuts per-dispatch work from O(store) to O(changed records) with a ~10-line change and no behavior change.
+- **Parallelize signed-URL resolution in `AttachmentSync.hydrateAttachments()` / `hydrateExportTemplates()`** — both `await` one URL at a time in a `for` loop, so boot-time hydrate pays N sequential round-trips (50 attachments ≈ 5s serial at 100ms RTT). Replace with `Promise.all`, same shape as the rest of `_hydrateImpl`'s parallel fetch burst.
+
+#### 18.2: AppContext render hygiene 🔜
+- The provider's `value` is a fresh object literal every render, and `students`/`archivedStudents`/`studentRubrics`/`deletedStudentRubrics` are re-`filter()`ed inline — so every provider render (including ones caused by its own local `useState`, not just dispatches) publishes a new identity and re-renders **all ~59 `useApp()` consumers**, and the filtered arrays defeat any downstream `React.memo`/`useMemo` keyed on them. Fix: `useMemo` the four filtered arrays on their source arrays, and `useMemo` the `value` object (the action callbacks are already `useCallback`-stable).
+- Optional second step, same pattern (no new state library per project convention): split into a stable **actions context** and a **data context**, so action-only consumers (toolbars, menus) stop re-rendering on every data change. Do this only if profiling after the memoization step still shows visible re-render cost.
+- Worth a spike while in here: **React Compiler** (React 19 supports it) would auto-memoize the very large page components (`RubricBuilder.tsx` ~2300 lines re-renders wholesale on each local-state keystroke). Evaluate on a branch; adopt only if the build stays green and interaction traces improve.
+
+#### 18.3: PWA precache tuning
+- Precache is currently **179 entries / 7.3 MB** on first visit. After dropping `stats.html` (18.1), the next biggest avoidable block is the four non-EN locale chunks (~710 KB total) — every visitor pre-downloads all five languages even though `i18n.ts` lazy-loads them. Move them from precache (`globIgnores: ['**/assets/{nl,fr,de,es}-*.js']`) to a runtime `CacheFirst` route so the user's chosen language still works offline after first use. Trade-off to state in the PR: a language never opened while online won't be available offline — acceptable, since the language is chosen while online.
+- Re-check the precache total in CI output after both changes; target ≤ 5 MB.
+
+#### 18.4: Rubric version-history payload (measure first, then decide)
+- Every `UPDATE_RUBRIC` embeds an auto-snapshot of the whole rubric into `rubric.versions` (capped at 20 + manuals), and `upsertRubric` sends `data: r` — so **each rubric save uploads ~21 full copies of the rubric**, every hydrate downloads them all, and the offline snapshot stores them all. This is the main payload amplifier in the sync path.
+- Before building anything: run the existing >100-rubric sync benchmark (Phase 13.3 standard) and check real payload sizes. If saves/hydrates are measurably slow, the fix is to move `versions` out of the synced rubric document — either a `rubric_versions` table (jsonb-doc pattern like migration 051) fetched lazily when the history UI opens, or at minimum stripping `versions` from the delta-sync/`pushOne` payload and pushing new versions as their own records. Needs a migration + back-compat read path, hence: measure first.
+
+#### Explicitly evaluated and deferred
+- **`cefrStudentAggregator` → `grammarChecker` (compromise, 346 KB) + `cefrVocabularyProfiler` (152 KB) static imports** — this ~500 KB pair loads with StudentProfilePage and the CEFR overview pages. Those pages genuinely need it to render, the chunks are shared/cached after first load, and making the aggregators async is invasive. Revisit only if profile-page first-load is reported slow.
+- **List virtualization / render profiling of Statistics & class lists** — no evidence of pain at single-school scale; don't add virtualization speculatively.
+- **Verification for all of the above:** re-run Lighthouse against a production build (Phase 13.3 baseline) and the >100-rubric sync benchmark after 18.1–18.3 land.
 
 ---
 ## 🗂️ Deferred Indefinitely (Multi-Tenant Features)
