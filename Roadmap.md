@@ -187,6 +187,10 @@ Consolidates smaller items scoped out of earlier phases that don't share a singl
 
 ---
 
+### Phase 18: Performance improvements
+-> Steps to be decided based on a performance audit. @claude
+
+---
 ## 🗂️ Deferred Indefinitely (Multi-Tenant Features)
 
 Scoped out and not currently planned — both need a second school or an external integration partner to design against, which doesn't exist yet at a single-school deployment. Revisit if the app is ever adopted by more than one school.
