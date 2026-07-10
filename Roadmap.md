@@ -201,15 +201,12 @@ Not a themed feature phase — a real-usage bug-fix and hardening pass that ran 
 
 None of the phases below involve AI/LLM content generation — that remains explicitly out of scope for this project.
 
-### Phase 17: Skipped ⏭️
 
-Phase 17 was skipped entirely in favor of moving directly from Phase 16 (Extended Practice & Testing) to Phase 18 (Performance Improvements). No work was planned or started under this number.
-
-### Phase 19: Export, Data-Model & Performance Follow-Ups — 3/3 scoped items implemented, PR pending
+### Phase 19: Export, Data-Model & Performance Follow-Ups — 3/3 scoped items implemented (originally phase 17, renamed for posterity's sake)
 
 Consolidates smaller items deferred from earlier phases that don't share a single theme. Scoped as three independent slices (mirroring the Phase 16 convention) on 10 July 2026, with one item (public reporting API) moved out to "Deferred Indefinitely" since its own trigger condition still hasn't been met. Implemented on branch `claude/phase-19-export-data-model-followups`; not yet committed/PR'd.
 
-#### 19.1: Essay & Period Report Styling Templates ✅ (implemented, not yet PR'd)
+#### 19.1: Essay & Period Report Styling Templates ✅
 - Extends the existing `ExportTemplate` flow (`docxTemplateExport.ts`, `TemplateUploadModal.tsx`) with a `kind: 'table' | 'style'` discriminator, reusing the same type and sync machinery. Mammoth strips paragraph/heading style metadata, so a new `docxStyleTemplate.ts` reads the uploaded docx's own `word/styles.xml` directly via `jszip` (added as a direct dependency), extracting heading font/size/color and body font with a `Heading1`/`Normal` → `docDefaults` fallback chain.
 - `buildDocxStyles()` (`docxExport.ts`) extended to layer template overrides on top of the existing rubric-font behavior; every essay/period-report DOCX export entry point threads an optional style template through to `Document({ styles })`.
 - `TemplateUploadModal.tsx` gained a target picker (rubric table vs. essay/report style); `SettingsPage.tsx` shows a kind badge per template and a second `styleTemplateId` default slot alongside the existing `exportTemplateId`.
@@ -219,11 +216,9 @@ Consolidates smaller items deferred from earlier phases that don't share a singl
 - Along the way, moved the "Feedback" (per-rubric/per-criterion comment) block into the shared `buildRubricGradeSections()` helper — report cards' `rubrics` section now also renders feedback, a capability they didn't have before this unification, not a regression traded away.
 - `ExportPage.tsx` keeps its two separate panels (no reported teacher confusion to justify a UI merge, per the original deferral condition) — they now share one export engine underneath.
 
-#### 19.3: Per-Criterion Group-Grading Scope ✅ (implemented, not yet PR'd)
+#### 19.3: Per-Criterion Group-Grading Scope ✅
 - `RubricCriterion.collaborative?: boolean` (unset/true = today's whole-record behavior, back-compat). The `SAVE_STUDENT_RUBRIC` fan-out in `AppContext.tsx` now diffs entries by `criterionId` against this flag instead of copying the whole record — collaborative criteria propagate to group siblings, individually-scoped ones stay per-student.
 - `RubricBuilder.tsx` gained a per-criterion "Group grading" toggle; `gradeCalc.ts` needed no changes since it was already agnostic to how entries land on a `StudentRubric`.
-
-> **Status check (10 Jul 2026 audit):** branch `claude/phase-19-export-data-model-followups` still exists locally and on `origin`, still unmerged. All three slices verified present. Worth landing before Phase 20 stacks on top of it.
 
 ---
 
@@ -247,9 +242,6 @@ Full-app audit (routing, functionality, GitHub issues, tech debt) completed 10 J
 - **PWA maskable icon** (see Known Issues table below) — needs one new padded-safe-zone PNG asset plus a `purpose: 'maskable'` entry in `vite.config.ts`'s manifest `icons` array; the code change is trivial, the icon image needs producing.
 - **Activity Dashboard empty state** — `ActivityDashboardPage.tsx:185-195` is text-only with no button, unlike News Flashes' and Flashcards' empty states, which pair the same kind of message with a working "create" CTA.
 
-#### 20.5: Land Phase 19
-- Open the PR for `claude/phase-19-export-data-model-followups` (see status check above) before it drifts further from `main`.
-
 ---
 
 ### Phase 21: New Functionality — proposed, exploratory
@@ -272,6 +264,7 @@ Most obvious "new feature" candidates (LTI, cross-tenant marketplace, live SIS s
 - `getCriterionInterventionFlags` (`learningPathAggregator.ts`) already does rule-based, deterministic streak detection to drive the grammar-recommendation feature (Phase 16.1) — same shape could flag "this criterion has had a low-score streak" during live grading, then surface department-shared comment-bank entries (`CommentBankItem.tags: string[]`, Phase 8) whose tags match the criterion/CEFR skill. Lower confidence than 21.1–21.4: `CommentBankItem` has no direct criterion/skill link today, only free-text `tags`, so this needs a tagging convention decision before it's buildable, not just wiring. Flagged as an idea, not a scoped slice.
 
 ---
+
 ## 🗂️ Deferred Indefinitely (Multi-Tenant Features)
 
 Scoped out and not currently planned — each needs a second school, an external integration partner, or a concrete external consumer to design against, none of which exist yet at a single-school deployment. Revisit if the app is ever adopted by more than one school, or a real consumer appears.
