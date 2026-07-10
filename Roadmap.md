@@ -154,7 +154,7 @@ Builds on the testing environment (Phase 3.4) and flashcard/FSRS infrastructure 
 - A flash with a linked resource deep-links to that flashcard deck (direct route) or scrolls to the relevant portal section for a test/rubric (no share-code plumbing needed, since those require teacherKey-signed codes that don't exist for an arbitrary id).
 - `globalSearch.ts` gained `newsFlash` as a new searchable result type (`type:newsflash` filter token).
 - Branched fresh off `main` (not off 16.1's branch) since it has no dependency on grammar practice — both slices built in parallel per this phase's convention.
-- Found (and flagged for a separate fix, not part of this slice) two pre-existing sync gaps unrelated to this feature: `flushToLocalStorage()` in `AppContext.tsx` never writes flashcard collections or `standardMasteryTargets` back to the localStorage offline-cache after a hydrate, and `syncMerge.ts`'s `COLLECTIONS` list is missing a `standardMasteryTargets` entry entirely (so it never goes through merge-conflict resolution on pull).
+- Found (and flagged for a separate fix, not part of this slice) two pre-existing sync gaps unrelated to this feature: `flushToLocalStorage()` in `AppContext.tsx` never writes flashcard collections or `standardMasteryTargets` back to the localStorage offline-cache after a hydrate, and `syncMerge.ts`'s `COLLECTIONS` list is missing a `standardMasteryTargets` entry entirely (so it never goes through merge-conflict resolution on pull). **Update (10 Jul 2026 audit): both are already fixed in current source** — `AppContext.tsx:1037-1042` writes every flashcard collection and `standardMasteryTargets` back to the offline cache, and `syncMerge.ts:209` carries a `standardMasteryTargets` entry in `COLLECTIONS`. Landed silently in a later phase; this paragraph was never corrected until now.
 
 ---
 
@@ -221,6 +221,45 @@ Consolidates smaller items deferred from earlier phases that don't share a singl
 - `RubricCriterion.collaborative?: boolean` (unset/true = today's whole-record behavior, back-compat). The `SAVE_STUDENT_RUBRIC` fan-out in `AppContext.tsx` now diffs entries by `criterionId` against this flag instead of copying the whole record — collaborative criteria propagate to group siblings, individually-scoped ones stay per-student.
 - `RubricBuilder.tsx` gained a per-criterion "Group grading" toggle; `gradeCalc.ts` needed no changes since it was already agnostic to how entries land on a `StudentRubric`.
 
+> **Status check (10 Jul 2026 audit):** branch `claude/phase-19-export-data-model-followups` still exists locally and on `origin`, still unmerged. All three slices verified present. Worth landing before Phase 20 stacks on top of it.
+
+---
+
+### Phase 20: Expand Existing Functionality — proposed, not started
+
+Full-app audit (routing, functionality, GitHub issues, tech debt) completed 10 July 2026 — every route in `App.tsx`/`main.tsx` traced against the sidebar, `DocsPage.tsx`'s route map, and README; every open GitHub issue verified against source; every row of the "Known Issues" table below re-checked rather than trusted as still-accurate. Full findings kept as an artifact in the audit session; this phase captures the actionable follow-ups. Per project convention (expand before adding net-new), scoped entirely to extending things that already exist.
+
+#### 20.1: Student Portal Visibility for Moderation, Comparative Grading & Learning-Path Outcomes
+- `StudentPortalPage.tsx` (1,680 lines, searched end to end) has no surface for three things teachers already do to a student's work: co-grading moderation outcomes (`ModerationQueuePage.tsx`), comparative-grading results (`ComparativeGrading.tsx`), or the grammar/learning-path recommendations `learningPathAggregator.ts` already computes server-side. All three data sources exist — this is exposure, not a new data model.
+
+#### 20.2: Student-Detail Cross-Linking
+- CEFR overview, learning path, and vocabulary dashboard already link to each other correctly. `StudentProfilePage.tsx` — the page a teacher lands on first — has no link out to that same student's vocabulary or flashcard data. `FlashcardDeckPage.tsx:348`'s per-student insight rows have no click-through to that student's profile/CEFR/learning-path (its `navigate()` calls at lines 101/175 only go back to `/flashcards`).
+
+#### 20.3: Docs & Navigation Consistency Pass
+- Three of the four public student share-code routes (`/feedback/:code`, `/preview/:code`, `/essay/:code` — defined in `main.tsx:51-53`) are missing from both `DocsPage.tsx`'s route map and README's route table; only `/test/:code` is listed in either.
+- `App.tsx:228`'s `/essays/:assignmentId/monitor` still reads as `:teacherKey` in `DocsPage.tsx:168` and `README.md:172` — a stale param name from a rename that didn't propagate.
+- Sidebar grouping: `/messages` (general inbox) and `/moderation` share a "Grading" section (`Sidebar.tsx:113-122`) despite being unrelated; `/activity-dashboard` sits in "Overview" (`Sidebar.tsx:69-77`) rather than beside its closer siblings `/statistics`/`/export` in "Insights."
+
+#### 20.4: Small UX Debt Cleanup
+- **RTL sidebar transform** (see Known Issues table below) — 4-line CSS fix now formulated: add `[dir="rtl"] .sidebar { transform: translateX(100%); }` and its `.mobile-open` counterpart next to the existing rule at `src/index.css:1058`.
+- **PWA maskable icon** (see Known Issues table below) — needs one new padded-safe-zone PNG asset plus a `purpose: 'maskable'` entry in `vite.config.ts`'s manifest `icons` array; the code change is trivial, the icon image needs producing.
+- **Activity Dashboard empty state** — `ActivityDashboardPage.tsx:185-195` is text-only with no button, unlike News Flashes' and Flashcards' empty states, which pair the same kind of message with a working "create" CTA.
+
+#### 20.5: Land Phase 19
+- Open the PR for `claude/phase-19-export-data-model-followups` (see status check above) before it drifts further from `main`.
+
+---
+
+### Phase 21: New Functionality — proposed, exploratory
+
+Deliberately short. Most obvious "new feature" candidates (LTI, cross-tenant marketplace, live SIS sync, public reporting API) are already tracked in "Deferred Indefinitely" below with clear, unmet trigger conditions — re-proposing them here would just repeat the roadmap's own reasoning. These two are new, grounded in patterns already built, and small enough not to need their own data model. Validate real demand before scoping either in detail.
+
+#### 21.1: Chain the At-Risk Card to an Action
+- The Dashboard's at-risk widget, Learning Path recommendations, and Messages already exist as separate features, but nothing connects them — flagging a student as at-risk doesn't offer a one-click "assign the grammar practice deck it already recommends" or "message this student" from the same card.
+
+#### 21.2: Daily Digest for the Moderation Queue
+- Phase 16.4 deferred a similar digest for News Flashes because it needed `pg_cron`/an external scheduler and there was no real urgency behind it. Open moderation disputes are a better fit — genuine urgency, and the notification pipeline such a digest would reuse already exists. Check whether `pg_cron` is available in the target Supabase deployment before scoping further.
+
 ---
 ## 🗂️ Deferred Indefinitely (Multi-Tenant Features)
 
@@ -236,10 +275,11 @@ Scoped out and not currently planned — each needs a second school, an external
 ## 📌 Known Issues & Technical Debt
 | Issue | Impact | Owner | Priority |
 |-------|--------|-------|----------|
+| **[GH #280](https://github.com/NesiciCoding/RubricMaker/issues/280) — Realtime websocket fails to connect on some self-hosted installs.** Root-caused 10 Jul 2026: `deploy/apache-hestiacp.conf`, `deploy/apache-virtualmin.conf`, and `deploy/nginx-virtualmin.conf` only allow `wss://*.supabase.co` in CSP `connect-src`, which doesn't match a custom self-hosted domain (e.g. `supabase.rubricmaker.nl`) — while `deploy/.htaccess` and `deploy/nginx-hestiacp.conf` already allow it explicitly. Fix: add the self-hosted-domain placeholder to `connect-src` in the three lagging templates; also fix `nginx-hestiacp.conf`, which hardcodes the real production domain instead of the generic placeholder the rest of the file uses. Not confirmed against the live response header (no outbound network access from the auditing sandbox) — verify which template is actually deployed before treating this as closed. | Realtime sync silently fails for affected self-hosted installs, with only a console error as a symptom | — | High |
+| Mobile sidebar drawer (`.sidebar` overlay, `transform: translateX()`) always slides in from the left edge, even under `dir="rtl"` | Cosmetic-only RTL gap on mobile nav; inert until an RTL locale ships | Scoped in [Phase 20.4](#phase-20-expand-existing-functionality--proposed-not-started) — fix formulated, not yet applied | Low |
+| PWA manifest icons (SVG + 192/512 PNG) have no dedicated `maskable` purpose variant | Android adaptive-icon masking may crop/pad the icon awkwardly on some launchers | Scoped in [Phase 20.4](#phase-20-expand-existing-functionality--proposed-not-started) — needs a new icon asset | Low |
 | Native Magister SIS API integration (bulk import + live sync) not built — CSV path covers production use today | School IT can't fully automate roster sync | Reserved for community contribution | Low |
 | Multi-device e2e specs (`18-multi-device-sync.spec.ts`) require a local Supabase stack to verify outside CI; no Docker daemon in some dev sandboxes | Slower local iteration on sync code | — | Low |
-| Mobile sidebar drawer (`.sidebar` overlay, `transform: translateX()`) always slides in from the left edge, even under `dir="rtl"` — `translateX` has no CSS logical-property equivalent | Cosmetic-only RTL gap on mobile nav; inert until an RTL locale ships | — | Low |
-| PWA manifest icons (SVG + 192/512 PNG) have no dedicated `maskable` purpose variant | Android adaptive-icon masking may crop/pad the icon awkwardly on some launchers | — | Low |
 | Admin-dashboard e2e spec (`35-admin-dashboard.spec.ts`, Phase 13.2) written but unverified in this sandbox — needs an environment where a freshly-migrated local Supabase stack has correct table grants | Spec may need a follow-up fix once run for real | — | Low |
 
 ---
@@ -261,4 +301,5 @@ The project was repositioned in Phase 13/14's maintenance pass ([PR #249](https:
 
 ---
 
-*Last updated: 10 July 2026 — Phase 19 (export, data-model & performance follow-ups) scoped into three independent slices and all three implemented: 19.1 (essay/period-report styling templates, new `docxStyleTemplate.ts` reading `word/styles.xml` via `jszip`), 19.2 (unified `exportPeriodReport`/`exportReportCard` on a shared `buildReportCardSections()` path, report cards gaining a feedback section in the process), and 19.3 (`RubricCriterion.collaborative` per-criterion group-grading scope, reworked `SAVE_STUDENT_RUBRIC` fan-out). Implemented on branch `claude/phase-19-export-data-model-followups`; not yet committed or PR'd, so this phase stays under "Future Roadmap" rather than "Completed Phases" until it lands. The fourth original Phase 19 item (read-only public reporting API) was moved to "Deferred Indefinitely" — its own trigger condition (a concrete external consumer) still hasn't appeared. Earlier restructure: Phases 15, 16, and 18 moved to "Completed Phases" — Phase 15 (data management & fidelity) via [#268](https://github.com/NesiciCoding/RubricMaker/pull/268)/[#269](https://github.com/NesiciCoding/RubricMaker/pull/269)/[#270](https://github.com/NesiciCoding/RubricMaker/pull/270); Phase 16 (extended practice & testing content) across four sub-items: 16.2+16.3 (listening/reading practice, [#273](https://github.com/NesiciCoding/RubricMaker/pull/273)), 16.1 (grammar practice, [#274](https://github.com/NesiciCoding/RubricMaker/pull/274)), and 16.4 (news flashes, [#278](https://github.com/NesiciCoding/RubricMaker/pull/278)); Phase 17 was skipped entirely; Phase 18 (performance improvements) via [#282](https://github.com/NesiciCoding/RubricMaker/pull/282) (18.1–18.3) and [#283](https://github.com/NesiciCoding/RubricMaker/pull/283) (18.4).*
+*Last updated: 10 July 2026 — Full-app audit (routing, functionality, open GitHub issues, known-issues table) completed: every route in `App.tsx`/`main.tsx` traced against the sidebar and both route-map docs, the sole open issue ([#280](https://github.com/NesiciCoding/RubricMaker/issues/280), realtime websocket failing) root-caused to a CSP `connect-src` inconsistency across the self-hosting deploy templates, and every "Known Issues" row re-verified against current source. Findings turned into two new proposed phases: **Phase 20** (expand existing — student portal visibility gaps, student-detail cross-linking, docs/nav consistency, small UX debt, landing the stale Phase 19 branch) and **Phase 21** (new, deliberately short — two exploratory proposals pending demand validation). Also corrected a stale Phase 16.4 claim (two sync gaps described as still-open were confirmed already fixed in current source) and flagged that Phase 19 remains unmerged on `claude/phase-19-export-data-model-followups`.
+Earlier: Phase 19 (export, data-model & performance follow-ups) scoped into three independent slices and all three implemented: 19.1 (essay/period-report styling templates, new `docxStyleTemplate.ts` reading `word/styles.xml` via `jszip`), 19.2 (unified `exportPeriodReport`/`exportReportCard` on a shared `buildReportCardSections()` path, report cards gaining a feedback section in the process), and 19.3 (`RubricCriterion.collaborative` per-criterion group-grading scope, reworked `SAVE_STUDENT_RUBRIC` fan-out). Implemented on branch `claude/phase-19-export-data-model-followups`; not yet committed or PR'd, so this phase stays under "Future Roadmap" rather than "Completed Phases" until it lands. The fourth original Phase 19 item (read-only public reporting API) was moved to "Deferred Indefinitely" — its own trigger condition (a concrete external consumer) still hasn't appeared. Earlier restructure: Phases 15, 16, and 18 moved to "Completed Phases" — Phase 15 (data management & fidelity) via [#268](https://github.com/NesiciCoding/RubricMaker/pull/268)/[#269](https://github.com/NesiciCoding/RubricMaker/pull/269)/[#270](https://github.com/NesiciCoding/RubricMaker/pull/270); Phase 16 (extended practice & testing content) across four sub-items: 16.2+16.3 (listening/reading practice, [#273](https://github.com/NesiciCoding/RubricMaker/pull/273)), 16.1 (grammar practice, [#274](https://github.com/NesiciCoding/RubricMaker/pull/274)), and 16.4 (news flashes, [#278](https://github.com/NesiciCoding/RubricMaker/pull/278)); Phase 17 was skipped entirely; Phase 18 (performance improvements) via [#282](https://github.com/NesiciCoding/RubricMaker/pull/282) (18.1–18.3) and [#283](https://github.com/NesiciCoding/RubricMaker/pull/283) (18.4).*
