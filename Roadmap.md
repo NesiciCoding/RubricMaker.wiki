@@ -224,49 +224,126 @@ Consolidates smaller items deferred from earlier phases that don't share a singl
 
 ---
 
-### Phase 20: Expand Existing Functionality — proposed, not started
+### Phase 20: Expand Existing Functionality — complete ([PR #286](https://github.com/NesiciCoding/RubricMaker/pull/286))
 
 Full-app audit (routing, functionality, GitHub issues, tech debt) completed 10 July 2026 — every route in `App.tsx`/`main.tsx` traced against the sidebar, `DocsPage.tsx`'s route map, and README; every open GitHub issue verified against source; every row of the "Known Issues" table below re-checked rather than trusted as still-accurate. Full findings kept as an artifact in the audit session; this phase captures the actionable follow-ups. Per project convention (expand before adding net-new), scoped entirely to extending things that already exist.
 
-#### 20.1: Student Portal Visibility for Moderation, Comparative Grading & Learning-Path Outcomes
+#### 20.1: Student Portal Visibility for Moderation, Comparative Grading & Learning-Path Outcomes ✅
 - `StudentPortalPage.tsx` (1,680 lines, searched end to end) has no surface for three things teachers already do to a student's work: co-grading moderation outcomes (`ModerationQueuePage.tsx`), comparative-grading results (`ComparativeGrading.tsx`), or the grammar/learning-path recommendations `learningPathAggregator.ts` already computes server-side. All three data sources exist — this is exposure, not a new data model.
 
-#### 20.2: Student-Detail Cross-Linking
+#### 20.2: Student-Detail Cross-Linking ✅
 - CEFR overview, learning path, and vocabulary dashboard already link to each other correctly. `StudentProfilePage.tsx` — the page a teacher lands on first — has no link out to that same student's vocabulary or flashcard data. `FlashcardDeckPage.tsx:348`'s per-student insight rows have no click-through to that student's profile/CEFR/learning-path (its `navigate()` calls at lines 101/175 only go back to `/flashcards`).
 
-#### 20.3: Docs & Navigation Consistency Pass
+#### 20.3: Docs & Navigation Consistency Pass ✅
 - Three of the four public student share-code routes (`/feedback/:code`, `/preview/:code`, `/essay/:code` — defined in `main.tsx:51-53`) are missing from both `DocsPage.tsx`'s route map and README's route table; only `/test/:code` is listed in either.
 - `App.tsx:228`'s `/essays/:assignmentId/monitor` still reads as `:teacherKey` in `DocsPage.tsx:168` and `README.md:172` — a stale param name from a rename that didn't propagate.
 - Sidebar grouping: `/messages` (general inbox) and `/moderation` share a "Grading" section (`Sidebar.tsx:113-122`) despite being unrelated; `/activity-dashboard` sits in "Overview" (`Sidebar.tsx:69-77`) rather than beside its closer siblings `/statistics`/`/export` in "Insights."
 
-#### 20.4: Small UX Debt Cleanup
+#### 20.4: Small UX Debt Cleanup ✅
 - **RTL sidebar transform** (see Known Issues table below) — 4-line CSS fix now formulated: add `[dir="rtl"] .sidebar { transform: translateX(100%); }` and its `.mobile-open` counterpart next to the existing rule at `src/index.css:1058`.
 - **PWA maskable icon** (see Known Issues table below) — needs one new padded-safe-zone PNG asset plus a `purpose: 'maskable'` entry in `vite.config.ts`'s manifest `icons` array; the code change is trivial, the icon image needs producing.
 - **Activity Dashboard empty state** — `ActivityDashboardPage.tsx:185-195` is text-only with no button, unlike News Flashes' and Flashcards' empty states, which pair the same kind of message with a working "create" CTA.
 
 ---
 
-### Phase 21: New Functionality — in progress
+### Phase 21: New Functionality — 21.1–21.5 complete ([PR #287](https://github.com/NesiciCoding/RubricMaker/pull/287)); 21.6 still open
+
+PR #287 also shipped an unplanned consolidation discovered while building 21.5: the app had two separate "comment bank" features since its first migration (`CommentBankItem` used during grading vs. the single-tag `CommentSnippet` used only by `/comments`). Standardized on `CommentBankItem` with a shared `CommentBankManager` UI, retired `CommentSnippet` from the reducer/sync layers, and added `mergeLegacyCommentSnippets()` to lift pre-existing snippets on boot — the `comment_snippets` table is left in place per this repo's non-destructive migration precedent.
 
 Most obvious "new feature" candidates (LTI, cross-tenant marketplace, live SIS sync, public reporting API) are already tracked in "Deferred Indefinitely" below with clear, unmet trigger conditions — re-proposing them here would just repeat the roadmap's own reasoning. Every item below is instead grounded in a pattern the app already ships elsewhere and applies it somewhere that pattern is conspicuously missing — same philosophy as Phase 20, just one layer further from "fix the wiring" toward "extend the pattern." Two items (21.2, 21.5) had open decisions the wiki flagged as needing validation before scoping further; both were resolved with the project owner when this phase moved from proposed to in-progress — see each item below.
 
-#### 21.1: Chain the At-Risk Card to an Action
+#### 21.1: Chain the At-Risk Card to an Action ✅
 - The Dashboard's at-risk widget, Learning Path recommendations, and Messages already exist as separate features, but nothing connects them — flagging a student as at-risk doesn't offer a one-click "assign the grammar practice deck it already recommends" or "message this student" from the same card.
 
-#### 21.2: Pending-Dispute Visibility for the Moderation Queue (in-app, no cron)
+#### 21.2: Pending-Dispute Visibility for the Moderation Queue (in-app, no cron) ✅
 - Originally scoped as a "daily digest," but confirmed no teacher-facing email exists anywhere in this repo (only student-facing: `notify-student-graded`, `notify-student-message`) and `pg_cron` is only mentioned as a self-hoster's option in a migration comment, never actually wired up. **Decided: ship in-app only for this phase** — a days-pending badge on the Moderation sidebar link plus oldest-first sorting and a per-item age indicator in `ModerationQueuePage.tsx`, using data (`secondMarkerEntry.gradedAt`) that already exists. The real scheduled-email version is tracked separately as **Phase 21.6** below, since the project owner wants that built soon regardless.
 
-#### 21.3: Read Receipts for News Flashes (Teacher Side)
+#### 21.3: Read Receipts for News Flashes (Teacher Side) ✅
 - Phase 16.4 built `news_flash_reads` (`<flashId>:<studentId>`, read timestamp) specifically to track engagement, but `NewsFlashesPage.tsx` never reads that table back out — confirmed via full-file search, zero references to read state anywhere in the teacher-facing page. A teacher who posts a flash currently has no way to tell whether anyone opened it. The data already exists; this is a "who's read this" count/list on each flash card, no new table.
 
-#### 21.4: Practice Mode for Speaking Sessions
+#### 21.4: Practice Mode for Speaking Sessions ✅
 - Phases 16.2/16.3 gave Listening and Reading a `mode: 'practice' | 'assessment'` split — practice is ungraded/retakeable and feeds a separate "shadow" progress panel so it never pollutes the achieved-CEFR grid. Speaking is the one oral/recorded skill that never got the same treatment — confirmed via full-file search of `SpeakingSession.tsx`, no `mode`/`practice`/`assessment` field or branching exists there at all. A student can't record a low-stakes practice attempt before the graded one; every recording is graded. Same pattern as 16.2/16.3, applied to the one skill it skipped. **Scoping correction**: unlike Test/Rubric, `speakingSessions` are never fed into `cefrStudentAggregator.ts` at all today — there is no achieved-CEFR pipeline for speaking to shadow, so this phase skips building a practice-progress panel that would have nothing to display; just the mode toggle + retake behavior.
 
-#### 21.5: Tag-Matched Comment-Bank Suggestions During Grading
+#### 21.5: Tag-Matched Comment-Bank Suggestions During Grading ✅
 - `getCriterionInterventionFlags` (`learningPathAggregator.ts`) already does rule-based, deterministic streak detection to drive the grammar-recommendation feature (Phase 16.1) — same shape could flag "this criterion has had a low-score streak" during live grading, then surface department-shared comment-bank entries (`CommentBankItem.tags: string[]`, Phase 8) whose tags match the criterion/CEFR skill. This was flagged lower-confidence pending a tagging-convention decision: `CommentBankItem` has no direct criterion/skill link today, only free-text `tags`. **Decided: adopt CEFR skill/level strings (`reading`/`writing`/`speaking_production`/`speaking_interaction`/`listening`, `A1`-`C2`) as a tagging convention layered onto the existing free-text tags** — no new field. Also expanding `DEFAULT_COMMENT_BANK` (`storage.ts`, only 20 seed items today) with more depth and variety per the project owner's request.
 
 #### 21.6: `pg_cron` Email-Digest Infrastructure — proposed, scoped, next up
 - Genuinely new infrastructure, not an extension of an existing pattern (the one exception to this phase's "extend before add" framing) — every email this app sends today (`notify-student-graded`, `notify-student-message`) is triggered synchronously from a frontend action and addressed to a *student*; nothing is teacher-facing or scheduled. Scope: a new edge function (e.g. `supabase/functions/scheduled-digest`, service-role-only, same auth pattern as `nightly-backup`/`delete-old-attachments`) triggered by `pg_cron`'s `net.http_post` against the function URL, scheduled via a new migration's `cron.schedule(...)` call — guarded so it only activates where the `pg_cron` extension is actually installed (available by default on Supabase Cloud; self-hosted deployments must enable it). Needs a real "email the teacher" path for the first time (their own `auth.users.email`), and a new per-teacher opt-in setting (`Settings.digestEmailEnabled` or similar) so this doesn't start emailing teachers who never asked for it. Natural first payload: 21.2's moderation-pending list, but the infrastructure is reusable — Phase 16.4 separately deferred a News Flash digest for this exact same missing-scheduler reason and could plug into the same function once built. The project owner has asked for this to be built soon; kept as its own item (not folded into 21.2) so it isn't lost once 21.2's in-app fix ships.
+
+---
+
+### Phase 22: Assessment Depth — Quick Wins — proposed
+
+From the 2026-07-13 feature audit. Six small, independent slices; every one is an aggregator or a field on an existing type, no new backend surface beyond optional columns. Common thread: the test engine already *collects* the data these need — it just never analyzes or surfaces it.
+
+#### 22.1: Short-Answer Alternative Answers
+- `scoreShortAnswerExact` (`testCalc.ts:17`) accepts exactly one `expectedAnswer`, while cloze gaps already support `|`-separated alternatives — an inconsistency inside the same scoring file. Add `expectedAnswers?: string[]` (keep `expectedAnswer` for back-compat), same trimmed case-insensitive matching.
+
+#### 22.2: Per-Question Explanations in Practice Mode
+- Practice mode (Phase 16) shows points but never *why* an answer is right. One `explanation?: string` field on `TestQuestion`, authored in `QuestionEditor.tsx`, shown post-submission only when `test.mode === 'practice'` — keeps assessment-mode answer secrecy intact.
+
+#### 22.3: Item Analysis — Distractor Analysis & Discrimination Index
+- `testSummaryAggregator.ts` already computes per-question accuracy (difficulty in disguise) but nothing computes **discrimination** (do high scorers get this item right more often? negative = broken question, classic upper-27%/lower-27% split works at class sizes) or **distractor analysis** (which wrong option attracts the most students — the misconception detector). All raw data already sits in `StudentTest.answers`; pure aggregator + a table on `TestResultsPage`, no schema change.
+
+#### 22.4: Time-on-Task from Existing Proctor Events
+- `ProctorEvent` heartbeats and `startedAt`/`submittedAt` are stored on every attempt but never analyzed. Aggregate per-student duration, class distribution, and flag outliers ("finished a 40-minute test in 6 minutes"). One aggregator away.
+
+#### 22.5: Numeric Question Type with Tolerance
+- New `numeric` `TestQuestionType`: expected value + tolerance (accept 3.14 ± 0.01). Trivial scoring addition to `testCalc.ts`, opens the test engine to math/science colleagues.
+
+#### 22.6: Late-Submission Flag
+- `Test.dueDate` is display-only by its own doc comment ("not enforced on its own"). Surface `StudentTest.submittedAt > dueDate` as a late badge in results and the monitor — no enforcement change, just visibility.
+
+---
+
+### Phase 23: Rich Test Authoring (TipTap) — proposed
+
+The starkest depth gap in the app: `EssayEditor.tsx` loads ~15 TipTap extensions (tables, colors, fonts, alignment, super/subscript, links), while a test question prompt is a plain `<textarea>` (`QuestionEditor.tsx:402`). All four items share one extraction and one sanitize/render path — do them together as one phase.
+
+#### 23.1: Shared TipTap Extension Config
+- Extract the extension set from `EssayEditor.tsx` into a shared module so question prompts, section passages, and future rich-text surfaces mount the same editor config instead of re-declaring it.
+
+#### 23.2: Rich Question Prompts
+- Mount a compact TipTap instance on `TestQuestion.prompt` (store HTML, render via the same sanitizer path as essays). Unlocks bold/tables/inline images/sub- and superscript (math and chemistry notation currently impossible). Migration concern: existing prompts are plain text — treat non-HTML strings as plain text on render, no data migration needed.
+
+#### 23.3: Section Stimulus/Passages
+- `TestSection` is `{ id, title }` — *only a title*. A reading-comprehension test cannot attach the passage students read; teachers currently paste it into question 1's prompt. Add `content?: string` (TipTap HTML), rendered above the section's questions in `StudentTestPage.tsx` and in the paper (PDF/DOCX) test exports. The single highest-value item in this phase for a language-teaching app.
+
+#### 23.4: Per-Option Images
+- `TestOption` is text-only; picture-choice questions ("which image shows…") are standard in language testing. Reuse the existing image-as-data-URI pattern from `TestQuestion.imageUrl`.
+
+#### 23.5 (stretch): Inline Cloze Gap Node
+- Cloze gaps are authored as raw `{{gap|alt}}` syntax in a textarea. A TipTap node (insert-gap button, gaps rendered as pills) that serializes back to the existing `clozeParse.ts` grammar — the parse layer and scoring don't change. Stretch because it's the only item here that needs a custom ProseMirror node.
+
+---
+
+### Phase 24: Structural Assessment Features — proposed
+
+Larger, independent structures; each is roughly a phase-slice of its own. 24.1 is also the prerequisite for Phase 25's second stage.
+
+#### 24.1: Question Bank
+- Questions live inside exactly one test — no cross-test reuse, no tagging, no pooling. Copy the proven comment-bank pattern (`CommentBankItem` + manager UI): a `QuestionBankItem` entity (a `TestQuestion` + free-text tags, reusing the existing `cefrTargetLevel`/`linkedCefrDescriptors`/`linkedGrammarItemId` metadata) with "save to bank" / "insert from bank" in `QuestionEditor.tsx`. Random-draw-from-pool per section comes later on top (and is what Phase 25.2 needs).
+
+#### 24.2: Audio-Response Question Type
+- `useMediaRecorder` + `mediaStore` already power voice feedback and speaking sessions. An `audio-response` `TestQuestionType` — student records an answer, teacher grades it manually in `TestResultsPage` — turns the test engine into a full four-skills assessment tool (listening already exists via `audioUrl`; this adds speaking). Auto-scoring speech is explicitly out of scope (no server compute; browser speech APIs are unreliable/cloud-bound); manual grading of recordings matches the existing voice-feedback flow.
+
+#### 24.3: Cross-Domain Student Mastery Profile
+- Four independent evidence streams exist per student — rubric scores, test answers, FSRS flashcard state, essay vocabulary/grammar profiles — and `linkedGrammarItemId` already exists on *both* test questions and flashcards as the joining key (plus CEFR descriptors on rubric criteria and questions). A "what does this student actually know" view merging them per grammar item / CEFR descriptor: tested? accuracy? flashcard retention? appears in free writing? Pure aggregation over existing local data.
+
+#### 24.4: Marketplace Tests & Flashcard Decks
+- The marketplace lists rubrics only (with CEFR tags since Phase 43-migration). Listing tests and flashcard decks is mostly schema + listing-UI plumbing over the same school-scoped sharing model — no new moderation surface needed at single-school scope.
+
+---
+
+### Phase 25: Adaptive Placement Testing — proposed, research summary
+
+Driving use case (project owner, 2026-07-13): quickly estimate incoming students' CEFR level at the start of jaar 1, where a fixed test is either too hard for some or too easy for others. Research conclusion: **full IRT-calibrated CAT is rejected; staged approach below is adopted.** Reasoning:
+
+- **Item Response Theory CAT (Rasch/2PL) — rejected.** The industry gold standard, but item parameters must be calibrated on hundreds of responses *per item* before the adaptivity works. A single-school deployment never accumulates that volume, and uncalibrated IRT is worse than deterministic branching while being opaque to teachers. Also pulls in heavy numeric estimation for marginal benefit at ~30-item placement length.
+- **25.1: Multistage testing (MST / branching testlets) — adopt first.** The standard institutional compromise (used by e.g. major placement-test publishers): teacher authors fixed stages — a routing section, then easy/medium/hard second-stage sections; a score cut-off decides which section a student sees next. Deterministic, transparent, fully teacher-controlled, and *needs no calibration data at all*. Fits today's model with small changes: `TestSection` gains routing rules (e.g. `routing?: { thresholdPct: number; passSectionId: string; failSectionId: string }`), `StudentTestPage` presents sections sequentially instead of all-at-once, scoring reports a per-stage path + CEFR estimate (sections already can target levels via question `linkedCefrDescriptors` / test `cefrTargetLevel`). Works offline, purely client-side. Does **not** require the question bank.
+- **25.2: Staircase level-ladder CAT — after 24.1.** True per-question adaptivity without IRT: tag bank questions by CEFR level (fields already exist), start every student at A2, step up after N-consecutive correct, down after wrong, converge when the level oscillates (classic psychophysics staircase). Simple, explainable ("you moved up because you got 2 right at B1"), no calibration. Requires the question bank (24.1) with enough items per level, and random-draw so repeated placements don't reuse items.
+- **25.3: Elo-based self-calibration — long-term, optional.** Give items and students Elo-style ratings updated per response (the approach behind Oefenweb/Rekentuin-class adaptive practice systems). Self-calibrates from real usage instead of upfront calibration — but converges slowly at single-school volume and has a cold-start problem solved by seeding item ratings from their CEFR tags. Worth revisiting only once 25.2 has been in production long enough to accumulate response volume; then Elo refines *within-level* item ordering rather than replacing the staircase.
+- **Placement output:** whichever engine runs, the result should land as a CEFR estimate with an uncertainty band (e.g. "B1, provisional") feeding `cefrStudentAggregator.ts` as the student's initial level — so placement immediately drives the existing CEFR grid, learning-path recommendations, and practice-deck assignment rather than being a standalone score.
 
 ---
 
@@ -284,8 +361,6 @@ Scoped out and not currently planned — each needs a second school, an external
 ## 📌 Known Issues & Technical Debt
 | Issue | Impact | Owner | Priority |
 |-------|--------|-------|----------|
-| Mobile sidebar drawer (`.sidebar` overlay, `transform: translateX()`) always slides in from the left edge, even under `dir="rtl"` | Cosmetic-only RTL gap on mobile nav; inert until an RTL locale ships | Scoped in Phase 20.4 below — fix formulated, not yet applied | Low |
-| PWA manifest icons (SVG + 192/512 PNG) have no dedicated `maskable` purpose variant | Android adaptive-icon masking may crop/pad the icon awkwardly on some launchers | Scoped in Phase 20.4 below — needs a new icon asset | Low |
 | Native Magister SIS API integration (bulk import + live sync) not built — CSV path covers production use today | School IT can't fully automate roster sync | Reserved for community contribution | Low |
 | Multi-device e2e specs (`18-multi-device-sync.spec.ts`) require a local Supabase stack to verify outside CI; no Docker daemon in some dev sandboxes | Slower local iteration on sync code | — | Low |
 | Admin-dashboard e2e spec (`35-admin-dashboard.spec.ts`, Phase 13.2) written but unverified in this sandbox — needs an environment where a freshly-migrated local Supabase stack has correct table grants | Spec may need a follow-up fix once run for real | — | Low |
