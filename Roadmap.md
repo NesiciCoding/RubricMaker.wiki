@@ -354,6 +354,23 @@ Driving use case (project owner, 2026-07-13): quickly estimate incoming students
 
 ---
 
+### Phase 26: Improved document views
+
+#### 26.1: Improved document view for comparative grading
+- Show the same view as the tip-tap paginated view as in the essay editor. That way, formatting and writing can be shown 1-to-1
+- Also show Docx documents in the same view (may need translation from docx style to HTML)
+
+#### 26.2: Improved document view for rubric grading view
+- Show the same view as the tip-tap paginated view as in the essay editor. That way, formatting and writing can be shown 1-to-1
+- Also show Docx documents in the same view (may need translation from docx style to HTML)
+
+#### 26.3: Other improvements - [TO-DO @claude]
+- Explore the freely available tip-tap extensions and see what can still be added
+- See if there is any way to include commenting on handed in documents, so that they are inline with the document (think docx or google docs comments)
+- Also check what could be worthwile to still add to the writing and grading workflows
+
+---
+
 ## 🗂️ Deferred Indefinitely (Multi-Tenant Features)
 
 Scoped out and not currently planned — each needs a second school, an external integration partner, or a concrete external consumer to design against, none of which exist yet at a single-school deployment. Revisit if the app is ever adopted by more than one school, or a real consumer appears.
