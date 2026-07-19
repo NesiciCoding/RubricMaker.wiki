@@ -272,66 +272,66 @@ Most obvious "new feature" candidates (LTI, cross-tenant marketplace, live SIS s
 
 ---
 
-### Phase 22: Assessment Depth — Quick Wins — proposed
+### Phase 22: Assessment Depth — Quick Wins — complete (retroactively confirmed 19 Jul 2026)
 
-From the 2026-07-13 feature audit. Six small, independent slices; every one is an aggregator or a field on an existing type, no new backend surface beyond optional columns. Common thread: the test engine already *collects* the data these need — it just never analyzes or surfaces it.
+From the 2026-07-13 feature audit. Six small, independent slices; every one is an aggregator or a field on an existing type, no new backend surface beyond optional columns. Common thread: the test engine already *collects* the data these need — it just never analyzes or surfaces it. All six shipped incrementally alongside Phases 23–25 without a dedicated PR of their own; confirmed present in code on 19 Jul 2026.
 
-#### 22.1: Short-Answer Alternative Answers
-- `scoreShortAnswerExact` (`testCalc.ts:17`) accepts exactly one `expectedAnswer`, while cloze gaps already support `|`-separated alternatives — an inconsistency inside the same scoring file. Add `expectedAnswers?: string[]` (keep `expectedAnswer` for back-compat), same trimmed case-insensitive matching.
+#### 22.1: Short-Answer Alternative Answers ✅
+- Shipped as designed: `TestQuestion.expectedAnswers?: string[]` (`expectedAnswer` kept for back-compat), `scoreShortAnswerExact()` in `testCalc.ts` does trimmed case-insensitive matching against the list, authored via a pipe-separated field in `QuestionEditor.tsx`.
 
-#### 22.2: Per-Question Explanations in Practice Mode
-- Practice mode (Phase 16) shows points but never *why* an answer is right. One `explanation?: string` field on `TestQuestion`, authored in `QuestionEditor.tsx`, shown post-submission only when `test.mode === 'practice'` — keeps assessment-mode answer secrecy intact.
+#### 22.2: Per-Question Explanations in Practice Mode ✅
+- Shipped as designed: `TestQuestion.explanation?: string`, authored in `QuestionEditor.tsx`, shown post-submission only when `test.mode === 'practice'` in `StudentTestPage.tsx`.
 
-#### 22.3: Item Analysis — Distractor Analysis & Discrimination Index
-- `testSummaryAggregator.ts` already computes per-question accuracy (difficulty in disguise) but nothing computes **discrimination** (do high scorers get this item right more often? negative = broken question, classic upper-27%/lower-27% split works at class sizes) or **distractor analysis** (which wrong option attracts the most students — the misconception detector). All raw data already sits in `StudentTest.answers`; pure aggregator + a table on `TestResultsPage`, no schema change.
+#### 22.3: Item Analysis — Distractor Analysis & Discrimination Index ✅
+- Shipped: `src/components/Tests/ItemAnalysisPanel.tsx` computes discrimination (upper/lower split) and distractor pull per item from `StudentTest.answers`, rendered on `TestResultsPage`.
 
-#### 22.4: Time-on-Task from Existing Proctor Events
-- `ProctorEvent` heartbeats and `startedAt`/`submittedAt` are stored on every attempt but never analyzed. Aggregate per-student duration, class distribution, and flag outliers ("finished a 40-minute test in 6 minutes"). One aggregator away.
+#### 22.4: Time-on-Task from Existing Proctor Events ✅
+- Shipped: `TestResultsPage.tsx` aggregates per-student and class time-on-task from `ProctorEvent` heartbeats via `proctorAggregator.ts`, with an outlier badge.
 
-#### 22.5: Numeric Question Type with Tolerance
-- New `numeric` `TestQuestionType`: expected value + tolerance (accept 3.14 ± 0.01). Trivial scoring addition to `testCalc.ts`, opens the test engine to math/science colleagues.
+#### 22.5: Numeric Question Type with Tolerance ✅
+- Shipped: `'numeric'` `TestQuestionType` with `expectedNumericValue`/`numericTolerance`, scored in `testCalc.ts`.
 
-#### 22.6: Late-Submission Flag
-- `Test.dueDate` is display-only by its own doc comment ("not enforced on its own"). Surface `StudentTest.submittedAt > dueDate` as a late badge in results and the monitor — no enforcement change, just visibility.
+#### 22.6: Late-Submission Flag ✅
+- Shipped: `TestResultsPage.tsx` derives `submittedAt > dueDate` on read and shows a late badge — visibility only, no enforcement change, exactly as scoped.
 
 ---
 
-### Phase 23: Rich Test Authoring (TipTap) — proposed
+### Phase 23: Rich Test Authoring (TipTap) — complete (retroactively confirmed 19 Jul 2026; [PR #308](https://github.com/NesiciCoding/RubricMaker/pull/308), [PR #311](https://github.com/NesiciCoding/RubricMaker/pull/311), [PR #312](https://github.com/NesiciCoding/RubricMaker/pull/312))
 
 The starkest depth gap in the app: `EssayEditor.tsx` loads ~15 TipTap extensions (tables, colors, fonts, alignment, super/subscript, links), while a test question prompt is a plain `<textarea>` (`QuestionEditor.tsx:402`). All four items share one extraction and one sanitize/render path — do them together as one phase.
 
-#### 23.1: Shared TipTap Extension Config
-- Extract the extension set from `EssayEditor.tsx` into a shared module so question prompts, section passages, and future rich-text surfaces mount the same editor config instead of re-declaring it.
+#### 23.1: Shared TipTap Extension Config ✅
+- Shipped: `src/components/Editor/tiptapExtensions.ts` exports `getTipTapExtensions()`, consumed by `EssayEditor.tsx` (and transitively by every surface that mounts it) instead of each caller re-declaring the extension list.
 
-#### 23.2: Rich Question Prompts
-- Mount a compact TipTap instance on `TestQuestion.prompt` (store HTML, render via the same sanitizer path as essays). Unlocks bold/tables/inline images/sub- and superscript (math and chemistry notation currently impossible). Migration concern: existing prompts are plain text — treat non-HTML strings as plain text on render, no data migration needed.
+#### 23.2: Rich Question Prompts ✅
+- Shipped: `QuestionEditor.tsx` mounts `EssayEditor` itself (`allowPageMode={false}` for a compact inline instance) on `TestQuestion.prompt`, storing HTML. Non-HTML legacy prompts still render as plain text — no migration needed, as planned.
 
-#### 23.3: Section Stimulus/Passages
-- `TestSection` is `{ id, title }` — *only a title*. A reading-comprehension test cannot attach the passage students read; teachers currently paste it into question 1's prompt. Add `content?: string` (TipTap HTML), rendered above the section's questions in `StudentTestPage.tsx` and in the paper (PDF/DOCX) test exports. The single highest-value item in this phase for a language-teaching app.
+#### 23.3: Section Stimulus/Passages ✅
+- Shipped: `TestSection.content?: string` (rich-text HTML), rendered above the section's questions in `StudentTestPage.tsx`.
 
-#### 23.4: Per-Option Images
-- `TestOption` is text-only; picture-choice questions ("which image shows…") are standard in language testing. Reuse the existing image-as-data-URI pattern from `TestQuestion.imageUrl`.
+#### 23.4: Per-Option Images ✅ ([PR #308](https://github.com/NesiciCoding/RubricMaker/pull/308))
+- Shipped: `TestOption.imageUrl?: string`, same data-URI pattern as `TestQuestion.imageUrl`.
 
-#### 23.5 (stretch): Inline Cloze Gap Node
-- Cloze gaps are authored as raw `{{gap|alt}}` syntax in a textarea. A TipTap node (insert-gap button, gaps rendered as pills) that serializes back to the existing `clozeParse.ts` grammar — the parse layer and scoring don't change. Stretch because it's the only item here that needs a custom ProseMirror node.
+#### 23.5 (stretch): Inline Cloze Gap Node ✅ ([PR #311](https://github.com/NesiciCoding/RubricMaker/pull/311))
+- Shipped: `src/components/Editor/ClozeGapExtension.tsx` (custom ProseMirror node) + `src/components/Tests/ClozeGapEditor.tsx`, serializing back to the existing `clozeParse.ts` `{{gap|alt}}` grammar unchanged.
 
 ---
 
-### Phase 24: Structural Assessment Features — proposed
+### Phase 24: Structural Assessment Features — complete ([PR #313](https://github.com/NesiciCoding/RubricMaker/pull/313)–[#316](https://github.com/NesiciCoding/RubricMaker/pull/316))
 
 Larger, independent structures; each is roughly a phase-slice of its own. 24.1 is also the prerequisite for Phase 25's second stage.
 
-#### 24.1: Question Bank
-- Questions live inside exactly one test — no cross-test reuse, no tagging, no pooling. Copy the proven comment-bank pattern (`CommentBankItem` + manager UI): a `QuestionBankItem` entity (a `TestQuestion` + free-text tags, reusing the existing `cefrTargetLevel`/`linkedCefrDescriptors`/`linkedGrammarItemId` metadata) with "save to bank" / "insert from bank" in `QuestionEditor.tsx`. Random-draw-from-pool per section comes later on top (and is what Phase 25.2 needs).
+#### 24.1: Question Bank ✅ ([PR #313](https://github.com/NesiciCoding/RubricMaker/pull/313))
+- Shipped as designed: `QuestionBankItem` entity (`src/pages/QuestionBankPage.tsx`, `QuestionBankManager.tsx`, `QuestionBankModal.tsx`) with "save to bank" / "insert from bank" in `QuestionEditor.tsx`/`TestBuilderPage.tsx`, reusing `cefrTargetLevel`/`linkedCefrDescriptors`/`linkedGrammarItemId`. Extended in Phase 25 with bundles and bulk import (see below).
 
-#### 24.2: Audio-Response Question Type
-- `useMediaRecorder` + `mediaStore` already power voice feedback and speaking sessions. An `audio-response` `TestQuestionType` — student records an answer, teacher grades it manually in `TestResultsPage` — turns the test engine into a full four-skills assessment tool (listening already exists via `audioUrl`; this adds speaking). Auto-scoring speech is explicitly out of scope (no server compute; browser speech APIs are unreliable/cloud-bound); manual grading of recordings matches the existing voice-feedback flow.
+#### 24.2: Audio-Response Question Type ✅ ([PR #314](https://github.com/NesiciCoding/RubricMaker/pull/314))
+- Shipped as designed: `'audio-response'` `TestQuestionType`, student records via the existing `useMediaRecorder`/`mediaStore`, teacher grades manually in `TestResultsPage`. Auto-scoring stayed out of scope as planned.
 
-#### 24.3: Cross-Domain Student Mastery Profile
-- Four independent evidence streams exist per student — rubric scores, test answers, FSRS flashcard state, essay vocabulary/grammar profiles — and `linkedGrammarItemId` already exists on *both* test questions and flashcards as the joining key (plus CEFR descriptors on rubric criteria and questions). A "what does this student actually know" view merging them per grammar item / CEFR descriptor: tested? accuracy? flashcard retention? appears in free writing? Pure aggregation over existing local data.
+#### 24.3: Cross-Domain Student Mastery Profile ✅ ([PR #315](https://github.com/NesiciCoding/RubricMaker/pull/315))
+- Shipped: a grammar mastery aggregator merging rubric scores, test answers, FSRS flashcard state, and essay/writing evidence per `linkedGrammarItemId`/CEFR descriptor, excluding in-progress attempts from evidence (CodeRabbit fix during review).
 
-#### 24.4: Marketplace Tests & Flashcard Decks
-- The marketplace lists rubrics only (with CEFR tags since Phase 43-migration). Listing tests and flashcard decks is mostly schema + listing-UI plumbing over the same school-scoped sharing model — no new moderation surface needed at single-school scope.
+#### 24.4: Marketplace Tests & Flashcard Decks ✅ ([PR #316](https://github.com/NesiciCoding/RubricMaker/pull/316))
+- Shipped: the school-scoped marketplace now lists tests and flashcard decks alongside rubrics, over the same sharing model — no new moderation surface, as scoped.
 
 ---
 
@@ -361,22 +361,32 @@ Driving use case (project owner, 2026-07-13): quickly estimate incoming students
 - New "Generate from bank" wizard (`GenerateTestModal.tsx`, entry point on the Tests list) assembles a new test from bank items matching teacher-picked criteria (kind, CEFR level, tag, count per row), with an "organize into CEFR-level sections" option that groups standalone-question clones into a level-named section per distinct level seen (reusing a bundle's own section when one already exists at that level) — producing exactly the level-pool section shape 25.3's staircase engine consumes. Generated tests seed the normal Test Builder via `location.state`, pre-filled for review before saving (mirrors the existing rubric-template "navigate with template in state" pattern).
 - Verified end-to-end in a live browser walkthrough: saved a 2-question level-pool section to the bank as a bundle, confirmed it renders as "Section: X — N questions" with its CEFR level in the Question Bank UI, generated a test with a section-kind criterion + organize-by-level checked, and confirmed the Test Builder opened pre-filled with the correctly-leveled section ready to save. Full `vitest run` and typecheck/lint clean throughout.
 
+#### Follow-up: Bulk JSON import for the Question Bank — implemented ([PR #318](https://github.com/NesiciCoding/RubricMaker/pull/318))
+- The bank could previously only be populated one question at a time via Test Builder/Question Bank UI. New `src/utils/questionBankImport.ts` parses a JSON file into `QuestionBankItem`s (standalone questions and `kind: 'section'` bundles), with a preview/warnings modal (`QuestionBankImportModal.tsx`) and a bulk `addQuestionBankItems` context action, capped and validated against untrusted input.
+- Also fixed a latent gap surfaced by real bundle imports: `cloneBankItemIntoTest()` (`testQuestionClone.ts`) is now the single clone path for both "insert from bank" and the Phase 25 generator, so inserting a section bundle correctly creates a real `TestSection` (passage, audio, CEFR level) with questions linked via `sectionId` instead of dropping them.
+- Verified with a real pilot import: an AR-method reading test (4 section bundles, 21 questions) tagged with real CEFR descriptors and SLO/kerndoelen standards, imported end-to-end through the actual UI with 0 warnings.
+
 ---
 
-### Phase 26: Improved document views
+### Phase 26: Improved document views — proposed (scoped 19 Jul 2026)
 
-#### 26.1: Improved document view for comparative grading
-- Show the same view as the tip-tap paginated view as in the essay editor. That way, formatting and writing can be shown 1-to-1
-- Also show Docx documents in the same view (may need translation from docx style to HTML)
+Current state, verified against code: essay-authored submissions render as a raw `dangerouslySetInnerHTML` dump in both grading views (`ComparativeGrading.tsx:231`), not through `EssayEditor`'s own paginated view — so even TipTap-authored content loses its A4 page formatting once a teacher is grading it. Uploaded `.docx` attachments go through `AttachmentViewer.tsx`, which already renders real pixel-accurate pagination via `docx-preview`'s `renderAsync({ breakPages: true })` — good fidelity, but visually inconsistent with the essay view (different chrome, no shared styling) and, being a rendering-only library, not an editable/annotatable document — there's no way to anchor a comment to a span of `docx-preview` output. Both problems point at the same fix.
 
-#### 26.2: Improved document view for rubric grading view
-- Show the same view as the tip-tap paginated view as in the essay editor. That way, formatting and writing can be shown 1-to-1
-- Also show Docx documents in the same view (may need translation from docx style to HTML)
+#### 26.1 + 26.2: Unify essay and DOCX rendering into one shared read-only TipTap page view
+- Both `ComparativeGrading.tsx` and `GradeStudent.tsx` already funnel attachments through the same `AttachmentViewer.tsx` — fixing it there covers both roadmap items in one slice, no need to treat them as separate implementations.
+- For essay-authored content: replace the `dangerouslySetInnerHTML` block with a read-only `EssayEditor` instance (`editable={false}`, `allowPageMode` defaulted on) reusing 23.1's `getTipTapExtensions()` — this alone fixes the "why doesn't my formatting show" gap for essays with zero new dependencies.
+- For uploaded `.docx`: the app already has a DOCX→HTML bridge — `src/utils/textExtraction.ts` uses Mammoth for `.docx` parsing elsewhere. Mammoth's semantic HTML output (unlike `docx-preview`'s canvas-esque OOXML render) is TipTap-loadable via `editor.commands.setContent(html)`, so routing `.docx` attachments through Mammoth → the same read-only `EssayEditor` instance gets DOCX and essay submissions onto one consistent, paginated, annotatable surface.
+- Trade-off to flag explicitly before starting: Mammoth's conversion is semantic and lossier than `docx-preview` for complex layouts (headers/footers, precise page breaks, unusual table structures) — recommend keeping `docx-preview` available as a "view as sent" fallback toggle (it already works and costs nothing to retain) alongside the new TipTap "annotate" view, rather than deleting it outright.
 
-#### 26.3: Other improvements - [TO-DO @claude]
-- Explore the freely available tip-tap extensions and see what can still be added
-- See if there is any way to include commenting on handed in documents, so that they are inline with the document (think docx or google docs comments)
-- Also check what could be worthwile to still add to the writing and grading workflows
+#### 26.3: Inline anchored comments on graded documents
+- No inline/anchored commenting exists anywhere in the app today (only the unrelated canned-phrase `CommentBankModal`/`CommentBankManager`). This item only becomes buildable once 26.1/26.2 puts documents through TipTap's schema rather than raw HTML/canvas output, since anchored comments need a document model to attach marks to.
+- Tiptap's own Comments extension is paid-platform-only (confirmed via Tiptap's July 2026 open-sourcing announcement, which moved 8 other former-Pro extensions to MIT but left Comments and Pages on the paid tier) — not an option under this project's no-paid-dependency posture. The free community package `@sereneinserenade/tiptap-comment-extension` (MIT) implements the same interaction as a mark wrapping the selected text range, with `setComment`/`unsetComment` keyed by a comment ID and an `onCommentActivated` callback — a good fit for both the essay and Mammoth-bridged DOCX case once 26.1/26.2 lands.
+- Needs a small new data shape: a `DocumentComment { id, attachmentOrSubmissionId, authorId, text, createdAt, resolved }` list (reuse the existing attachment-store/local-first persistence pattern, not a new subsystem) plus a comment-thread sidebar or margin-anchored popovers next to the paginated view.
+- Scope guardrail: read-only for the student (comments are grading-side annotation, not a two-way discussion thread) unless a future phase explicitly asks for student replies — keeps this from ballooning into a realtime collaboration feature.
+
+#### 26.4: Other TipTap extension opportunities (candidate list, not yet scoped)
+- Tiptap open-sourced 8 more extensions under MIT in June 2026 (`Details`/`DetailsContent`/`DetailsSummary`, `Emoji`, `DragHandle`, `FileHandler`, `InvisibleCharacters`, `Mathematics`, `TableOfContents`, `UniqueID`) — all free, no account/API key needed. Worth a follow-up look once 26.1–26.3 ship: `Mathematics` is directly relevant to 23.2's "math/chemistry notation currently impossible" note on question prompts; `TableOfContents` could help long reading-comprehension section passages (23.3); the rest are lower priority for a grading-focused app.
+- Not scoping further here — revisit as its own quick-wins slice (in the shape of Phase 22) after the document-view unification above ships and it's clear which of these teachers actually ask for.
 
 ---
 
