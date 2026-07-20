@@ -10,50 +10,22 @@ The app is currently deployed and used within a single school. Several deferred/
 
 ## ✅ Completed Phases
 
-### Phase 0: MVP & Core Features (Launched)
-- ✅ Rubric builder, interactive grading, CEFR framework, essays, analytics, multi-format export, student portal, offline-first localStorage architecture, basic theming.
+### Phases 0–12: Early Development (MVP through initial hardening)
+Foundational build-out, condensed for length — from first launch through the app's first usability, admin, and portability passes. Full detail lives in each PR.
 
-### Phase 1: Cloud Sync & Collaboration ([PR #128](https://github.com/NesiciCoding/RubricMaker/pull/128))
-- ✅ Sync conflict resolution (LWW merge), Cambridge English framework mapping, one-click theme bundles.
-
-### Phase 2: Infrastructure Stabilization ([PR #131](https://github.com/NesiciCoding/RubricMaker/pull/131))
-- ✅ Multi-device e2e tests, LWW extended to every editable collection, wiki documentation pass.
-
-### Phase 3 & 3.5: EFL Classroom Enhancements ([PR #134](https://github.com/NesiciCoding/RubricMaker/pull/134)–[#136](https://github.com/NesiciCoding/RubricMaker/pull/136), [#140](https://github.com/NesiciCoding/RubricMaker/pull/140), [#143](https://github.com/NesiciCoding/RubricMaker/pull/143))
-- ✅ Speaking session recordings, vocabulary profiling dashboard, peer review analytics, full testing environment, hot-text/cloze questions, standalone essays workspace.
-
-### Phase 4: Admin & School Operations ([PR #144](https://github.com/NesiciCoding/RubricMaker/pull/144)–[#146](https://github.com/NesiciCoding/RubricMaker/pull/146))
-- ✅ Multi-class statistics, activity dashboard, roles + RLS + retention/audit log, CSV roster sync, self-hosting ops docs.
-
-### Phase 5: UI/UX Polish ([PR #147](https://github.com/NesiciCoding/RubricMaker/pull/147)–[#153](https://github.com/NesiciCoding/RubricMaker/pull/153))
-- ✅ Mobile grading, WCAG 2.1 AAA contrast + a11y test coverage, page tours/tooltips, skeleton loading states.
-
-### Phase 6: Strategic Features ([PR #157](https://github.com/NesiciCoding/RubricMaker/pull/157))
-- ✅ Rule-based student learning paths, school-scoped rubric marketplace, CSV roster-import auto-detection, test summary export, consolidated report card export. (LTI and a public/cross-tenant marketplace were scoped down before implementation — see "Deferred Indefinitely" below.)
-
-### Phase 7: Longitudinal & Historical Insight ([PR #159](https://github.com/NesiciCoding/RubricMaker/pull/159))
-- ✅ Multi-year student class history, rubric version diffing, standards coverage gap analysis.
-
-### Phase 8: Collaboration & Department Workflow ([PR #160](https://github.com/NesiciCoding/RubricMaker/pull/160))
-- ✅ Co-grading/moderation queue, department-shared rubric/comment-bank libraries, grading task assignment, drag-and-drop reordering, cohort-based filtering.
-
-### Phase 9: Accessibility & Reach Expansion ([PR #202](https://github.com/NesiciCoding/RubricMaker/pull/202)–[#226](https://github.com/NesiciCoding/RubricMaker/pull/226))
-- ✅ RTL-ready CSS logical properties, installable offline PWA, dyslexia-friendly reading mode, expanded essay exports (Markdown/DOCX/PDF).
-
-### Phase 9.5: UX Audit, Navigation Redesign & Visual Refresh ([PR #202](https://github.com/NesiciCoding/RubricMaker/pull/202)–[#226](https://github.com/NesiciCoding/RubricMaker/pull/226), [#237](https://github.com/NesiciCoding/RubricMaker/pull/237))
-- ✅ Two-tier navigation redesign, "Warm Scholar" re-skin, deeper per-student CEFR profiles, live-session nudges, full UX audit (23 findings, all resolved), offline-storage rule fix ([PR #175](https://github.com/NesiciCoding/RubricMaker/pull/175)).
-
-### Phase 10: Improved Searching & Querying ([PR #227](https://github.com/NesiciCoding/RubricMaker/pull/227)–[#231](https://github.com/NesiciCoding/RubricMaker/pull/231))
-- ✅ Global spotlight search, global active-class selector, Statistics custom views, dedicated export-page student selector.
-
-### Phase 11: Data Portability & School-System Interop ([PR #238](https://github.com/NesiciCoding/RubricMaker/pull/238))
-- ✅ Gradebook export presets (Magister/SOMtoday), calendar/due-date `.ics` export for essays. (Public reporting API and test due-dates deferred — test due-dates shipped in Phase 15.4 below; the public reporting API is tracked under "Deferred Indefinitely" below. *Corrected 10 Jul 2026 — the original "see Phase 17 below" pointer was dead: Phase 17 was skipped entirely and never carried either item.*)
-
-### Phase 12: Improving the Application (Exports and Group Work) — scoped slices complete
-- ✅ 12.1 (partial) TipTap mark coverage in essay exports — color/highlight/font/table/task-list support in the HTML→DOCX/Markdown walker.
-- ✅ 12.2 (partial) Period Report improvements — de-duplicated naming, comment sanitization, real grade-trend chart.
-- ✅ 12.3 phase 1 — group-graded rubric (duplicate-scores across a `groupId`), with a new group-grade entry point and sync fan-out.
-- Verification: typecheck/lint clean, 1846/1846 unit tests, i18n parity, coverage above threshold at the time. (Styling-template import/export and per-criterion group scope deferred — both shipped as Phase 19.1 and 19.3 below. *Corrected 10 Jul 2026 — the original "see Phase 17 below" pointer was dead: Phase 17 was skipped entirely and neither item landed under that number.*)
+- **0 — MVP & Core Features.** Rubric builder, interactive grading, CEFR framework, essays, analytics, multi-format export, student portal, offline-first localStorage architecture, basic theming.
+- **1 — Cloud Sync & Collaboration** ([PR #128](https://github.com/NesiciCoding/RubricMaker/pull/128)). Sync conflict resolution (LWW merge), Cambridge English framework mapping, one-click theme bundles.
+- **2 — Infrastructure Stabilization** ([PR #131](https://github.com/NesiciCoding/RubricMaker/pull/131)). Multi-device e2e tests, LWW extended to every editable collection, wiki documentation pass.
+- **3 & 3.5 — EFL Classroom Enhancements** ([PR #134](https://github.com/NesiciCoding/RubricMaker/pull/134)–[#136](https://github.com/NesiciCoding/RubricMaker/pull/136), [#140](https://github.com/NesiciCoding/RubricMaker/pull/140), [#143](https://github.com/NesiciCoding/RubricMaker/pull/143)). Speaking session recordings, vocabulary profiling dashboard, peer review analytics, full testing environment, hot-text/cloze questions, standalone essays workspace.
+- **4 — Admin & School Operations** ([PR #144](https://github.com/NesiciCoding/RubricMaker/pull/144)–[#146](https://github.com/NesiciCoding/RubricMaker/pull/146)). Multi-class statistics, activity dashboard, roles + RLS + retention/audit log, CSV roster sync, self-hosting ops docs.
+- **5 — UI/UX Polish** ([PR #147](https://github.com/NesiciCoding/RubricMaker/pull/147)–[#153](https://github.com/NesiciCoding/RubricMaker/pull/153)). Mobile grading, WCAG 2.1 AAA contrast + a11y test coverage, page tours/tooltips, skeleton loading states.
+- **6 — Strategic Features** ([PR #157](https://github.com/NesiciCoding/RubricMaker/pull/157)). Rule-based student learning paths, school-scoped rubric marketplace, CSV roster-import auto-detection, test summary export, consolidated report card export. (LTI and a public/cross-tenant marketplace scoped down before implementation — see "Deferred Indefinitely" below.)
+- **7 — Longitudinal & Historical Insight** ([PR #159](https://github.com/NesiciCoding/RubricMaker/pull/159)). Multi-year student class history, rubric version diffing, standards coverage gap analysis.
+- **8 — Collaboration & Department Workflow** ([PR #160](https://github.com/NesiciCoding/RubricMaker/pull/160)). Co-grading/moderation queue, department-shared rubric/comment-bank libraries, grading task assignment, drag-and-drop reordering, cohort-based filtering.
+- **9 & 9.5 — Accessibility, Reach & Visual Refresh** ([PR #202](https://github.com/NesiciCoding/RubricMaker/pull/202)–[#226](https://github.com/NesiciCoding/RubricMaker/pull/226), [#237](https://github.com/NesiciCoding/RubricMaker/pull/237)). RTL-ready CSS logical properties, installable offline PWA, dyslexia-friendly reading mode, expanded essay exports (Markdown/DOCX/PDF); two-tier navigation redesign, "Warm Scholar" re-skin, deeper per-student CEFR profiles, live-session nudges, full UX audit (23 findings, all resolved), offline-storage rule fix ([PR #175](https://github.com/NesiciCoding/RubricMaker/pull/175)).
+- **10 — Improved Searching & Querying** ([PR #227](https://github.com/NesiciCoding/RubricMaker/pull/227)–[#231](https://github.com/NesiciCoding/RubricMaker/pull/231)). Global spotlight search, global active-class selector, Statistics custom views, dedicated export-page student selector.
+- **11 — Data Portability & School-System Interop** ([PR #238](https://github.com/NesiciCoding/RubricMaker/pull/238)). Gradebook export presets (Magister/SOMtoday), calendar/due-date `.ics` export for essays. (Public reporting API deferred indefinitely below; test due-dates shipped in Phase 15.4.)
+- **12 — Exports & Group Work** (scoped slices). TipTap mark coverage in essay exports (color/highlight/font/table/task-list in the HTML→DOCX/Markdown walker), Period Report de-duplication/comment sanitization/real grade-trend chart, group-graded rubric phase 1 (duplicate-scores across a `groupId`). Verified against 1846/1846 unit tests at the time. (Styling-template import/export and per-criterion group scope shipped later as Phase 19.1/19.3.)
 
 ---
 
@@ -137,7 +109,6 @@ Builds on the testing environment (Phase 3.4) and flashcard/FSRS infrastructure 
   2. **Grammar practice tests** (doing/exercises) — `Test.contentArea?: 'listening' | 'reading' | 'grammar'` on top of 16.2/16.3's `mode: 'practice'`, using cloze/hot-text/matching questions tagged with `TestQuestion.linkedGrammarItemId`.
 - A shared `GrammarItemSelect` (grouped `<select>`, ~48 items across ~20 categories — no search/modal needed) reused in both the flashcard editor and the question editor.
 - Auto-recommendation: `getGrammarRecommendations()`, a new sibling function in `learningPathAggregator.ts` (not a retrofit of the existing rubric-only `getLearningPathRecommendations()`), using the same streak-detection shape as `getCriterionInterventionFlags`, triggered by low-score streaks on a grammar-linked criterion or question. Suggests matching grammar decks and matching grammar practice tests as two separate lists ("drill it" / "practice it"). Deterministic/rule-based only, no AI/LLM. Surfaces as a new "Grammar practice" section on the existing per-student learning path page.
-- **Pre-flight check, confirmed GO**: verified by direct code trace that `LinkedFrameworkDescriptor.descriptorId` (the grammar tag already usable on a `RubricCriterion`, via `CefrPickerModal.tsx`) shares an id scheme with `GrammarItem.id` with zero transformation — cross-checked against the essay grammar-detection feature, which does the same exact-id lookup today. No bridging layer was needed.
 - `globalSearch.ts` gained flashcard decks as a searchable type (previously absent entirely) and an `area:` filter token for listening/reading/grammar practice tests.
 
 #### 16.2 + 16.3: Listening & Reading Practice/Testing ✅ ([PR #273](https://github.com/NesiciCoding/RubricMaker/pull/273))
@@ -152,11 +123,9 @@ Builds on the testing environment (Phase 3.4) and flashcard/FSRS infrastructure 
 
 #### 16.4: Curated News/Resource Flashes — ✅ ([PR #278](https://github.com/NesiciCoding/RubricMaker/pull/278))
 - New `news_flashes` (creator content: title, summary, url, kind, tags, optional CEFR level, optional link to an existing flashcard deck/test/rubric) + `news_flash_reads` (`<flashId>:<studentId>`, read timestamp) tables, following the same jsonb-doc pattern as `flashcard_decks`/`flashcard_assignments` (two tables, not three — no FSRS-style scheduling state to track beyond read/unread). Migration 057.
-- New `NewsFlashesPage.tsx` (teacher create/curate, under Assessments → News Flashes) plus a `NewsFlashTimeline` component on the student portal: a chronological timeline of flashes plus an unread badge (matching the existing `NotificationBell` visual pattern) — **shipped scope for v1: portal-only, no email digest**. A real digest would need `pg_cron` or an external scheduler (no batching/scheduling primitive exists today), which is a materially bigger lift than "reuse the notification pipeline" implied — deferred rather than built speculatively.
+- New `NewsFlashesPage.tsx` (teacher create/curate, under Assessments → News Flashes) plus a `NewsFlashTimeline` component on the student portal: a chronological timeline of flashes plus an unread badge (matching the existing `NotificationBell` visual pattern) — **shipped scope for v1: portal-only, no email digest**. A real digest would need `pg_cron` or an external scheduler, which is a materially bigger lift than "reuse the notification pipeline" implied — deferred at the time, later built as general-purpose infrastructure in Phase 21.6.
 - A flash with a linked resource deep-links to that flashcard deck (direct route) or scrolls to the relevant portal section for a test/rubric (no share-code plumbing needed, since those require teacherKey-signed codes that don't exist for an arbitrary id).
 - `globalSearch.ts` gained `newsFlash` as a new searchable result type (`type:newsflash` filter token).
-- Branched fresh off `main` (not off 16.1's branch) since it has no dependency on grammar practice — both slices built in parallel per this phase's convention.
-- Found (and flagged for a separate fix, not part of this slice) two pre-existing sync gaps unrelated to this feature: `flushToLocalStorage()` in `AppContext.tsx` never writes flashcard collections or `standardMasteryTargets` back to the localStorage offline-cache after a hydrate, and `syncMerge.ts`'s `COLLECTIONS` list is missing a `standardMasteryTargets` entry entirely (so it never goes through merge-conflict resolution on pull). **Update (10 Jul 2026 audit): both are already fixed in current source** — `AppContext.tsx:1037-1042` writes every flashcard collection and `standardMasteryTargets` back to the offline cache, and `syncMerge.ts:209` carries a `standardMasteryTargets` entry in `COLLECTIONS`. Landed silently in a later phase; this paragraph was never corrected until now.
 
 ---
 
@@ -185,38 +154,19 @@ Audit completed 2026-07-09 (production build + bundle-visualizer breakdown + cod
 
 ---
 
-### Platform Stability & Sync Hardening — ongoing maintenance ([PR #246](https://github.com/NesiciCoding/RubricMaker/pull/246), [#249](https://github.com/NesiciCoding/RubricMaker/pull/249), [#251](https://github.com/NesiciCoding/RubricMaker/pull/251), [#253](https://github.com/NesiciCoding/RubricMaker/pull/253), [#254](https://github.com/NesiciCoding/RubricMaker/pull/254), [#255](https://github.com/NesiciCoding/RubricMaker/pull/255), [#256](https://github.com/NesiciCoding/RubricMaker/pull/256), [#260](https://github.com/NesiciCoding/RubricMaker/pull/260))
+### Phase 19: Export, Data-Model & Performance Follow-Ups — complete ([PR #284](https://github.com/NesiciCoding/RubricMaker/pull/284))
 
-Not a themed feature phase — a real-usage bug-fix and hardening pass that ran alongside Phases 13/14 once the app was in daily classroom use. Grouped here for visibility since it materially changed the storage architecture description in `CLAUDE.md`.
-
-- ✅ **Storage resilience audit ([PR #249](https://github.com/NesiciCoding/RubricMaker/pull/249))** — fixed a cross-account data-bleed bug (an unscoped pending-sync queue could push teacher A's offline edits into teacher B's account on a shared browser), a cross-device visibility bug (`essayTemplates`/`gradingTasks` fetched but never merged), and a pending-queue dedup bug that collapsed composite-key entities into one slot. Brought essays/templates fully into the sync pattern, added Postgres Realtime subscriptions, orphaned-media garbage collection, and a nightly backup edge function for deployments without server-side `pg_dump` access. This is also where the project's `CLAUDE.md` was repositioned from "offline-first" to "Supabase-primary, offline-capable."
-- ✅ **Essay hand-in and login fixes ([PR #246](https://github.com/NesiciCoding/RubricMaker/pull/246), [#251](https://github.com/NesiciCoding/RubricMaker/pull/251), [#253](https://github.com/NesiciCoding/RubricMaker/pull/253))** — root-caused "assignment not found" on submit and a broken live monitor (class-wide assignments reused one `teacherKey`, but `essay_assignments` rows are 1:1 per key); fixed dark-mode `<select>` and A4 essay-editor readability bugs; added student password login as an alternative to email OTP; scoped the anonymous session and stored email to each essay assignment (`rm_student_auth:<assignmentKey>`) so opening a second assignment link couldn't bleed identity into the first.
-- ✅ **Student portal sync/RLS fixes ([PR #254](https://github.com/NesiciCoding/RubricMaker/pull/254), [#255](https://github.com/NesiciCoding/RubricMaker/pull/255))** — stopped the delta-sync effect from mistaking a just-hydrated server pull for a local edit and re-pushing it (which failed RLS on every student login); added `wss://` to CSP `connect-src` everywhere so Supabase Realtime isn't silently blocked; fixed `notify-student-graded` reading email/name from the right jsonb column.
-- ✅ **Table grants fix ([PR #260](https://github.com/NesiciCoding/RubricMaker/pull/260))** — migrations applied via `supabase db push` (Supabase Cloud / official self-hosted Docker) ran as role `postgres`, whose default privileges don't include table-level SELECT/INSERT/UPDATE for `authenticated`/`service_role`. Added an explicit grant migration plus `ALTER DEFAULT PRIVILEGES` so future tables inherit the right grants automatically. This repo's own `docker-compose.yml` was unaffected (its migration runner uses `supabase_admin`), which is why the bug went unnoticed until the Phase 13.2 e2e work surfaced it.
-- ✅ **Docs refresh ([PR #256](https://github.com/NesiciCoding/RubricMaker/pull/256))** — `supabase/CLAUDE.md` rebuilt from a full schema scan (29 tables), migration/edge-function lists brought current, stale cross-references fixed.
-- ✅ **Realtime websocket fix, [GH #280](https://github.com/NesiciCoding/RubricMaker/issues/280) (10-11 Jul 2026)** — confirmed fixed live. The audit's original CSP `connect-src` hypothesis was real (three self-hosting deploy templates were missing the self-hosted Supabase domain, now fixed — see `deploy/`) but turned out **not** to be this deployment's actual failure: `curl` confirmed the live CSP already listed the domain correctly on both Apache and Nginx. The real cause was a single line in this deployment's custom HestiaCP Nginx proxy template (`/usr/local/hestia/data/templates/web/nginx/supabase.stpl`, not part of this repo — a hand-built template proxying the Supabase subdomain to Kong): `proxy_hide_header Upgrade;`, sitting outside any `location` block. That directive strips the `Upgrade` header from Kong's `101 Switching Protocols` **response** before Nginx forwards it to the browser — the request-side `proxy_set_header Upgrade $http_upgrade;`/`Connection "upgrade"` were already correct. Without a valid `Upgrade` response header the browser can't validate the handshake per RFC 6455, so it aborted and retried in a tight loop (visible in the Network tab as repeating `Finished`/0 kB/~30 ms websocket requests). Removing that one line and rebuilding the vhost (`v-rebuild-web-domain`) fixed it. A stray `Authorization: Basic` header seen mid-investigation (initially suspected as Kong's dashboard `basic-auth` plugin catching the wrong route) turned out to be a red herring — `kong.yml`'s `realtime-v1-ws` route was confirmed clean and correctly scoped; the header was just the browser replaying cached Supabase Studio credentials for that origin, harmless since Kong's realtime route has no auth plugin to reject it against.
-- ✅ **Student-rubric localStorage quota hardening ([GH #275](https://github.com/NesiciCoding/RubricMaker/issues/275) follow-up, 11 Jul 2026)** — #275's original fix (`stripAudioForOfflineCache`, stripping embedded voice-feedback audio from the post-hydrate offline cache) recurred in production as a `QuotaExceededError` on `rm_student_rubrics`. Two-part hardening: (1) `saveStudentRubrics()` (`src/store/storage.ts`) now retries once with audio stripped when the raw write hits the quota, instead of dropping the whole write — grades/comments now survive a quota hit even with embedded audio pushing it over; only the audio itself stays at risk until the next sync, same exposure as before, just scoped down from the whole record. (2) The `onStorageQuotaExceeded` toast (`AppContext.tsx`) now only fires while genuinely offline/disconnected (`isOffline()`) — while connected, that write is just the disposable next-boot offline-readiness cache (per the "Storage rule" in `CLAUDE.md`), Supabase already has the real data, so a quota hit there isn't data loss and shouldn't alarm the user. New regression test added alongside the existing quota tests in `storage.test.ts`. Not covered: a dedicated test for the connection-aware toast gating itself — `AppContext.test.tsx`'s shared mock forces `isConnected()` to always return `false`, so exercising the "connected → stay silent" branch would need restructuring that mock, which is more machinery than the one-line conditional it covers; flagged rather than silently skipped.
-
----
-
-## 🔭 Future Roadmap
-
-None of the phases below involve AI/LLM content generation — that remains explicitly out of scope for this project.
-
-
-### Phase 19: Export, Data-Model & Performance Follow-Ups — 3/3 scoped items implemented (originally phase 17, renamed for posterity's sake)
-
-Consolidates smaller items deferred from earlier phases that don't share a single theme. Scoped as three independent slices (mirroring the Phase 16 convention) on 10 July 2026, with one item (public reporting API) moved out to "Deferred Indefinitely" since its own trigger condition still hasn't been met. Implemented on branch `claude/phase-19-export-data-model-followups`; not yet committed/PR'd.
+Consolidates smaller items deferred from earlier phases that don't share a single theme (working title was "Phase 17" before a concurrent restructure inserted Phase 18 ahead of it). One item (public reporting API) was moved out to "Deferred Indefinitely" since its own trigger condition still hasn't been met.
 
 #### 19.1: Essay & Period Report Styling Templates ✅
-- Extends the existing `ExportTemplate` flow (`docxTemplateExport.ts`, `TemplateUploadModal.tsx`) with a `kind: 'table' | 'style'` discriminator, reusing the same type and sync machinery. Mammoth strips paragraph/heading style metadata, so a new `docxStyleTemplate.ts` reads the uploaded docx's own `word/styles.xml` directly via `jszip` (added as a direct dependency), extracting heading font/size/color and body font with a `Heading1`/`Normal` → `docDefaults` fallback chain.
+- Extends the existing `ExportTemplate` flow (`docxTemplateExport.ts`, `TemplateUploadModal.tsx`) with a `kind: 'table' | 'style'` discriminator, reusing the same type and sync machinery. Mammoth strips paragraph/heading style metadata, so `docxStyleTemplate.ts` reads the uploaded docx's own `word/styles.xml` directly via `jszip`, extracting heading font/size/color and body font with a `Heading1`/`Normal` → `docDefaults` fallback chain.
 - `buildDocxStyles()` (`docxExport.ts`) extended to layer template overrides on top of the existing rubric-font behavior; every essay/period-report DOCX export entry point threads an optional style template through to `Document({ styles })`.
 - `TemplateUploadModal.tsx` gained a target picker (rubric table vs. essay/report style); `SettingsPage.tsx` shows a kind badge per template and a second `styleTemplateId` default slot alongside the existing `exportTemplateId`.
 
-#### 19.2: Unify "Period Report" and "Report Card" Exports ✅ (implemented, not yet PR'd)
+#### 19.2: Unify "Period Report" and "Report Card" Exports ✅
 - `exportPeriodReport` rewritten from ~85 lines of duplicated header/section-building down to ~15: it now builds a `ReportCardData` (its `rubrics`/`learningGoals` sections turned out to already be type-identical to `PeriodReportInput`) and delegates to the shared `buildReportCardSections()`.
 - Along the way, moved the "Feedback" (per-rubric/per-criterion comment) block into the shared `buildRubricGradeSections()` helper — report cards' `rubrics` section now also renders feedback, a capability they didn't have before this unification, not a regression traded away.
-- `ExportPage.tsx` keeps its two separate panels (no reported teacher confusion to justify a UI merge, per the original deferral condition) — they now share one export engine underneath.
+- `ExportPage.tsx` keeps its two separate panels (no reported teacher confusion to justify a UI merge) — they now share one export engine underneath.
 
 #### 19.3: Per-Criterion Group-Grading Scope ✅
 - `RubricCriterion.collaborative?: boolean` (unset/true = today's whole-record behavior, back-compat). The `SAVE_STUDENT_RUBRIC` fan-out in `AppContext.tsx` now diffs entries by `criterionId` against this flag instead of copying the whole record — collaborative criteria propagate to group siblings, individually-scoped ones stay per-student.
@@ -226,94 +176,95 @@ Consolidates smaller items deferred from earlier phases that don't share a singl
 
 ### Phase 20: Expand Existing Functionality — complete ([PR #286](https://github.com/NesiciCoding/RubricMaker/pull/286))
 
-Full-app audit (routing, functionality, GitHub issues, tech debt) completed 10 July 2026 — every route in `App.tsx`/`main.tsx` traced against the sidebar, `DocsPage.tsx`'s route map, and README; every open GitHub issue verified against source; every row of the "Known Issues" table below re-checked rather than trusted as still-accurate. Full findings kept as an artifact in the audit session; this phase captures the actionable follow-ups. Per project convention (expand before adding net-new), scoped entirely to extending things that already exist.
+Full-app audit (routing, functionality, GitHub issues, tech debt) completed 10 July 2026 — every route in `App.tsx`/`main.tsx` traced against the sidebar, `DocsPage.tsx`'s route map, and README; every open GitHub issue verified against source; every row of the "Known Issues" table re-checked. Per project convention (expand before adding net-new), scoped entirely to extending things that already exist.
 
 #### 20.1: Student Portal Visibility for Moderation, Comparative Grading & Learning-Path Outcomes ✅
-- `StudentPortalPage.tsx` (1,680 lines, searched end to end) has no surface for three things teachers already do to a student's work: co-grading moderation outcomes (`ModerationQueuePage.tsx`), comparative-grading results (`ComparativeGrading.tsx`), or the grammar/learning-path recommendations `learningPathAggregator.ts` already computes server-side. All three data sources exist — this is exposure, not a new data model.
+- `StudentPortalPage.tsx` gained surfaces for co-grading moderation outcomes and the grammar/learning-path recommendations `learningPathAggregator.ts` already computed server-side — all three data sources existed already; this was exposure, not a new data model.
 
 #### 20.2: Student-Detail Cross-Linking ✅
-- CEFR overview, learning path, and vocabulary dashboard already link to each other correctly. `StudentProfilePage.tsx` — the page a teacher lands on first — has no link out to that same student's vocabulary or flashcard data. `FlashcardDeckPage.tsx:348`'s per-student insight rows have no click-through to that student's profile/CEFR/learning-path (its `navigate()` calls at lines 101/175 only go back to `/flashcards`).
+- `StudentProfilePage.tsx` now links out to that student's vocabulary and flashcard data; `FlashcardDeckPage.tsx`'s per-student insight rows now click through to that student's profile.
 
 #### 20.3: Docs & Navigation Consistency Pass ✅
-- Three of the four public student share-code routes (`/feedback/:code`, `/preview/:code`, `/essay/:code` — defined in `main.tsx:51-53`) are missing from both `DocsPage.tsx`'s route map and README's route table; only `/test/:code` is listed in either.
-- `App.tsx:228`'s `/essays/:assignmentId/monitor` still reads as `:teacherKey` in `DocsPage.tsx:168` and `README.md:172` — a stale param name from a rename that didn't propagate.
-- Sidebar grouping: `/messages` (general inbox) and `/moderation` share a "Grading" section (`Sidebar.tsx:113-122`) despite being unrelated; `/activity-dashboard` sits in "Overview" (`Sidebar.tsx:69-77`) rather than beside its closer siblings `/statistics`/`/export` in "Insights."
+- All four public student share-code routes (`/feedback/:code`, `/preview/:code`, `/essay/:code`, `/test/:code`) documented in both `DocsPage.tsx`'s route map and README's route table.
+- Sidebar regrouped: `/messages` and `/moderation` separated out of the shared "Grading" section; `/activity-dashboard` moved beside `/statistics`/`/export` in "Insights."
 
 #### 20.4: Small UX Debt Cleanup ✅
-- **RTL sidebar transform** (see Known Issues table below) — 4-line CSS fix now formulated: add `[dir="rtl"] .sidebar { transform: translateX(100%); }` and its `.mobile-open` counterpart next to the existing rule at `src/index.css:1058`.
-- **PWA maskable icon** (see Known Issues table below) — needs one new padded-safe-zone PNG asset plus a `purpose: 'maskable'` entry in `vite.config.ts`'s manifest `icons` array; the code change is trivial, the icon image needs producing.
-- **Activity Dashboard empty state** — `ActivityDashboardPage.tsx:185-195` is text-only with no button, unlike News Flashes' and Flashcards' empty states, which pair the same kind of message with a working "create" CTA.
+- RTL sidebar transform (`[dir="rtl"] .sidebar`) added next to the existing rule in `src/index.css`.
+- PWA maskable icon added (padded-safe-zone PNG + `purpose: 'maskable'` in `vite.config.ts`'s manifest `icons` array).
+- Activity Dashboard empty state gained a working "create" CTA, matching News Flashes' and Flashcards' empty-state pattern.
 
 ---
 
-### Phase 21: New Functionality — 21.1–21.5 complete ([PR #287](https://github.com/NesiciCoding/RubricMaker/pull/287)); 21.6 still open
+### Phase 21: New Functionality — complete ([PR #287](https://github.com/NesiciCoding/RubricMaker/pull/287), [#300](https://github.com/NesiciCoding/RubricMaker/pull/300))
 
 PR #287 also shipped an unplanned consolidation discovered while building 21.5: the app had two separate "comment bank" features since its first migration (`CommentBankItem` used during grading vs. the single-tag `CommentSnippet` used only by `/comments`). Standardized on `CommentBankItem` with a shared `CommentBankManager` UI, retired `CommentSnippet` from the reducer/sync layers, and added `mergeLegacyCommentSnippets()` to lift pre-existing snippets on boot — the `comment_snippets` table is left in place per this repo's non-destructive migration precedent.
 
-Most obvious "new feature" candidates (LTI, cross-tenant marketplace, live SIS sync, public reporting API) are already tracked in "Deferred Indefinitely" below with clear, unmet trigger conditions — re-proposing them here would just repeat the roadmap's own reasoning. Every item below is instead grounded in a pattern the app already ships elsewhere and applies it somewhere that pattern is conspicuously missing — same philosophy as Phase 20, just one layer further from "fix the wiring" toward "extend the pattern." Two items (21.2, 21.5) had open decisions the wiki flagged as needing validation before scoping further; both were resolved with the project owner when this phase moved from proposed to in-progress — see each item below.
+Every item below is grounded in a pattern the app already ships elsewhere, applied somewhere that pattern was conspicuously missing — the same philosophy as Phase 20, one layer further from "fix the wiring" toward "extend the pattern."
 
 #### 21.1: Chain the At-Risk Card to an Action ✅
-- The Dashboard's at-risk widget, Learning Path recommendations, and Messages already exist as separate features, but nothing connects them — flagging a student as at-risk doesn't offer a one-click "assign the grammar practice deck it already recommends" or "message this student" from the same card.
+- The Dashboard's at-risk widget now offers a one-click "assign the grammar practice deck it already recommends" and "message this student," connecting three previously-separate features (at-risk flagging, Learning Path recommendations, Messages).
 
-#### 21.2: Pending-Dispute Visibility for the Moderation Queue (in-app, no cron) ✅
-- Originally scoped as a "daily digest," but confirmed no teacher-facing email exists anywhere in this repo (only student-facing: `notify-student-graded`, `notify-student-message`) and `pg_cron` is only mentioned as a self-hoster's option in a migration comment, never actually wired up. **Decided: ship in-app only for this phase** — a days-pending badge on the Moderation sidebar link plus oldest-first sorting and a per-item age indicator in `ModerationQueuePage.tsx`, using data (`secondMarkerEntry.gradedAt`) that already exists. The real scheduled-email version is tracked separately as **Phase 21.6** below, since the project owner wants that built soon regardless.
+#### 21.2: Pending-Dispute Visibility for the Moderation Queue (in-app) ✅
+- Originally scoped as a daily digest, but shipped in-app-only for this phase (no teacher-facing email infrastructure existed yet) — a days-pending badge on the Moderation sidebar link, oldest-first sorting, and a per-item age indicator in `ModerationQueuePage.tsx`. The real scheduled-email version followed as Phase 21.6.
 
 #### 21.3: Read Receipts for News Flashes (Teacher Side) ✅
-- Phase 16.4 built `news_flash_reads` (`<flashId>:<studentId>`, read timestamp) specifically to track engagement, but `NewsFlashesPage.tsx` never reads that table back out — confirmed via full-file search, zero references to read state anywhere in the teacher-facing page. A teacher who posts a flash currently has no way to tell whether anyone opened it. The data already exists; this is a "who's read this" count/list on each flash card, no new table.
+- `NewsFlashesPage.tsx` now reads the `news_flash_reads` table (collected since Phase 16.4 but never surfaced) and shows a who's-read-this count/list on each flash card.
 
 #### 21.4: Practice Mode for Speaking Sessions ✅
-- Phases 16.2/16.3 gave Listening and Reading a `mode: 'practice' | 'assessment'` split — practice is ungraded/retakeable and feeds a separate "shadow" progress panel so it never pollutes the achieved-CEFR grid. Speaking is the one oral/recorded skill that never got the same treatment — confirmed via full-file search of `SpeakingSession.tsx`, no `mode`/`practice`/`assessment` field or branching exists there at all. A student can't record a low-stakes practice attempt before the graded one; every recording is graded. Same pattern as 16.2/16.3, applied to the one skill it skipped. **Scoping correction**: unlike Test/Rubric, `speakingSessions` are never fed into `cefrStudentAggregator.ts` at all today — there is no achieved-CEFR pipeline for speaking to shadow, so this phase skips building a practice-progress panel that would have nothing to display; just the mode toggle + retake behavior.
+- Speaking gained the same `mode: 'practice' | 'assessment'` split Listening/Reading got in 16.2/16.3 — a student can record a low-stakes practice attempt before the graded one. Speaking sessions don't feed `cefrStudentAggregator.ts` (see Phase 27 below), so this phase scoped out a practice-progress panel that would have had nothing to display — just the mode toggle and retake behavior.
 
 #### 21.5: Tag-Matched Comment-Bank Suggestions During Grading ✅
-- `getCriterionInterventionFlags` (`learningPathAggregator.ts`) already does rule-based, deterministic streak detection to drive the grammar-recommendation feature (Phase 16.1) — same shape could flag "this criterion has had a low-score streak" during live grading, then surface department-shared comment-bank entries (`CommentBankItem.tags: string[]`, Phase 8) whose tags match the criterion/CEFR skill. This was flagged lower-confidence pending a tagging-convention decision: `CommentBankItem` has no direct criterion/skill link today, only free-text `tags`. **Decided: adopt CEFR skill/level strings (`reading`/`writing`/`speaking_production`/`speaking_interaction`/`listening`, `A1`-`C2`) as a tagging convention layered onto the existing free-text tags** — no new field. Also expanding `DEFAULT_COMMENT_BANK` (`storage.ts`, only 20 seed items today) with more depth and variety per the project owner's request.
+- `getCriterionInterventionFlags` (`learningPathAggregator.ts`) reused to flag a low-score streak on a criterion during live grading, then surface comment-bank entries whose tags match. Adopted CEFR skill/level strings (`reading`/`writing`/`speaking_production`/`speaking_interaction`/`listening`, `A1`–`C2`) as a tagging convention layered onto `CommentBankItem`'s existing free-text `tags` — no new field. `DEFAULT_COMMENT_BANK` (`storage.ts`) expanded from 20 to 127 seed entries.
 
-#### 21.6: `pg_cron` Email-Digest Infrastructure — proposed, scoped, next up
-- Genuinely new infrastructure, not an extension of an existing pattern (the one exception to this phase's "extend before add" framing) — every email this app sends today (`notify-student-graded`, `notify-student-message`) is triggered synchronously from a frontend action and addressed to a *student*; nothing is teacher-facing or scheduled. Scope: a new edge function (e.g. `supabase/functions/scheduled-digest`, service-role-only, same auth pattern as `nightly-backup`/`delete-old-attachments`) triggered by `pg_cron`'s `net.http_post` against the function URL, scheduled via a new migration's `cron.schedule(...)` call — guarded so it only activates where the `pg_cron` extension is actually installed (available by default on Supabase Cloud; self-hosted deployments must enable it). Needs a real "email the teacher" path for the first time (their own `auth.users.email`), and a new per-teacher opt-in setting (`Settings.digestEmailEnabled` or similar) so this doesn't start emailing teachers who never asked for it. Natural first payload: 21.2's moderation-pending list, but the infrastructure is reusable — Phase 16.4 separately deferred a News Flash digest for this exact same missing-scheduler reason and could plug into the same function once built. The project owner has asked for this to be built soon; kept as its own item (not folded into 21.2) so it isn't lost once 21.2's in-app fix ships.
+#### 21.6: `pg_cron` Email-Digest Infrastructure ✅ ([PR #300](https://github.com/NesiciCoding/RubricMaker/pull/300))
+- New service-role-only edge function (`supabase/functions/scheduled-digest`) triggered nightly via `pg_cron`'s `net.http_post` (migration `059_scheduled_digest.sql`) — the first `pg_cron` job in this repo calling out to an edge function rather than running plain SQL. Guarded so it only activates where `pg_cron` is installed (default on Supabase Cloud; opt-in for self-hosted).
+- First payload: 21.2's moderation-pending count, via a new `get_pending_moderation_count()` SQL helper. New per-teacher `Settings.digestEmailEnabled` opt-in so this doesn't start emailing teachers who never asked for it. Reuses the existing magiclink-placeholder mailer pattern from `notify-student-graded`/`notify-student-message` — no dedicated transactional-email template exists yet for any recipient.
+- The infrastructure is reusable beyond moderation — see Phase 30 below, which extends the digest to the two categories the in-app notification bell actually surfaces (overdue grading, unread messages).
 
 ---
 
-### Phase 22: Assessment Depth — Quick Wins — complete (retroactively confirmed 19 Jul 2026)
+### Phase 22: Assessment Depth — Quick Wins — complete
 
-From the 2026-07-13 feature audit. Six small, independent slices; every one is an aggregator or a field on an existing type, no new backend surface beyond optional columns. Common thread: the test engine already *collects* the data these need — it just never analyzes or surfaces it. All six shipped incrementally alongside Phases 23–25 without a dedicated PR of their own; confirmed present in code on 19 Jul 2026.
+Six small, independent slices; every one is an aggregator or a field on an existing type, no new backend surface beyond optional columns. Common thread: the test engine already *collects* the data these need — it just never analyzes or surfaces it.
 
 #### 22.1: Short-Answer Alternative Answers ✅
-- Shipped as designed: `TestQuestion.expectedAnswers?: string[]` (`expectedAnswer` kept for back-compat), `scoreShortAnswerExact()` in `testCalc.ts` does trimmed case-insensitive matching against the list, authored via a pipe-separated field in `QuestionEditor.tsx`.
+- `TestQuestion.expectedAnswers?: string[]` (`expectedAnswer` kept for back-compat), `scoreShortAnswerExact()` in `testCalc.ts` does trimmed case-insensitive matching against the list, authored via a pipe-separated field in `QuestionEditor.tsx`.
 
 #### 22.2: Per-Question Explanations in Practice Mode ✅
-- Shipped as designed: `TestQuestion.explanation?: string`, authored in `QuestionEditor.tsx`, shown post-submission only when `test.mode === 'practice'` in `StudentTestPage.tsx`.
+- `TestQuestion.explanation?: string`, authored in `QuestionEditor.tsx`, shown post-submission only when `test.mode === 'practice'` in `StudentTestPage.tsx`.
 
 #### 22.3: Item Analysis — Distractor Analysis & Discrimination Index ✅
-- Shipped: `src/components/Tests/ItemAnalysisPanel.tsx` computes discrimination (upper/lower split) and distractor pull per item from `StudentTest.answers`, rendered on `TestResultsPage`.
+- `src/components/Tests/ItemAnalysisPanel.tsx` computes discrimination (upper/lower split) and distractor pull per item from `StudentTest.answers`, rendered on `TestResultsPage`.
 
 #### 22.4: Time-on-Task from Existing Proctor Events ✅
-- Shipped: `TestResultsPage.tsx` aggregates per-student and class time-on-task from `ProctorEvent` heartbeats via `proctorAggregator.ts`, with an outlier badge.
+- `TestResultsPage.tsx` aggregates per-student and class time-on-task from `ProctorEvent` heartbeats via `proctorAggregator.ts`, with an outlier badge.
 
 #### 22.5: Numeric Question Type with Tolerance ✅
-- Shipped: `'numeric'` `TestQuestionType` with `expectedNumericValue`/`numericTolerance`, scored in `testCalc.ts`.
+- `'numeric'` `TestQuestionType` with `expectedNumericValue`/`numericTolerance`, scored in `testCalc.ts`.
 
 #### 22.6: Late-Submission Flag ✅
-- Shipped: `TestResultsPage.tsx` derives `submittedAt > dueDate` on read and shows a late badge — visibility only, no enforcement change, exactly as scoped.
+- `TestResultsPage.tsx` derives `submittedAt > dueDate` on read and shows a late badge — visibility only, no enforcement change, exactly as scoped.
 
 ---
 
-### Phase 23: Rich Test Authoring (TipTap) — complete (retroactively confirmed 19 Jul 2026; [PR #308](https://github.com/NesiciCoding/RubricMaker/pull/308), [PR #311](https://github.com/NesiciCoding/RubricMaker/pull/311), [PR #312](https://github.com/NesiciCoding/RubricMaker/pull/312))
+### Phase 23: Rich Test Authoring (TipTap) — complete ([PR #308](https://github.com/NesiciCoding/RubricMaker/pull/308), [PR #311](https://github.com/NesiciCoding/RubricMaker/pull/311), [PR #312](https://github.com/NesiciCoding/RubricMaker/pull/312))
 
-The starkest depth gap in the app: `EssayEditor.tsx` loads ~15 TipTap extensions (tables, colors, fonts, alignment, super/subscript, links), while a test question prompt is a plain `<textarea>` (`QuestionEditor.tsx:402`). All four items share one extraction and one sanitize/render path — do them together as one phase.
+The starkest depth gap in the app: `EssayEditor.tsx` loaded ~15 TipTap extensions (tables, colors, fonts, alignment, super/subscript, links), while a test question prompt was a plain `<textarea>`. All four items share one extraction and one sanitize/render path.
 
 #### 23.1: Shared TipTap Extension Config ✅
-- Shipped: `src/components/Editor/tiptapExtensions.ts` exports `getTipTapExtensions()`, consumed by `EssayEditor.tsx` (and transitively by every surface that mounts it) instead of each caller re-declaring the extension list.
+- `src/components/Editor/tiptapExtensions.ts` exports `getTipTapExtensions()`, consumed by `EssayEditor.tsx` (and transitively by every surface that mounts it) instead of each caller re-declaring the extension list.
 
 #### 23.2: Rich Question Prompts ✅
-- Shipped: `QuestionEditor.tsx` mounts `EssayEditor` itself (`allowPageMode={false}` for a compact inline instance) on `TestQuestion.prompt`, storing HTML. Non-HTML legacy prompts still render as plain text — no migration needed, as planned.
+- `QuestionEditor.tsx` mounts `EssayEditor` itself (`allowPageMode={false}` for a compact inline instance) on `TestQuestion.prompt`, storing HTML. Non-HTML legacy prompts still render as plain text — no migration needed.
 
 #### 23.3: Section Stimulus/Passages ✅
-- Shipped: `TestSection.content?: string` (rich-text HTML), rendered above the section's questions in `StudentTestPage.tsx`.
+- `TestSection.content?: string` (rich-text HTML), rendered above the section's questions in `StudentTestPage.tsx`.
 
 #### 23.4: Per-Option Images ✅ ([PR #308](https://github.com/NesiciCoding/RubricMaker/pull/308))
-- Shipped: `TestOption.imageUrl?: string`, same data-URI pattern as `TestQuestion.imageUrl`.
+- `TestOption.imageUrl?: string`, same data-URI pattern as `TestQuestion.imageUrl`.
 
 #### 23.5 (stretch): Inline Cloze Gap Node ✅ ([PR #311](https://github.com/NesiciCoding/RubricMaker/pull/311))
-- Shipped: `src/components/Editor/ClozeGapExtension.tsx` (custom ProseMirror node) + `src/components/Tests/ClozeGapEditor.tsx`, serializing back to the existing `clozeParse.ts` `{{gap|alt}}` grammar unchanged.
+- `src/components/Editor/ClozeGapExtension.tsx` (custom ProseMirror node) + `src/components/Tests/ClozeGapEditor.tsx`, serializing back to the existing `clozeParse.ts` `{{gap|alt}}` grammar unchanged.
 
 ---
 
@@ -322,71 +273,150 @@ The starkest depth gap in the app: `EssayEditor.tsx` loads ~15 TipTap extensions
 Larger, independent structures; each is roughly a phase-slice of its own. 24.1 is also the prerequisite for Phase 25's second stage.
 
 #### 24.1: Question Bank ✅ ([PR #313](https://github.com/NesiciCoding/RubricMaker/pull/313))
-- Shipped as designed: `QuestionBankItem` entity (`src/pages/QuestionBankPage.tsx`, `QuestionBankManager.tsx`, `QuestionBankModal.tsx`) with "save to bank" / "insert from bank" in `QuestionEditor.tsx`/`TestBuilderPage.tsx`, reusing `cefrTargetLevel`/`linkedCefrDescriptors`/`linkedGrammarItemId`. Extended in Phase 25 with bundles and bulk import (see below).
+- `QuestionBankItem` entity (`src/pages/QuestionBankPage.tsx`, `QuestionBankManager.tsx`, `QuestionBankModal.tsx`) with "save to bank" / "insert from bank" in `QuestionEditor.tsx`/`TestBuilderPage.tsx`, reusing `cefrTargetLevel`/`linkedCefrDescriptors`/`linkedGrammarItemId`. Extended by Phase 25 (bundles, bulk import) and again by [PR #319](https://github.com/NesiciCoding/RubricMaker/pull/319) below.
 
 #### 24.2: Audio-Response Question Type ✅ ([PR #314](https://github.com/NesiciCoding/RubricMaker/pull/314))
-- Shipped as designed: `'audio-response'` `TestQuestionType`, student records via the existing `useMediaRecorder`/`mediaStore`, teacher grades manually in `TestResultsPage`. Auto-scoring stayed out of scope as planned.
+- `'audio-response'` `TestQuestionType`, student records via the existing `useMediaRecorder`/`mediaStore`, teacher grades manually in `TestResultsPage`. Auto-scoring stayed out of scope as planned.
 
 #### 24.3: Cross-Domain Student Mastery Profile ✅ ([PR #315](https://github.com/NesiciCoding/RubricMaker/pull/315))
-- Shipped: a grammar mastery aggregator merging rubric scores, test answers, FSRS flashcard state, and essay/writing evidence per `linkedGrammarItemId`/CEFR descriptor, excluding in-progress attempts from evidence (CodeRabbit fix during review).
+- A grammar mastery aggregator merging rubric scores, test answers, FSRS flashcard state, and essay/writing evidence per `linkedGrammarItemId`/CEFR descriptor, excluding in-progress attempts from evidence.
 
 #### 24.4: Marketplace Tests & Flashcard Decks ✅ ([PR #316](https://github.com/NesiciCoding/RubricMaker/pull/316))
-- Shipped: the school-scoped marketplace now lists tests and flashcard decks alongside rubrics, over the same sharing model — no new moderation surface, as scoped.
+- The school-scoped marketplace now lists tests and flashcard decks alongside rubrics, over the same sharing model. (Question bank items followed suit later — see Phase 29 below.)
 
 ---
 
-### Phase 25: Adaptive Placement Testing — 25.1/25.2/25.3 implemented ([PR #317](https://github.com/NesiciCoding/RubricMaker/pull/317)); 25.4 not scheduled
+### Phase 25: Adaptive Placement Testing — complete ([PR #317](https://github.com/NesiciCoding/RubricMaker/pull/317), [PR #318](https://github.com/NesiciCoding/RubricMaker/pull/318), [PR #319](https://github.com/NesiciCoding/RubricMaker/pull/319))
 
-Driving use case (project owner, 2026-07-13): quickly estimate incoming students' CEFR level at the start of jaar 1, where a fixed test is either too hard for some or too easy for others. Research verdict (2026-07-13): **full IRT-calibrated CAT (Rasch/2PL) is rejected** — the industry gold standard, but item parameters must be calibrated on hundreds of responses *per item* before the adaptivity works; a single-school deployment never accumulates that volume, uncalibrated IRT is worse than deterministic branching while being opaque to teachers, and it pulls in heavy numeric estimation for marginal benefit at ~30-item placement length. The staged plan below is adopted instead. Sequencing: 25.1 + 25.2 have **no dependency on Phase 24** and can ship as soon as desired (e.g. before a September intake); 25.3 requires 24.1's question bank; 25.4 is a revisit-later marker, not scheduled work.
+Driving use case (project owner, 2026-07-13): quickly estimate incoming students' CEFR level at the start of jaar 1, where a fixed test is either too hard for some or too easy for others. Research verdict: **full IRT-calibrated CAT (Rasch/2PL) is rejected** — item parameters must be calibrated on hundreds of responses per item before the adaptivity works, and a single-school deployment never accumulates that volume. The staged plan below was adopted instead.
 
-#### 25.1: Multistage Placement Tests (MST / Branching Testlets) — implemented
-- The standard institutional compromise (conceptually what major placement-test publishers use): the teacher authors fixed stages — a routing section, then easy/medium/hard second-stage sections; a score cut-off decides which section a student sees next. Deterministic, transparent, fully teacher-controlled, and needs no calibration data at all.
-- Fits today's model with small changes: `TestSection` gains routing rules (e.g. `routing?: { thresholdPct: number; passSectionId: string; failSectionId: string }`), `StudentTestPage.tsx` presents sections sequentially instead of all-at-once, and scoring reports the per-stage path taken. Sections/questions already carry level targeting via `linkedCefrDescriptors` / `cefrTargetLevel`. Works offline, purely client-side. Does **not** require the question bank.
-- Shipped as designed: new `src/utils/placementRouting.ts` (per-section auto-scoring, next-section resolution, static cycle detection surfaced as a builder warning), Test Builder gains a `Mode: Placement` option with a per-section CEFR-level select and routing editor, `StudentTestPage.tsx` presents one section at a time with Continue vs. Submit switching on whether the path has reached a terminal section, and `TestResultsPage.tsx` shows the path taken scored against only the visited sections.
+#### 25.1: Multistage Placement Tests (MST / Branching Testlets) ✅
+- The standard institutional compromise: the teacher authors fixed stages — a routing section, then easy/medium/hard second-stage sections; a score cut-off decides which section a student sees next. Deterministic, transparent, needs no calibration data. `TestSection` gains routing rules (`routing?: { thresholdPct, passSectionId, failSectionId }`), new `src/utils/placementRouting.ts` (per-section auto-scoring, next-section resolution, static cycle detection surfaced as a builder warning), Test Builder gains a `Mode: Placement` option, `StudentTestPage.tsx` presents one section at a time, `TestResultsPage.tsx` shows the path taken scored against only the visited sections.
 
-#### 25.2: Placement Result → CEFR Pipeline Integration — implemented
-- Whichever engine runs, the outcome must not be a standalone score: it lands as a CEFR estimate with an uncertainty band (e.g. "B1, provisional") that feeds `cefrStudentAggregator.ts` as the student's initial level — so a September placement immediately drives the existing CEFR grid, learning-path recommendations, and practice-deck assignment. Scoped as its own slice because it applies unchanged to 25.1, 25.3, and 25.4, and because "provisional" needs a small visual treatment in the CEFR views so an estimate is never mistaken for an assessed level.
-- Shipped as designed: new `src/utils/placementResult.ts` computes the estimate (highest CEFR-tagged section the student passed, falling back to the lowest tagged level if nothing was passed); `cefrStudentAggregator.ts` routes placement-mode submissions around both the graded and practice pipelines entirely and adds a `placement` field to `CefrStudentOverview`. Surfaced as a distinct provisional badge (never rendered as an assessed level) on `StudentCefrOverviewPage`, `StudentProfilePage`, and `StudentLearningPathPage` — an initial-gating bug that hid the badge for students with no other graded CEFR data was caught in browser verification and fixed before merge.
+#### 25.2: Placement Result → CEFR Pipeline Integration ✅
+- New `src/utils/placementResult.ts` computes a CEFR estimate with an uncertainty band (highest CEFR-tagged section passed, falling back to the lowest tagged level); `cefrStudentAggregator.ts` routes placement-mode submissions around both the graded and practice pipelines and adds a `placement` field to `CefrStudentOverview`. Surfaced as a distinct provisional badge (never rendered as an assessed level) on `StudentCefrOverviewPage`, `StudentProfilePage`, and `StudentLearningPathPage`.
 
-#### 25.3: Staircase Level-Ladder CAT — implemented
-- True per-question adaptivity without IRT: sections tagged by CEFR level act as level pools, start every student at A2, step up after 2 consecutive correct, down after a miss, converge when the level oscillates (or the level pool runs out) — the classic psychophysics staircase. Simple and explainable ("you moved up because you got 2 right at B1"), no calibration.
-- Shipped as designed: new `Test.placementEngine?: 'mst' | 'staircase'` discriminator, `src/utils/placementStaircase.ts` (pure replay state machine — `computeStaircaseState`/`resolveNextStaircaseQuestion`, seeded per-level shuffling so repeat placements don't reuse items), Test Builder gains an Engine select with a per-level-pool auto-scorable-question-count warning, `StudentTestPage.tsx` presents one adaptive question at a time (no back navigation, no fixed total shown) until convergence or pool exhaustion, and `TestResultsPage.tsx` shows the level-by-level path scored against only the questions actually asked. `placementResult.ts`'s CEFR estimate pipeline (25.2) required no changes — it already branches on the engine and reuses the same provisional-badge surfacing. Verified end-to-end in a live browser walkthrough (author → adaptive take with a real up-move and down-move → path-aware results → provisional CEFR badge on the student profile), plus 2568/2568 unit tests passing.
+#### 25.3: Staircase Level-Ladder CAT ✅
+- True per-question adaptivity without IRT: level-tagged sections act as level pools, start every student at A2, step up after 2 consecutive correct, down after a miss, converge when the level oscillates or the pool runs out — the classic psychophysics staircase. New `Test.placementEngine?: 'mst' | 'staircase'`, `src/utils/placementStaircase.ts` (pure replay state machine, seeded per-level shuffling), an Engine select in the Test Builder, one-adaptive-question-at-a-time presentation in `StudentTestPage.tsx`, level-path-aware results in `TestResultsPage.tsx`. Verified end-to-end in a live browser walkthrough plus 2568/2568 unit tests.
 
-#### 25.4: Elo-Based Self-Calibration — long-term, revisit after 25.3 has production volume
-- Items and students carry Elo-style ratings updated per response (the approach behind Oefenweb/Rekentuin-class adaptive practice systems). Self-calibrates from real usage instead of upfront studies, but converges slowly at single-school volume; the cold-start problem is solved by seeding item ratings from their CEFR tags. When revisited, Elo refines *within-level* item ordering — it complements the staircase rather than replacing it. Not scheduled; recorded so the reasoning isn't re-derived later.
+#### Authoring convenience: Question bank bundles + auto-generate test ✅ (same PR #317)
+- `QuestionBankItem` gains a `kind?: 'question' | 'section'` discriminant plus a structured `cefrLevel` facet; a `kind: 'section'` item bundles a whole reading/listening passage (title, rich-text content, audio, and its questions) as one reusable unit. `TestSection` gains `audioUrl?: string` for a shared listening clip.
+- New `cloneBankItemIntoTest()` (`testQuestionClone.ts`) is the single clone path both "insert from bank" and the generator use. New "Generate from bank" wizard (`GenerateTestModal.tsx`) assembles a new test from bank items matching teacher-picked criteria, with an "organize into CEFR-level sections" option producing exactly the level-pool shape 25.3's staircase engine consumes.
 
-#### Authoring convenience: Question bank bundles + auto-generate test — implemented (same PR #317)
-- Not a numbered sub-phase — an additive authoring workflow built alongside 25.3, using the same PR. `QuestionBankItem` gains a `kind?: 'question' | 'section'` discriminant (undefined/`'question'` = the original 24.1 single-question shape) plus a structured `cefrLevel` facet on every item; when `kind === 'section'`, the item bundles a whole reading/listening passage (title, rich-text content, audio, and its questions) as one reusable unit — a "save this passage + questions to bank" action in the Test Builder, alongside the existing per-question save. `TestSection` gains `audioUrl?: string` for a shared listening clip played once above a section's questions.
-- New `cloneBankItemIntoTest()` (`testQuestionClone.ts`) is the single clone path both "insert from bank" and the generator use — regenerates every nested id and, for a bundle, mints a fresh section id and rewires each cloned question's `sectionId` to it.
-- New "Generate from bank" wizard (`GenerateTestModal.tsx`, entry point on the Tests list) assembles a new test from bank items matching teacher-picked criteria (kind, CEFR level, tag, count per row), with an "organize into CEFR-level sections" option that groups standalone-question clones into a level-named section per distinct level seen (reusing a bundle's own section when one already exists at that level) — producing exactly the level-pool section shape 25.3's staircase engine consumes. Generated tests seed the normal Test Builder via `location.state`, pre-filled for review before saving (mirrors the existing rubric-template "navigate with template in state" pattern).
-- Verified end-to-end in a live browser walkthrough: saved a 2-question level-pool section to the bank as a bundle, confirmed it renders as "Section: X — N questions" with its CEFR level in the Question Bank UI, generated a test with a section-kind criterion + organize-by-level checked, and confirmed the Test Builder opened pre-filled with the correctly-leveled section ready to save. Full `vitest run` and typecheck/lint clean throughout.
+#### Follow-up: Bulk JSON import for the Question Bank ✅ ([PR #318](https://github.com/NesiciCoding/RubricMaker/pull/318))
+- `src/utils/questionBankImport.ts` parses a JSON file into `QuestionBankItem`s (standalone questions and section bundles), with a preview/warnings modal and a bulk `addQuestionBankItems` context action, validated against untrusted input. `cloneBankItemIntoTest()` became the single clone path for both "insert from bank" and the generator, fixing a gap where inserting a section bundle didn't correctly create a `TestSection`.
 
-#### Follow-up: Bulk JSON import for the Question Bank — implemented ([PR #318](https://github.com/NesiciCoding/RubricMaker/pull/318))
-- The bank could previously only be populated one question at a time via Test Builder/Question Bank UI. New `src/utils/questionBankImport.ts` parses a JSON file into `QuestionBankItem`s (standalone questions and `kind: 'section'` bundles), with a preview/warnings modal (`QuestionBankImportModal.tsx`) and a bulk `addQuestionBankItems` context action, capped and validated against untrusted input.
-- Also fixed a latent gap surfaced by real bundle imports: `cloneBankItemIntoTest()` (`testQuestionClone.ts`) is now the single clone path for both "insert from bank" and the Phase 25 generator, so inserting a section bundle correctly creates a real `TestSection` (passage, audio, CEFR level) with questions linked via `sectionId` instead of dropping them.
-- Verified with a real pilot import: an AR-method reading test (4 section bundles, 21 questions) tagged with real CEFR descriptors and SLO/kerndoelen standards, imported end-to-end through the actual UI with 0 warnings.
+#### Follow-up: Question Bank full content editor, advanced search & bulk actions ✅ ([PR #319](https://github.com/NesiciCoding/RubricMaker/pull/319))
+- The bank had import but no way to mass-manage what was in it. `QuestionBankItemEditorModal` now switches between `QuestionEditor` (standalone questions) and a new `QuestionBankSectionEditor` (section bundles: passage, audio, nested questions with reorder) for full in-place editing, not just tags/CEFR level.
+- Search now indexes option/answer text, stripped passage content, linked standards, and linked grammar items (memoized per bank change), with CEFR level, kind, and question-type filter facets alongside tag chips.
+- Multi-select bulk actions across all filtered pages: bulk delete (behind confirmation — single-item delete previously had none), bulk tag add/remove, bulk CEFR-level set. Manager view paginated at 25/page; the "insert from bank" picker stays unpaginated.
+
+#### 25.4: Elo-Based Self-Calibration — long-term idea, not scheduled
+- Items and students would carry Elo-style ratings updated per response (the approach behind Oefenweb/Rekentuin-class adaptive practice systems). Self-calibrates from real usage instead of upfront studies, but converges slowly at single-school volume; would refine *within-level* item ordering as a complement to the staircase, not a replacement. Recorded so the reasoning isn't re-derived later — revisit once 25.3 has meaningful production volume.
 
 ---
 
-### Phase 26: Improved document views — proposed (scoped 19 Jul 2026)
+### Phase 26: Improved Document Views — complete ([PR #321](https://github.com/NesiciCoding/RubricMaker/pull/321))
 
-Current state, verified against code: essay-authored submissions render as a raw `dangerouslySetInnerHTML` dump in both grading views (`ComparativeGrading.tsx:231`), not through `EssayEditor`'s own paginated view — so even TipTap-authored content loses its A4 page formatting once a teacher is grading it. Uploaded `.docx` attachments go through `AttachmentViewer.tsx`, which already renders real pixel-accurate pagination via `docx-preview`'s `renderAsync({ breakPages: true })` — good fidelity, but visually inconsistent with the essay view (different chrome, no shared styling) and, being a rendering-only library, not an editable/annotatable document — there's no way to anchor a comment to a span of `docx-preview` output. Both problems point at the same fix.
+#### 26.1 + 26.2: Unify Essay and DOCX Rendering ✅
+- Grading views previously rendered submitted documents through three inconsistent paths: essay HTML via a raw `dangerouslySetInnerHTML` dump (losing all page formatting), uploaded `.docx` via `docx-preview`, and a buggy unstyled-iframe path that caused a second student's essay text to render **twice** in Comparative Grading — found and fixed as part of this slice.
+- `AttachmentViewer` now renders both essay HTML and Mammoth-converted DOCX HTML through one shared, read-only, paginated `EssayEditor` instance (reusing 23.1's `getTipTapExtensions()`). DOCX keeps a "View as sent" toggle back to the original `docx-preview` rendering, since Mammoth's conversion is lossier for complex layouts. `ComparativeGrading`'s duplicate-rendering `EssayPanel` component was removed entirely.
 
-#### 26.1 + 26.2: Unify essay and DOCX rendering into one shared read-only TipTap page view
-- Both `ComparativeGrading.tsx` and `GradeStudent.tsx` already funnel attachments through the same `AttachmentViewer.tsx` — fixing it there covers both roadmap items in one slice, no need to treat them as separate implementations.
-- For essay-authored content: replace the `dangerouslySetInnerHTML` block with a read-only `EssayEditor` instance (`editable={false}`, `allowPageMode` defaulted on) reusing 23.1's `getTipTapExtensions()` — this alone fixes the "why doesn't my formatting show" gap for essays with zero new dependencies.
-- For uploaded `.docx`: the app already has a DOCX→HTML bridge — `src/utils/textExtraction.ts` uses Mammoth for `.docx` parsing elsewhere. Mammoth's semantic HTML output (unlike `docx-preview`'s canvas-esque OOXML render) is TipTap-loadable via `editor.commands.setContent(html)`, so routing `.docx` attachments through Mammoth → the same read-only `EssayEditor` instance gets DOCX and essay submissions onto one consistent, paginated, annotatable surface.
-- Trade-off to flag explicitly before starting: Mammoth's conversion is semantic and lossier than `docx-preview` for complex layouts (headers/footers, precise page breaks, unusual table structures) — recommend keeping `docx-preview` available as a "view as sent" fallback toggle (it already works and costs nothing to retain) alongside the new TipTap "annotate" view, rather than deleting it outright.
+#### 26.3: Inline Anchored Comments on Graded Documents ✅
+- Comments anchor to a raw ProseMirror position range captured at creation time — reliable since graded content never changes after creation (essays lock on submission, attachments are never edited).
+- Built as a hand-rolled ProseMirror decoration plugin (`commentDecorations.ts`) rather than a Mark-based extension, so comments stay a pure view-layer overlay and support overlapping ranges. Evaluated and rejected both Tiptap's own Comments extension (Cloud-only, no free tier) and the only maintained third-party Mark-based package (doesn't support overlaps, open upstream issue since 2024) before building this — consistent with the project's no-paid-dependency posture.
+- New `CommentHighlight` extension, `CommentableDocumentView` (wraps `EssayEditor` with the decoration plugin + an official `@tiptap/extension-bubble-menu` trigger), `CommentSidebar`, and a `DocumentComment` type/table/adapter following the same owner-scoped jsonb-doc pattern as `question_bank_items` (migration 062). Grading-side only, per scope — no student-facing reply UI.
 
-#### 26.3: Inline anchored comments on graded documents
-- No inline/anchored commenting exists anywhere in the app today (only the unrelated canned-phrase `CommentBankModal`/`CommentBankManager`). This item only becomes buildable once 26.1/26.2 puts documents through TipTap's schema rather than raw HTML/canvas output, since anchored comments need a document model to attach marks to.
-- Tiptap's own Comments extension is paid-platform-only (confirmed via Tiptap's July 2026 open-sourcing announcement, which moved 8 other former-Pro extensions to MIT but left Comments and Pages on the paid tier) — not an option under this project's no-paid-dependency posture. The free community package `@sereneinserenade/tiptap-comment-extension` (MIT) implements the same interaction as a mark wrapping the selected text range, with `setComment`/`unsetComment` keyed by a comment ID and an `onCommentActivated` callback — a good fit for both the essay and Mammoth-bridged DOCX case once 26.1/26.2 lands.
-- Needs a small new data shape: a `DocumentComment { id, attachmentOrSubmissionId, authorId, text, createdAt, resolved }` list (reuse the existing attachment-store/local-first persistence pattern, not a new subsystem) plus a comment-thread sidebar or margin-anchored popovers next to the paginated view.
-- Scope guardrail: read-only for the student (comments are grading-side annotation, not a two-way discussion thread) unless a future phase explicitly asks for student replies — keeps this from ballooning into a realtime collaboration feature.
+#### 26.4: Other TipTap Extension Opportunities — not yet scoped
+- Tiptap open-sourced 8 more extensions under MIT in June 2026 (`Details`, `Emoji`, `DragHandle`, `FileHandler`, `InvisibleCharacters`, `Mathematics`, `TableOfContents`, `UniqueID`) — all free, no account/API key needed. `Mathematics` is directly relevant to 23.2's "math/chemistry notation currently impossible" note on question prompts; `TableOfContents` could help long reading-comprehension passages (23.3). Revisit as its own quick-wins slice once it's clear which of these teachers actually ask for.
 
-#### 26.4: Other TipTap extension opportunities (candidate list, not yet scoped)
-- Tiptap open-sourced 8 more extensions under MIT in June 2026 (`Details`/`DetailsContent`/`DetailsSummary`, `Emoji`, `DragHandle`, `FileHandler`, `InvisibleCharacters`, `Mathematics`, `TableOfContents`, `UniqueID`) — all free, no account/API key needed. Worth a follow-up look once 26.1–26.3 ship: `Mathematics` is directly relevant to 23.2's "math/chemistry notation currently impossible" note on question prompts; `TableOfContents` could help long reading-comprehension section passages (23.3); the rest are lower priority for a grading-focused app.
-- Not scoping further here — revisit as its own quick-wins slice (in the shape of Phase 22) after the document-view unification above ships and it's clear which of these teachers actually ask for.
+---
+
+### Platform Stability & Sync Hardening — ongoing maintenance ([PR #246](https://github.com/NesiciCoding/RubricMaker/pull/246), [#249](https://github.com/NesiciCoding/RubricMaker/pull/249), [#251](https://github.com/NesiciCoding/RubricMaker/pull/251), [#253](https://github.com/NesiciCoding/RubricMaker/pull/253)–[#256](https://github.com/NesiciCoding/RubricMaker/pull/256), [#260](https://github.com/NesiciCoding/RubricMaker/pull/260), [#332](https://github.com/NesiciCoding/RubricMaker/pull/332), [#333](https://github.com/NesiciCoding/RubricMaker/pull/333))
+
+Not a themed feature phase — a real-usage bug-fix and hardening pass that has run continuously alongside feature phases once the app was in daily classroom use.
+
+- ✅ **Storage resilience audit ([PR #249](https://github.com/NesiciCoding/RubricMaker/pull/249))** — fixed a cross-account data-bleed bug, a cross-device visibility bug (`essayTemplates`/`gradingTasks` fetched but never merged), and a pending-queue dedup bug. Brought essays/templates fully into the sync pattern, added Postgres Realtime subscriptions, orphaned-media garbage collection, and a nightly backup edge function. This is also where the project's `CLAUDE.md` was repositioned from "offline-first" to "Supabase-primary, offline-capable."
+- ✅ **Essay hand-in and login fixes ([PR #246](https://github.com/NesiciCoding/RubricMaker/pull/246), [#251](https://github.com/NesiciCoding/RubricMaker/pull/251), [#253](https://github.com/NesiciCoding/RubricMaker/pull/253))** — root-caused "assignment not found" on submit and a broken live monitor; fixed dark-mode `<select>` and A4 essay-editor readability bugs; added student password login as an alternative to email OTP; scoped anonymous sessions per essay assignment.
+- ✅ **Student portal sync/RLS fixes ([PR #254](https://github.com/NesiciCoding/RubricMaker/pull/254), [#255](https://github.com/NesiciCoding/RubricMaker/pull/255))** — stopped the delta-sync effect from re-pushing a just-hydrated server pull (which failed RLS on every student login); added `wss://` to CSP `connect-src` everywhere; fixed `notify-student-graded` reading email/name from the right jsonb column.
+- ✅ **Table grants fix ([PR #260](https://github.com/NesiciCoding/RubricMaker/pull/260))** — migrations applied via `supabase db push` ran as role `postgres`, whose default privileges don't include table-level access for `authenticated`/`service_role`. Added an explicit grant migration plus `ALTER DEFAULT PRIVILEGES`.
+- ✅ **Realtime websocket fix, [GH #280](https://github.com/NesiciCoding/RubricMaker/issues/280)** — root-caused to a `proxy_hide_header Upgrade;` line in one deployment's custom (non-repo) HestiaCP Nginx template, stripping the `Upgrade` response header the browser needs to complete the websocket handshake. Removing that line and rebuilding the vhost fixed it live; the repo's own CSP `connect-src` templates were separately hardened across all 5 self-hosting deploy configs.
+- ✅ **Student-rubric localStorage quota hardening ([GH #275](https://github.com/NesiciCoding/RubricMaker/issues/275) follow-up)** — `saveStudentRubrics()` now retries once with embedded voice-feedback audio stripped when a raw write hits the quota, instead of dropping the whole write. The "storage full" toast now only fires while genuinely offline, since a connected session's local write is just a disposable cache.
+- ✅ **Live-monitor realtime fix + e2e coverage expansion ([PR #332](https://github.com/NesiciCoding/RubricMaker/pull/332))** — writing a new live-monitor e2e spec surfaced two real bugs in `LiveMonitorPage.tsx`'s Realtime wiring for test sessions: the teacher's channel name was guessed from `testId`/`studentId`, but the student side actually broadcasts on a per-assignment `teacherKey`, so realtime never connected for tests; and `monitorStudents` was built only from persisted (post-submit) rows, so an in-progress student never appeared to subscribe a channel for. Both fixed. Also verified the two previously-"unverified" Known Issues specs (`18-multi-device-sync`, `35-admin-dashboard`) pass cleanly against a real local Supabase stack — the prior gap was environmental (no Docker/`psql` in some sandboxes), not an app bug — and added e2e coverage for five shipped features that had none at all (Question Bank, Messages, News Flashes, Flashcards, Activity Dashboard).
+- ✅ **Duplicated-functionality audit ([PR #333](https://github.com/NesiciCoding/RubricMaker/pull/333))** — consolidated three high-confidence duplication clusters: criterion max-points/percentage math (copy-pasted ~15 times) into `gradeCalc.ts`, CEFR level-ordinal comparisons that bypassed the existing `cefrOrdinal.ts` onto `cefrLevelOrdinal()`, and export-path filename sanitization/HTML-comment stripping/points-range formatting into a new `src/utils/exportDataPrep.ts`.
+
+---
+
+## 🔭 Future Roadmap
+
+None of the phases below involve AI/LLM content generation — that remains explicitly out of scope for this project. Every proposed dependency is free/MIT with no paid tier or API key requirement, matching the project's existing posture (see Phase 26.3's evaluation of comment-extension packages for the precedent).
+
+From a fresh source-level audit (20 July 2026) grounded in what's actually missing or inconsistent in current code, not speculative feature ideas.
+
+### Phase 27: Speaking Skill Parity — proposed
+
+Every other skill got a matching pass at some point (16.2/16.3 gave Listening/Reading a practice/assessment split and CEFR feed-in, 21.4 gave Speaking the mode split, 22.3/22.4 gave Tests item-analysis and time-on-task) — but Speaking is still the one skill whose *graded* results never reach the CEFR pipeline, export, or statistics at all. Confirmed by tracing every caller of `getCefrStudentOverview()` (`src/utils/cefrStudentAggregator.ts`): all five call sites (`CefrOverviewPage.tsx`, `StudentCefrOverviewPage.tsx`, `StudentLearningPathPage.tsx`, `StudentPortalPage.tsx`, `StudentProfilePage.tsx`) pass `studentRubrics` only — `SpeakingSession` records are never included.
+
+#### 27.1: Feed Speaking Sessions into the CEFR Pipeline (large)
+- Graded speaking sessions already carry a rubric snapshot with `cefrTargetLevel`/`cefrSkill`, but a student's speaking score never appears in the CEFR cell grid, the achieved-level chart, or Learning Path recommendations — only Tests and Rubrics feed those today. Thread `speakingSessions` through `getCefrStudentOverview()` the same way `studentRubrics` already are, reusing the existing skill-override precedence pattern from 16.2/16.3.
+
+#### 27.2: Speaking Export & Statistics Coverage (medium)
+- `ExportPage.tsx` has no DOCX/PDF/CSV path for speaking scores or recordings, unlike Tests (`exportTestSummaryDocx`/`Pdf`) and Rubrics. `StatisticsPage.tsx` has no chart deriving from `speakingSessions` at all. Both are additive slices reusing the existing export/chart infrastructure once 27.1 makes speaking data aggregation-shaped.
+
+#### 27.3: Class-Wide Pronunciation Error Analysis (medium)
+- Tests have `ItemAnalysisPanel` showing discrimination/distractor patterns across all students; Speaking has the equivalent raw signal (`PronunciationMark[]` per session, tagged by `errorType` like `word_stress`/`th_sound`) but it's only ever read per-student, never aggregated. A class-wide "most common pronunciation error this term" panel is a direct extension of the existing item-analysis pattern — deterministic tag-counting, no AI/LLM.
+
+---
+
+### Phase 28: Quick Wins — Bug Fixes, Perf & Tech Debt — proposed
+
+Small, independent, mechanical slices — same shape as Phase 18.1 and Phase 22.
+
+#### 28.1: Fix Notification "Clear All" Not Persisting (small, bug)
+- `NotificationBell.tsx`'s `handleToggle()` resets `dismissedIds` to empty every time the bell panel opens, so "Clear all" only hides overdue-student rows until the panel is closed and reopened. There's no underlying read/dismissed state stored anywhere — needs a small persisted set, not just a local one.
+
+#### 28.2: Lazy-Load `docx-preview` (small, perf)
+- `AttachmentViewer.tsx` statically imports `renderAsync` from `docx-preview` (~972KB unpacked) at module scope, shipping it in the `GradeStudent`/`ComparativeGrading` page chunks on every load regardless of whether a student has any DOCX attachment. The same file already dynamically imports Mammoth for the same component — converting the `docx-preview` import to `await import('docx-preview')` is a direct application of a pattern already proven in this exact file.
+
+#### 28.3: Replace Manual Blob-Download Boilerplate with `file-saver` (small, tech debt)
+- The `new Blob → createObjectURL → <a>.click() → revokeObjectURL` sequence is hand-rolled 7 times (`ExportPage.tsx` ×3, `SettingsPage.tsx`, `StudentsPage.tsx` ×2, `RubricBuilder.tsx`) despite `file-saver`'s `saveAs()` already being a dependency used for exactly this purpose in `docxExport.ts`, `essayExport.ts`, `StatisticsPage.tsx`, and others. Same shape of finding as the Phase-333 duplication audit — a one-line swap at each site.
+
+---
+
+### Phase 29: Question Bank, Comment Bank & Export Reach — proposed
+
+"Expand before add" applied to features that got a pattern applied to their siblings but not to them.
+
+#### 29.1: Question Bank Export/Download (small)
+- The bank has full bulk import (`questionBankImport.ts`, Phase 25 follow-ups) but no symmetric export — a teacher can bring a JSON question-bank file in but can't produce one from their own bank to back up or hand to a colleague. `questionBankImport.ts` already defines the exact JSON shape needed; this is a mechanical `exportQuestionBankJson()` + download button.
+
+#### 29.2: Question Bank Items on the Marketplace (medium)
+- `MarketplacePage.tsx`'s `KIND_TABS` covers `rubric`/`test`/`deck` (24.4 added tests and decks) but not `QuestionBankItem` — including the section-bundle shape from Phase 25, which is already tagged, CEFR-leveled, and built to be reusable across tests, i.e. exactly what the marketplace expects.
+
+#### 29.3: Comment-Bank Usage Analytics (medium)
+- `CommentBankItem` has no usage counter or last-used timestamp, and inserting a comment during grading (`CommentBankModal` from `GradeStudent.tsx`) is never recorded. With 127 seed entries (Phase 21.5) plus school-shared additions, there's no signal on which comments are pulling their weight vs. dead entries worth pruning — a "most-used comments" view on `CommentBankPage.tsx` needs only a counter increment at insertion time.
+
+#### 29.4: PDF Export Honors Style Templates (medium)
+- Phase 19.1's style templates (font/size/color extracted from an uploaded blank `.docx`) apply to every DOCX export entry point via `buildDocxStyles()`, but `pdfExport.ts` never references `styleTemplate` at all — a school with branded DOCX exports gets an unbranded default the moment they export the same rubric or period report as PDF instead.
+
+#### 29.5: CSV Export for Test Results (medium)
+- `ExportPage.tsx`'s `handleCsvExport()` builds a full per-criterion gradebook CSV for rubrics via `papaparse`, but Tests only ever get a single-student DOCX/PDF summary (`exportTestSummaryPdf`/`Docx`) — there's no CSV path for test scores across a whole class, even though both the CSV-gradebook pattern and the per-test DOCX/PDF pair already exist to mirror.
+
+---
+
+### Phase 30: Notification Center — proposed
+
+#### 30.1: Real Notification History (medium-large)
+- `NotificationBell.tsx` aggregates exactly two hardcoded sources (overdue grading, unread messages) with no persisted read/dismissed state, no filter by type, and a hard 10-item cap with no way to see the rest. A dedicated notifications page (list, filter, mark-all-read that survives reload) is the natural next step once 28.1's persistence bug is fixed — same underlying state gap, larger surface.
+
+#### 30.2: Extend the Email Digest Beyond Moderation (small)
+- Phase 21.6 built real `pg_cron` digest infrastructure, but the nightly email only covers pending moderation disputes — the two things the in-app bell actually nudges a teacher about (overdue grading, unread student messages) have no digest option at all. Extending `scheduled-digest`'s payload to include both is additive infrastructure reuse, not a new subsystem.
+
+---
+
+### Phase 31: Accessibility Coverage Catch-Up — proposed
+
+`src/pages/__tests__/pages.a11y.test.tsx` covers 11 pages, all shipped before roughly Phase 16. Every feature page added since — Question Bank, Test Builder/Results, Flashcards, News Flashes, Speaking Sessions, Marketplace, Comment Bank — has never had an automated axe check, unlike the audit rigor the rest of the app holds itself to. Purely a test-coverage addition (mirrors Phase 13.1's coverage-raising work), no new UI: add each page to the existing `pages.a11y.test.tsx` harness and fix whatever axe flags.
 
 ---
 
@@ -396,17 +426,8 @@ Scoped out and not currently planned — each needs a second school, an external
 
 - **LTI 1.3 LMS integration** (Canvas, Blackboard, Moodle) — deferred from Phase 6; needs a live LMS sandbox to verify OAuth/launch flows. CSV-based roster import (Clever, OneRoster) already covers the common "get students into the app" need.
 - **Public/cross-tenant rubric marketplace** — deferred from Phase 6; shipped as school-scoped only. A cross-school marketplace would need a moderation queue, abuse controls, and report/flag tooling that don't exist yet, and isn't useful until there's a second school to share with.
-- **Native Magister SIS API integration** (bulk import + live sync) — CSV path already covers current production use; reserved for community contribution (see Known Issues below).
-- **Read-only public reporting API** — deferred from Phase 11.3, most recently tracked and re-deferred under Phase 19. Not multi-tenant per se, but blocked on the same "no second consumer to design the response shape against" condition: a single school in production means there's no concrete external dashboard to build the response shape for. If one appears, this needs a Supabase Edge Function reusing `gradeCalc.ts`-style aggregation (never raw tables), pre-anonymized server-side, gated by a per-school opt-in and a scoped inbound API key — no such opt-in/API-key pattern exists in the schema today.
-
----
-
-## 📌 Known Issues & Technical Debt
-| Issue | Impact | Owner | Priority |
-|-------|--------|-------|----------|
-| Native Magister SIS API integration (bulk import + live sync) not built — CSV path covers production use today | School IT can't fully automate roster sync | Reserved for community contribution | Low |
-| Multi-device e2e specs (`18-multi-device-sync.spec.ts`) require a local Supabase stack to verify outside CI; no Docker daemon in some dev sandboxes | Slower local iteration on sync code | — | Low |
-| Admin-dashboard e2e spec (`35-admin-dashboard.spec.ts`, Phase 13.2) written but unverified in this sandbox — needs an environment where a freshly-migrated local Supabase stack has correct table grants | Spec may need a follow-up fix once run for real | — | Low |
+- **Native Magister SIS API integration** (bulk import + live sync) — CSV path already covers current production use; reserved for community contribution.
+- **Read-only public reporting API** — deferred from Phase 11.3, most recently re-deferred under Phase 19. Not multi-tenant per se, but blocked on the same "no second consumer to design the response shape against" condition. If one appears, this needs a Supabase Edge Function reusing `gradeCalc.ts`-style aggregation (never raw tables), pre-anonymized server-side, gated by a per-school opt-in and a scoped inbound API key — no such opt-in/API-key pattern exists in the schema today.
 
 ---
 
@@ -415,9 +436,9 @@ Scoped out and not currently planned — each needs a second school, an external
 ### Testing Standards
 
 - **Unit tests:** Vitest — coverage thresholds raised in Phase 13.1: `lines`/`statements` 65%, `functions` 60%, `branches` 58% (`vite.config.ts`; see `npm run coverage`)
-- **E2E tests:** Playwright, including dedicated `mobile-chrome`, `supabase`, and `chromium-fake-media` (real audio recording, Phase 13.2) projects
+- **E2E tests:** Playwright, including dedicated `mobile-chrome`, `supabase`, and `chromium-fake-media` (real audio recording, Phase 13.2) projects; the `supabase` project runs in CI on every PR against a real migrated stack (`.github/workflows/ci.yml`'s `e2e-supabase` job)
 - **i18n:** Parity tests across EN, NL, FR, DE, ES locales — new locales must pass the same parity check and be checked against existing UI layout for overflow
-- **Accessibility:** axe-core in CI (WCAG 2.1 AA minimum; AAA contrast enforced via `contrastCheck.ts`)
+- **Accessibility:** axe-core in CI (WCAG 2.1 AA minimum; AAA contrast enforced via `contrastCheck.ts`) — coverage gap for post-Phase-16 pages tracked as Phase 31 above
 - **Performance:** Supabase-connected sync latency benchmarks for > 100 rubrics; Lighthouse audited against a production build (Phase 13.3) — re-run after any change to the landing page or its bundle
 - **Pre-commit/pre-push (Phase 13.5):** Husky + lint-staged — `eslint --fix` + `prettier --write` on staged files at commit time, whole-project `npm run typecheck` at push time. Don't bypass with `--no-verify`; if a hook fails, fix the underlying issue.
 
@@ -427,12 +448,6 @@ The project was repositioned in Phase 13/14's maintenance pass ([PR #249](https:
 
 ---
 
-*Last updated: 16 July 2026 (eighth pass) — the question bank bundles + auto-generate-test authoring convenience (see the unnumbered subsection under Phase 25) implemented and pushed to [PR #317](https://github.com/NesiciCoding/RubricMaker/pull/317), immediately after Phase 25.3 (Staircase Level-Ladder CAT) landed in the same PR: `QuestionBankItem.kind`/`cefrLevel`/`section` bundle fields, `TestSection.audioUrl`, a shared `cloneBankItemIntoTest()` clone path, and a new `GenerateTestModal.tsx` wizard that can seed 25.3's level-pool sections directly from bank criteria. Verified end-to-end in a live browser walkthrough (bundle save → bank UI rendering → generate-from-bank → pre-filled Test Builder) plus a full clean `vitest run`.
+*Last updated: 20 July 2026 (roadmap cleanup pass) — full re-audit against current source (`git log`, `gh pr list`, direct code checks) found that every item under the old "Future Roadmap" heading (Phases 19–26, including 21.6 which the wiki still listed as open) was already implemented and merged, along with three PRs never reflected in the roadmap at all: [#319](https://github.com/NesiciCoding/RubricMaker/pull/319) (Question Bank full editor/search/bulk actions, folded into Phase 25), and [#332](https://github.com/NesiciCoding/RubricMaker/pull/332)/[#333](https://github.com/NesiciCoding/RubricMaker/pull/333) (live-monitor realtime bug fix + e2e coverage expansion, duplicated-functionality audit — folded into "Platform Stability & Sync Hardening"). All of it moved into Completed Phases. The Known Issues & Technical Debt table was retired: its Magister row duplicated the Deferred Indefinitely entry, and both e2e-spec rows were confirmed resolved by PR #332 (both specs pass cleanly against a real Supabase stack; CI's `e2e-supabase` job now runs them on every PR). Phases 0–12 were condensed for length now that they're purely historical. A fresh code-level audit (not speculative) produced five new proposed phases (27–31): Speaking skill parity (the one skill that never got a CEFR/export/statistics pass the others did), a quick-wins bucket (a real notification-persistence bug, a lazy-loading gap matching a pattern already proven elsewhere in the same file, and duplicated blob-download code despite `file-saver` already being a dependency), Question/Comment Bank + export reach (extending patterns already shipped for sibling features), a real notification center building on 21.6's digest infrastructure, and an accessibility test-coverage catch-up for every page shipped since roughly Phase 16. No AI/LLM content generation and no paid dependencies in any of it, per longstanding project constraints.
 
-Earlier (seventh pass): Phase 25.3 (Staircase Level-Ladder CAT) implemented and pushed to PR #317, alongside the already-implemented 25.1/25.2: a new `placementEngine: 'mst' | 'staircase'` discriminator, `src/utils/placementStaircase.ts` (pure replay state machine reusing existing section-level CEFR tagging as level pools, seeded shuffling so repeat placements draw fresh items), an Engine select in the Test Builder, one-question-at-a-time adaptive presentation in `StudentTestPage.tsx`, and level-path results display in `TestResultsPage.tsx` — no changes needed to 25.2's CEFR-estimate pipeline, which already branches per engine. Verified via a live browser walkthrough (adaptive up-move and down-move both observed, path-aware scoring and provisional CEFR badge both confirmed) plus 2568/2568 unit tests. 25.4 stays an unscheduled long-term marker.*
-*Earlier (fifth pass): Phase 21 moved from proposed to in-progress: resolved the two open decisions from the fourth pass (21.2 ships in-app-only this phase, no cron; 21.5 adopts CEFR skill/level strings as its tagging convention and also expands the seed comment bank) and added a new **Phase 21.6** (`pg_cron` teacher-facing email-digest infrastructure) at the project owner's explicit request — scoped now, flagged "next up" rather than deferred, so the real scheduled-digest version isn't lost once 21.2's in-app fix ships. 21.4 also gained a scoping correction: `speakingSessions` don't feed `cefrStudentAggregator.ts` today, so there's no achieved-CEFR grid to shadow, simplifying that item to just the mode toggle.*
-*Earlier (fourth pass): [GH #280](https://github.com/NesiciCoding/RubricMaker/issues/280) confirmed fixed live and closed out; the repo-level CSP fix from the third pass was a real but separate improvement — the actual live bug was a `proxy_hide_header Upgrade;` line in this deployment's custom (non-repo) HestiaCP Nginx template, stripping the `Upgrade` response header Kong needs the browser to see to complete the websocket handshake. Also hardened the recurring `rm_student_rubrics` localStorage quota error ([GH #275](https://github.com/NesiciCoding/RubricMaker/issues/275) follow-up): a retry-without-audio fallback so grades/comments survive a quota hit, and the "storage full" toast now only fires while genuinely offline. Full details for both in "Platform Stability & Sync Hardening" above.
-Earlier (third pass): [GH #280](https://github.com/NesiciCoding/RubricMaker/issues/280) (realtime websocket) fixed in code: all 5 self-hosting deploy templates (`deploy/.htaccess`, `deploy/nginx-hestiacp.conf`, `deploy/apache-hestiacp.conf`, `deploy/apache-virtualmin.conf`, `deploy/nginx-virtualmin.conf`) now consistently carry a `supabase.example.com` placeholder in CSP `connect-src`, replacing both the silently-missing entries in three templates and the hardcoded real production domain in the other two.
-Earlier (second pass): Phase 21 expanded from 2 to 5 proposals, all still following "extend before add": 21.3 (News Flash read receipts — `news_flash_reads` is already collected and simply never surfaced to teachers), 21.4 (practice mode for Speaking Sessions — the one skill that didn't get 16.2/16.3's practice/assessment split), 21.5 (tag-matched comment-bank suggestions during grading, flagged lower-confidence pending a tagging-convention decision). Also swept the rest of the document for anything that no longer fit: two "see Phase 17 below" pointers were dead links (Phase 17 was skipped entirely) and now point at where those items actually landed (Phase 15.4, Phase 19.1/19.3); Phase 13.4 ("any" warnings) and 13.6 (CI/CD research) were left unchecked since they were written but are both confirmed done in current source, so Phase 13 is now marked complete; two anchor links added in the first pass were replaced with plain-text references since GitHub wiki heading slugs couldn't be verified from this sandbox.
-Earlier (first pass): Full-app audit (routing, functionality, open GitHub issues, known-issues table) completed: every route in `App.tsx`/`main.tsx` traced against the sidebar and both route-map docs, the sole open issue ([#280](https://github.com/NesiciCoding/RubricMaker/issues/280), realtime websocket failing) root-caused to a CSP `connect-src` inconsistency across the self-hosting deploy templates, and every "Known Issues" row re-verified against current source. Findings turned into two new proposed phases: **Phase 20** (expand existing — student portal visibility gaps, student-detail cross-linking, docs/nav consistency, small UX debt, landing the stale Phase 19 branch) and **Phase 21** (new). Also corrected a stale Phase 16.4 claim (two sync gaps described as still-open were confirmed already fixed in current source) and flagged that Phase 19 remains unmerged on `claude/phase-19-export-data-model-followups`.
-Earlier: Phase 19 (export, data-model & performance follow-ups) scoped into three independent slices and all three implemented: 19.1 (essay/period-report styling templates, new `docxStyleTemplate.ts` reading `word/styles.xml` via `jszip`), 19.2 (unified `exportPeriodReport`/`exportReportCard` on a shared `buildReportCardSections()` path, report cards gaining a feedback section in the process), and 19.3 (`RubricCriterion.collaborative` per-criterion group-grading scope, reworked `SAVE_STUDENT_RUBRIC` fan-out). Implemented on branch `claude/phase-19-export-data-model-followups`; not yet committed or PR'd, so this phase stays under "Future Roadmap" rather than "Completed Phases" until it lands. The fourth original Phase 19 item (read-only public reporting API) was moved to "Deferred Indefinitely" — its own trigger condition (a concrete external consumer) still hasn't appeared. Earlier restructure: Phases 15, 16, and 18 moved to "Completed Phases" — Phase 15 (data management & fidelity) via [#268](https://github.com/NesiciCoding/RubricMaker/pull/268)/[#269](https://github.com/NesiciCoding/RubricMaker/pull/269)/[#270](https://github.com/NesiciCoding/RubricMaker/pull/270); Phase 16 (extended practice & testing content) across four sub-items: 16.2+16.3 (listening/reading practice, [#273](https://github.com/NesiciCoding/RubricMaker/pull/273)), 16.1 (grammar practice, [#274](https://github.com/NesiciCoding/RubricMaker/pull/274)), and 16.4 (news flashes, [#278](https://github.com/NesiciCoding/RubricMaker/pull/278)); Phase 17 was skipped entirely; Phase 18 (performance improvements) via [#282](https://github.com/NesiciCoding/RubricMaker/pull/282) (18.1–18.3) and [#283](https://github.com/NesiciCoding/RubricMaker/pull/283) (18.4).*
+Earlier history (pre-cleanup) is preserved in this page's git history on the wiki repository.*
