@@ -420,6 +420,61 @@ Small, independent, mechanical slices — same shape as Phase 18.1 and Phase 22.
 
 ---
 
+## 🆕 New Capabilities (proposed, 20 Jul 2026)
+
+Phases 27–31 above all extend a pattern the app already ships somewhere else. The four phases below are different in kind: genuinely new capabilities that don't exist in any form today, verified by grep against the current codebase before proposing (two other candidates researched alongside these — read-aloud/TTS and per-student multiple-choice option shuffling — turned out to already be shipped, for essays and for question/matching-pair order respectively, so they were dropped rather than re-proposed as new). Each still builds on an existing domain and existing infrastructure rather than introducing an unrelated feature; none require an AI/LLM call or a paid dependency, matching the project's standing constraints.
+
+### Phase 32: Live Synchronous Quiz Mode — proposed
+
+Every test today is self-paced: a student opens a share link whenever they want and works through it alone, while the teacher watches asynchronously via `LiveMonitorPage.tsx`'s Realtime presence/answer stream (`useLiveSessionTelemetry.ts`, broadcast channels named `monitor:{kind}:{assignmentKey}`, recently hardened in [PR #332](https://github.com/NesiciCoding/RubricMaker/pull/332)). There is no teacher-paced, whole-class-simultaneous mode anywhere — confirmed by grep, no leaderboard, no lockstep question advance, no live response-distribution view exists.
+
+#### 32.1: Live Session Entity & Room Join (large)
+- New lightweight `LiveQuizSession` (session code, source `QuestionBankItem` set, current question index, status) — deliberately not a full `Test`/`StudentTest` record, since a live session is transient by nature. Students join via a short room code on their own device (same share-code/anonymous-auth pattern used for `get-test-assignment`), teacher advances one question at a time from a host view.
+- Reuses the exact Realtime channel/broadcast plumbing already proven in `LiveMonitorPage.tsx` — this is the one piece of real infrastructure reuse across all four new phases.
+
+#### 32.2: Live Response Distribution & Leaderboard (medium)
+- Between questions, the teacher's host view shows a live bar chart of how the class answered (correct/incorrect/per-option split) and a running leaderboard (speed-weighted scoring, deterministic — first-correct-answer bonus, no AI). Reuses `QuestionBankItem`'s existing CEFR/tag metadata to let a teacher assemble a session quickly from bank content already on hand.
+- **Risk to flag explicitly:** Realtime *broadcast* events aren't persisted DB rows, so a page refresh mid-session needs an explicit resync strategy (e.g. periodic state snapshot via `presence` or a lightweight persisted `current_question_index` the client re-reads on reconnect) — this needs deliberate design, not an afterthought.
+
+---
+
+### Phase 33: Paper Answer-Sheet Scanning — proposed
+
+`tesseract.js` is already a dependency used for full-page OCR-to-plain-text on essay/document attachments (`src/utils/textExtraction.ts`), but nothing in the app reads a photographed *paper* test back into structured answers — confirmed by grep, no bubble/OMR/answer-sheet concept exists anywhere. This is the one genuinely new capability among the four with a real accuracy caveat, so it's scoped conservatively.
+
+#### 33.1: Bubble-Sheet Multiple-Choice Scanning (large)
+- A teacher photographs a fixed-layout answer sheet for a multiple-choice `Test`; deterministic image processing (Canvas pixel-darkness thresholds at known bubble positions — classic OMR, not AI/ML) detects which option was marked per question, mapped onto the existing `TestQuestion`/`TestOption`/`StudentTest.answers` model.
+- Ships as **assisted entry, not silent auto-scoring**: every detected answer set renders in a manual-review/correction UI (extending `TestSubmissionImportModal.tsx`'s existing "insert a submission" pattern with a new "scan" tab alongside its current share-code-paste tab) before it's saved — phone-camera photos of paper are inherently noisy (lighting, skew, smudges), so a silent-auto-score path would be a correctness risk this phase deliberately avoids.
+
+#### 33.2: Handwritten Short-Answer Capture (stretch, large)
+- Deliberately sequenced after 33.1 and only once bubble-sheet detection is proven reliable in real classroom use: route a photographed short-answer region through the same `tesseract.js` OCR path already used for essay attachments, pre-filling (never auto-scoring) the short-answer field for teacher review. Handwriting OCR accuracy is materially lower than typed-text OCR — this stays a pre-fill convenience, not a scoring mechanism, consistent with 33.1's manual-review requirement.
+
+---
+
+### Phase 34: Deterministic Writing Analytics for Essays — proposed
+
+Extends the EFL feature backlog's "Writing Workshop Feedback Mode" — Phase 26 shipped its document-view/inline-comment half; this is the still-open statistics/trend half. Confirmed by grep: `wordCount` exists only as a display counter (`essayExport.ts`, `LiveDraftPanel.tsx`), no sentence-length variance, transition-word detection, readability scoring, or cross-task weakness trend exists anywhere in `src/utils/`.
+
+#### 34.1: Per-Essay Text Statistics Panel (medium)
+- Pure string/regex math, no AI: word and sentence counts, sentence-length variance, transition-word frequency (matched against a small static word list), and a Flesch-Kincaid-style readability score. Surfaced as a panel alongside `EssayEditor.tsx`'s existing view, visible to both teacher (grading) and student (self-review while drafting).
+
+#### 34.2: Cross-Essay Weak-Criterion Trend Aggregator (medium-large)
+- A new aggregator following the exact shape of `learningPathAggregator.ts`'s existing streak/threshold detection (deterministic, rule-based) — but scoped to a student's essay-linked `RubricCriterion` scores over time, surfacing "this student has scored low on [criterion] across N of their last M writing tasks" as a recurring-weakness flag. Natural home is alongside the existing Learning Path recommendations (Phase 16.1) and comment-bank tag-matching (Phase 21.5), reusing both patterns rather than building a fourth intervention-detection mechanism from scratch.
+
+---
+
+### Phase 35: Parent/Guardian Read-Only Portal — proposed
+
+The app's share-code architecture (`studentShareCode.ts`/`essayShareCode.ts`/`testShareCode.ts`, `/feedback/:code`, `/preview/:code`, anonymous-Supabase-auth edge functions like `get-test-assignment`) is real, reusable infrastructure — but there is no parent-facing surface, and `Student` has no guardian contact field at all (confirmed by grep across `src/types/index.ts`). This is a wholly new user-facing role, not an extension of the existing student portal.
+
+#### 35.1: Guardian Contact & Share-Code Route (medium)
+- `Student.guardianEmail`/`guardianName` (optional fields, back-compat), a new read-only `/parent/:code` route and matching share-code type/edge function generated the same way `studentShareCode.ts` generates a student's own code — teacher opts a student into a parent code from `StudentProfilePage.tsx`, same UX shape as generating an essay/test share link today.
+
+#### 35.2: Read-Only Progress Summary View (medium)
+- The `/parent/:code` page itself: recent grades, upcoming due dates (reusing 14.2/14.5's "My Work" Overdue/Planned/Completed aggregation), and a CEFR progress snapshot — assembled from data `reportCardAggregator.ts` and `activityDashboardAggregator.ts` already compute, not new aggregation logic. Read-only by design (no parent login, no reply channel) to keep scope additive and avoid opening a new messaging surface prematurely.
+
+---
+
 ## 🗂️ Deferred Indefinitely (Multi-Tenant Features)
 
 Scoped out and not currently planned — each needs a second school, an external integration partner, or a concrete external consumer to design against, none of which exist yet at a single-school deployment. Revisit if the app is ever adopted by more than one school, or a real consumer appears.
@@ -448,6 +503,8 @@ The project was repositioned in Phase 13/14's maintenance pass ([PR #249](https:
 
 ---
 
-*Last updated: 20 July 2026 (roadmap cleanup pass) — full re-audit against current source (`git log`, `gh pr list`, direct code checks) found that every item under the old "Future Roadmap" heading (Phases 19–26, including 21.6 which the wiki still listed as open) was already implemented and merged, along with three PRs never reflected in the roadmap at all: [#319](https://github.com/NesiciCoding/RubricMaker/pull/319) (Question Bank full editor/search/bulk actions, folded into Phase 25), and [#332](https://github.com/NesiciCoding/RubricMaker/pull/332)/[#333](https://github.com/NesiciCoding/RubricMaker/pull/333) (live-monitor realtime bug fix + e2e coverage expansion, duplicated-functionality audit — folded into "Platform Stability & Sync Hardening"). All of it moved into Completed Phases. The Known Issues & Technical Debt table was retired: its Magister row duplicated the Deferred Indefinitely entry, and both e2e-spec rows were confirmed resolved by PR #332 (both specs pass cleanly against a real Supabase stack; CI's `e2e-supabase` job now runs them on every PR). Phases 0–12 were condensed for length now that they're purely historical. A fresh code-level audit (not speculative) produced five new proposed phases (27–31): Speaking skill parity (the one skill that never got a CEFR/export/statistics pass the others did), a quick-wins bucket (a real notification-persistence bug, a lazy-loading gap matching a pattern already proven elsewhere in the same file, and duplicated blob-download code despite `file-saver` already being a dependency), Question/Comment Bank + export reach (extending patterns already shipped for sibling features), a real notification center building on 21.6's digest infrastructure, and an accessibility test-coverage catch-up for every page shipped since roughly Phase 16. No AI/LLM content generation and no paid dependencies in any of it, per longstanding project constraints.
+*Last updated: 20 July 2026 (net-new features pass) — added a "🆕 New Capabilities" section (Phases 32–35), scoped separately from Phases 27–31 because those extend an existing pattern while these introduce something the app can't do in any form today: a live teacher-paced synchronous quiz mode reusing the live-monitor Realtime plumbing, paper answer-sheet scanning via deterministic OMR/OCR with a mandatory manual-review step, deterministic per-essay writing statistics plus a cross-essay weak-criterion trend aggregator (closing out the EFL backlog's long-open "Writing Workshop Feedback Mode" stats half), and a read-only parent/guardian portal on the existing share-code architecture. Two other researched candidates — read-aloud/TTS and per-student multiple-choice option shuffling — turned out to already be shipped (for essays, and for question/matching-pair order respectively) and were dropped rather than re-proposed. Two more candidates (a seating-chart tool, a unit/curriculum planner) were researched and presented but not selected for this pass. All four new phases hold to the same constraints as the rest of the roadmap: no AI/LLM, no paid dependencies, offline-capable by design.
+
+Earlier (roadmap cleanup pass, same day): full re-audit against current source (`git log`, `gh pr list`, direct code checks) found that every item under the old "Future Roadmap" heading (Phases 19–26, including 21.6 which the wiki still listed as open) was already implemented and merged, along with three PRs never reflected in the roadmap at all: [#319](https://github.com/NesiciCoding/RubricMaker/pull/319) (Question Bank full editor/search/bulk actions, folded into Phase 25), and [#332](https://github.com/NesiciCoding/RubricMaker/pull/332)/[#333](https://github.com/NesiciCoding/RubricMaker/pull/333) (live-monitor realtime bug fix + e2e coverage expansion, duplicated-functionality audit — folded into "Platform Stability & Sync Hardening"). All of it moved into Completed Phases. The Known Issues & Technical Debt table was retired: its Magister row duplicated the Deferred Indefinitely entry, and both e2e-spec rows were confirmed resolved by PR #332 (both specs pass cleanly against a real Supabase stack; CI's `e2e-supabase` job now runs them on every PR). Phases 0–12 were condensed for length now that they're purely historical. A fresh code-level audit (not speculative) produced five new proposed phases (27–31): Speaking skill parity (the one skill that never got a CEFR/export/statistics pass the others did), a quick-wins bucket (a real notification-persistence bug, a lazy-loading gap matching a pattern already proven elsewhere in the same file, and duplicated blob-download code despite `file-saver` already being a dependency), Question/Comment Bank + export reach (extending patterns already shipped for sibling features), a real notification center building on 21.6's digest infrastructure, and an accessibility test-coverage catch-up for every page shipped since roughly Phase 16. No AI/LLM content generation and no paid dependencies in any of it, per longstanding project constraints.
 
 Earlier history (pre-cleanup) is preserved in this page's git history on the wiki repository.*
