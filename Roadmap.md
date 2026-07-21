@@ -316,6 +316,7 @@ Driving use case (project owner, 2026-07-13): quickly estimate incoming students
 - The "opponent" side of the Elo formula is a transient CEFR-level → Elo-anchor lookup (A1=600, A2=900, B1=1200, B2=1500, C1=1800, C2=2100 — recalibrated by the project owner post-launch) read fresh from `computeStaircaseState`'s current level each update, rather than a cross-session student rating — keeping this a refinement of *within-level* item ordering, as originally scoped, not a new subsystem.
 - `resolveNextStaircaseQuestion` (`src/utils/placementStaircase.ts`) keeps its existing seeded shuffle for determinism, then picks the unseen item whose rating is closest to the current level's anchor (a no-op vs. pre-25.4 behavior when all items share the default rating, so existing tests were unaffected). New `eloExpectedScore()`/`updateItemElo()` helpers (standard logistic Elo, K=24).
 - The rating update itself runs server-side only, in the `submit-test` edge function, immediately after its existing `levelPath` replay/validation — no new client write path. Best-effort: a failed update never fails an otherwise-successful submission. No teacher-facing UI to view or reset ratings.
+- Known limitation, tracked separately: the update is a full-document read-modify-write, so concurrent submissions to the same test can clobber each other's rating changes — see Phase 28.4.
 
 ---
 
@@ -385,6 +386,11 @@ Small, independent, mechanical slices — same shape as Phase 18.1 and Phase 22.
 
 #### 28.3: Replace Manual Blob-Download Boilerplate with `file-saver` (small, tech debt)
 - The `new Blob → createObjectURL → <a>.click() → revokeObjectURL` sequence is hand-rolled 7 times (`ExportPage.tsx` ×3, `SettingsPage.tsx`, `StudentsPage.tsx` ×2, `RubricBuilder.tsx`) despite `file-saver`'s `saveAs()` already being a dependency used for exactly this purpose in `docxExport.ts`, `essayExport.ts`, `StatisticsPage.tsx`, and others. Same shape of finding as the Phase-333 duplication audit — a one-line swap at each site.
+
+#### 28.4: Prevent Lost Elo Updates from Concurrent Submissions (medium, bug)
+- Flagged by CodeRabbit review on the 25.4 PR. `submit-test`'s Elo update (`supabase/functions/submit-test/index.ts`) reads the whole `tests.data` jsonb blob, recomputes `eloRating` for the questions the submission touched, and writes the whole blob back — a classic read-modify-write race. Two students submitting the same staircase placement test around the same time (the exact scenario 25.4 targets — a whole incoming class taking a placement test in one sitting) can have the second write silently discard the first submission's rating changes.
+- Consciously deferred rather than fixed inline: consequence is low (only the internal, non-authoritative `eloRating` self-calibration signal degrades a bit slower; grading, CEFR estimates, and the student's actual answers are untouched, since those live in a separate `student_tests` insert). Likelihood isn't negligible given the target use case, so worth fixing — just not as an urgent blocker.
+- Proposed fix: a scoped Postgres function doing an atomic per-question JSONB update (`jsonb_set` by matching `TestQuestion.id` within the `questions` array) instead of a full-document read-modify-write, avoiding the general-purpose optimistic-retry machinery a from-scratch concurrency fix would otherwise need.
 
 ---
 
