@@ -192,6 +192,67 @@ All exports are generated entirely in the browser and downloaded via `file-saver
 
 ---
 
+## Design System — "Option B" UI Conventions
+
+A design mockup ("RubricMaker Option B," Claude Design project, referenced from the
+future-roadmap phases below) proposed a page-content-level visual pass across most of
+the app. Research before adopting any of it found the mockup's foundational layer —
+colors, fonts, and the two-tier nav shell — **already shipped** (Phase 9.5's "Warm
+Scholar" re-skin and two-tier navigation redesign). What the mockup actually adds is a
+set of smaller, reusable content patterns. This section is the canonical reference for
+those patterns so each roadmap phase that touches them (27+ below) implements the same
+shape instead of re-deriving it per PR.
+
+- **Color tokens & fonts** — already shipped, no new decision. Tokens live in
+  `src/index.css` (`--bg`, `--bg-raised`, `--bg-elevated`, `--bg-card`, `--border`,
+  `--border-light`, `--text`/`--text-muted`/`--text-dim`, `--accent`/`--accent-hover`/
+  `--accent-fg`/`--accent-soft`, `--green`/`--yellow`/`--red`/`--purple`), toggled via
+  `data-theme` on `<html>`. Fonts (`Bricolage Grotesque` for display/headings via
+  `--font-display`, `Hanken Grotesk` for body via `--font`) are already loaded in
+  `index.html`.
+- **Two-tier nav shell** — already shipped, no new decision. `src/components/Layout/
+  Sidebar.tsx` (icon rail of top-level domains + a contextual sub-panel for the active
+  domain's pages) and `Topbar.tsx` (search, notifications, theme toggle) are the
+  canonical implementation.
+- **CEFR level colors** — canonical mapping is `CEFR_LEVEL_COLORS` in
+  `src/data/cefrDescriptors.ts`, consumed by the shared `CefrBadge` component
+  (`src/components/CEFR/CefrBadge.tsx`). The mockup ships its own close-but-not-
+  identical palette (e.g. its A1 is `#C77F3A` vs. the app's `#A0662E`) — **decision:
+  keep the existing app palette**; do not fork a second CEFR color source from the
+  mockup.
+- **Card/List segmented-toggle pattern** — a pill-shaped segmented control (two
+  options, active option gets `background: var(--accent)` + `color: var(--accent-fg)`,
+  inactive stays transparent with `color: var(--text-muted)`) for switching a page
+  between a card-grid view and a data-table view. Target pattern for any page that
+  needs both — see Phase 36 below for the first pages to adopt it (Rubrics, Tests).
+- **Stat-card-with-trend pattern** — icon chip (colored, in a rounded `--accent-soft`-
+  style tint) + a large number + a label, with a small trend badge underneath. Shipped
+  for the first time on `Dashboard.tsx` (rubrics/students/grades/needs-grading cards);
+  the trend badge shows a real "+N this week" count derived from existing timestamps
+  (`createdAt`/`updatedAt`/`gradedAt`) rather than a fabricated percentage, since the
+  app has no historical-snapshot mechanism to compute a true week-over-week delta.
+  Reuse this shape rather than inventing a new stat-card style on Statistics or
+  elsewhere.
+- **Criterion × level grading grid pattern** — the mockup's target shape for the
+  Grading page: a literal grid (criteria as rows, levels as columns, each cell
+  clickable to score) instead of the current stacked-card-per-criterion layout. This
+  is documented here as a spec ahead of Phase 40 being picked up, since it's the
+  highest-risk item in the backlog (the app's most complex page) and benefits from a
+  written target before any code changes.
+- **Focus-mode page pattern** — the shared shape behind the student portal's essay/
+  test/vocabulary-study experiences: an exit control, a saved-indicator or progress
+  badge, a time-remaining or count badge, and a sidebar carrying context (prompt text
+  + tips for essay writing, a flagged/unseen question palette + legend for tests, a
+  deck word-list for vocabulary study). Target spec for Phase 41 below.
+- **Filter chip vs. dropdown** — the mockup prefers pill/chip filters over `<select>`
+  dropdowns for cohort/class pickers. Noted as the target convention for new UI, but
+  **not** retroactively required on pages that already use a working `<select>`
+  (Statistics, CEFR Overview) unless a phase explicitly picks that up. The Students
+  roster's "keep per-class tabs vs. adopt chips + a combined roster" question is left
+  as an open decision for whoever picks up Phase 38, not resolved here.
+
+---
+
 ## Tech stack summary
 
 | Layer | Library | Version |

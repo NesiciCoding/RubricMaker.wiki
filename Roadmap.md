@@ -392,6 +392,9 @@ Small, independent, mechanical slices — same shape as Phase 18.1 and Phase 22.
 - Consciously deferred rather than fixed inline: consequence is low (only the internal, non-authoritative `eloRating` self-calibration signal degrades a bit slower; grading, CEFR estimates, and the student's actual answers are untouched, since those live in a separate `student_tests` insert). Likelihood isn't negligible given the target use case, so worth fixing — just not as an urgent blocker.
 - Proposed fix: a scoped Postgres function doing an atomic per-question JSONB update (`jsonb_set` by matching `TestQuestion.id` within the `questions` array) instead of a full-document read-modify-write, avoiding the general-purpose optimistic-retry machinery a from-scratch concurrency fix would otherwise need.
 
+#### 28.5: Moderation Reconcile as a Modal (small, UX)
+- From the "RubricMaker Option B" mockup audit (see Phase 36 below and the Design System page in Architecture.md): `ModerationQueuePage.tsx`'s `resolveReconcile()` action (calling `buildReconciledEntries`) currently applies directly from an expanded inline queue-item row — there's no confirmation/overlay step between clicking "resolve" and the reconciliation being applied. Converting this into an actual modal (confirm which side's score wins, preview the resulting entries) is a small, additive UX change — no new data model needed.
+
 ---
 
 ### Phase 29: Question Bank, Comment Bank & Export Reach — proposed
@@ -412,6 +415,9 @@ Small, independent, mechanical slices — same shape as Phase 18.1 and Phase 22.
 
 #### 29.5: CSV Export for Test Results (medium)
 - `ExportPage.tsx`'s `handleCsvExport()` builds a full per-criterion gradebook CSV for rubrics via `papaparse`, but Tests only ever get a single-student DOCX/PDF summary (`exportTestSummaryPdf`/`Docx`) — there's no CSV path for test scores across a whole class, even though both the CSV-gradebook pattern and the per-test DOCX/PDF pair already exist to mirror.
+
+#### 29.6: Comment Bank Visual Restructure (medium)
+- From the "RubricMaker Option B" mockup audit: `CommentBankPage.tsx`/`CommentBankManager.tsx` is single-column today — flat tag-chip filter buttons above one list, no left category sidebar. The mockup's shape is a left sidebar (icon + category name + count) replacing the flat chip row, plus a CEFR badge on each comment card. Sequenced as a sub-item of this phase rather than its own phase because it explicitly builds on 29.3's usage-counter work: once comments carry a usage count, the same restructure pass can surface it on the card face instead of adding it separately.
 
 ---
 
@@ -483,6 +489,137 @@ The app's share-code architecture (`studentShareCode.ts`/`essayShareCode.ts`/`te
 
 #### 35.2: Read-Only Progress Summary View (medium)
 - The `/parent/:code` page itself: recent grades, upcoming due dates (reusing 14.2/14.5's "My Work" Overdue/Planned/Completed aggregation), and a CEFR progress snapshot — assembled from data `reportCardAggregator.ts` and `activityDashboardAggregator.ts` already compute, not new aggregation logic. Read-only by design (no parent login, no reply channel) to keep scope additive and avoid opening a new messaging surface prematurely.
+
+---
+
+## 🎨 "Option B" Mockup Follow-Ups (proposed, 22 Jul 2026)
+
+A design mockup ("RubricMaker Option B") was audited page-by-page against current
+source. Its foundational layer — colors, fonts, two-tier nav — turned out to already
+be shipped (Phase 9.5); what's genuinely missing is page-content work, now written up
+as the Design System section in Architecture.md and split into the phases below by
+theme and risk, the same way Phases 27–35 are grouped rather than delivered as one
+lump. 28.5 and 29.6 above are two smaller mockup-driven items folded into their
+already-existing sibling phases instead of standing alone.
+
+### Phase 36: Rubrics & Tests — List/Card View Parity — proposed
+
+Both list pages are cards-only today; the mockup adds a Cards/List toggle to each,
+per the Card/List segmented-toggle pattern now documented in Architecture.md.
+
+#### 36.1: Rubrics Cards/List Toggle (small-medium)
+- `RubricList.tsx` has no data-table alternative to its card grid. Add the toggle;
+  the List view's columns can reuse the same badges the card view already computes
+  (students-graded, levels, CEFR) rather than switching to the mockup's own
+  scoring-mode/updated-date badge set, since the existing badges carry real
+  information already surfaced elsewhere in the app.
+
+#### 36.2: Tests Cards/List Toggle + Surfaced Results (small-medium)
+- `TestListPage.tsx` is cards-only, and submitted-count/average-score are already
+  computed but hidden behind an expandable per-card panel. Add the toggle, and
+  surface those two numbers on the card front (List view gets them as columns) —
+  no new aggregation, just exposing data that already exists.
+
+---
+
+### Phase 37: CEFR Overview & Statistics — Mockup Polish — proposed
+
+Both pages already match the mockup closely (confirmed by direct page audit); this
+phase is intentionally small.
+
+#### 37.1: CEFR Overview Summary Cards (small)
+- `CefrOverviewPage.tsx`'s class-wide matrix/legend already matches the mockup. Add
+  the 5 summary cards (skill name + level badge) above the matrix — the mockup's one
+  addition this page is missing.
+
+#### 37.2: Statistics Header Alignment (small, optional)
+- `StatisticsPage.tsx` already has the CSV/Print/segmented-tabs/picker structure the
+  mockup shows. Optional cosmetic-only cleanup: move the CSV button (currently
+  inline in the rubric-view controls row) next to Print in the header. Chip-style
+  pickers instead of the current `<select>` dropdowns are noted as the target
+  convention in Architecture.md but not required here — the dropdowns work fine.
+
+---
+
+### Phase 38: Students Roster Redesign — proposed
+
+**Open product decision, not resolved by this roadmap entry**: `StudentsPage.tsx`
+today navigates by a left-hand per-class tab list (one class visible at a time); the
+mockup shows a single combined roster filtered by cohort-chips instead. Whoever picks
+this phase up should confirm which navigation model to keep before starting 38.2 —
+the column/badge additions apply either way.
+
+#### 38.1: Roster Navigation Model Decision (decision, then small-medium)
+- Resolve chips-vs-tabs before implementing; this is a real UX trade-off (chips
+  suit a `Ctrl`-click multi-class view, tabs suit a single-class focus workflow the
+  app already has elsewhere), not a default-to-the-mockup call.
+
+#### 38.2: Roster Column/Badge Additions (small-medium, independent of 38.1)
+- Add avatar-initials circles, a CEFR·Writing badge column (reusing `CefrBadge`),
+  a trend arrow, and a last-active column to the existing table — none of this
+  depends on which navigation model 38.1 lands on.
+
+---
+
+*(Phase 39 is intentionally not used here — the two smaller mockup-driven items that
+would have filled it are folded into 28.5 and 29.6 above instead, as noted at the top
+of this section.)*
+
+### Phase 40: Grading Page Redesign — proposed (large, high-risk)
+
+`GradeStudent.tsx` is the app's most complex page and the mockup's biggest structural
+ask: a literal criterion×level grid (per the spec in Architecture.md) instead of the
+current stacked-card-per-criterion layout, a cleaner header (avatar, class/rubric/
+index, CEFR badge) replacing the current ~12-icon-button strip, and two side-by-side
+panels (fine-tune slider / comment with inline bank quick-insert chips) instead of the
+current single-column layout with a modal-based comment bank (`CommentBankModal`).
+
+**Flagged explicitly, matching the risk-flag convention used in 32.2**: this page is
+where grading correctness lives — sub-item scoring, overrides, audio comments, co-
+grading/anchor-comparison, not-handed-in state. A restructure needs its own dedicated
+planning pass (probably its own design spike before code) rather than being scoped
+as a normal-sized phase item, given how much existing behavior sits on the current
+layout.
+
+---
+
+### Phase 41: Student Portal Navigation & Focus-Mode Redesign — proposed (large)
+
+The student portal (`StudentPortalPage.tsx`) is currently one scroll-jump page, not
+the mockup's Home/Assignments/Feedback/Progress tab bar; essay writing and test-
+taking are separate top-level routes (`StudentEssayPage.tsx` at `/essay/:code`,
+`StudentTestPage.tsx` at `/test/:code`) reached via share-links, not portal tabs.
+
+#### 41.1: Portal Header & Tab Bar (medium-large)
+- Add app logo, theme toggle, and student avatar to the portal header (currently
+  text-only name/class, no avatar image, no theme toggle). Convert the scroll-jump
+  section nav into a real Home/Assignments/Feedback/Progress tab bar.
+- **Risk flagged explicitly**: confirm this doesn't break the existing share-link
+  deep-links straight into `/essay/:code` and `/test/:code` before changing the
+  portal's IA — those routes are reached from outside the portal shell entirely
+  today and must keep working exactly as they do.
+
+#### 41.2: Focus-Mode Restyle (medium-large)
+- Per the Focus-mode page pattern in Architecture.md: add an exit control and a
+  saved-indicator badge to `EssayEditor`'s header (currently a plain text line, no
+  exit button); add a prompt+meta+"Tip" sidebar (currently a plain banner above the
+  editor). Add a flagged/unseen question palette with a legend to the test-taking
+  UI (currently a bottom `QuestionTimeline` bar with answered/unanswered states
+  only, no flag state). Make vocabulary study (`StudentFlashcardStudyPage.tsx` /
+  `FlashcardStudySession.tsx`) full-screen with a progress bar (currently a text
+  count) and add phonetic/part-of-speech fields plus a right-sidebar deck word list.
+
+---
+
+### Phase 42: Vocabulary Insights Consolidation — proposed (medium)
+
+Cross-deck teacher analytics is currently scattered rather than absent:
+`VocabularyDashboardPage.tsx` covers essay-derived CEFR word-level profiles (not
+flashcard performance), and per-deck student progress (`FlashcardInsightsPanel`,
+`computeDeckInsights`) lives inline in `FlashcardDeckPage.tsx` as a per-deck-only
+roster list. Consolidate into one cross-deck view so a teacher can see flashcard
+performance trends across all their decks in one place, reusing both existing
+computations rather than building a third aggregation path.
 
 ---
 
