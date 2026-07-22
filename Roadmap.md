@@ -359,18 +359,18 @@ None of the phases below involve AI/LLM content generation — that remains expl
 
 From a fresh source-level audit (20 July 2026) grounded in what's actually missing or inconsistent in current code, not speculative feature ideas.
 
-### Phase 27: Speaking Skill Parity — proposed
+### Phase 27: Improved Placement Test Generator
+#### 27.1: Placement Test Generator
+- At the moment the Placement Test Generator follows the same pattern as regular tests, which leads to a lot of handwork still for the teacher. The test should be generated on the go, based on the performance of the student(s). Going up or down levels based on their answering and proficiency.
+- The configuration screen for the placement test generator should include a range of CEFR levels and skills to include in the test, and a minimum and maximum number of questions. Based on that, it should select a starter section (also able to be pre-selected by the teacher). After that, the student can start taking the placement text and new sections and questions are pulled from the question bank to identify the students level as best it can (using both staircase placement and the ELO-system
+- This should be done using rule based determination (which should be doable with the data available
 
-Every other skill got a matching pass at some point (16.2/16.3 gave Listening/Reading a practice/assessment split and CEFR feed-in, 21.4 gave Speaking the mode split, 22.3/22.4 gave Tests item-analysis and time-on-task) — but Speaking is still the one skill whose *graded* results never reach the CEFR pipeline, export, or statistics at all. Confirmed by tracing every caller of `getCefrStudentOverview()` (`src/utils/cefrStudentAggregator.ts`): all five call sites (`CefrOverviewPage.tsx`, `StudentCefrOverviewPage.tsx`, `StudentLearningPathPage.tsx`, `StudentPortalPage.tsx`, `StudentProfilePage.tsx`) pass `studentRubrics` only — `SpeakingSession` records are never included.
+#### 27.2: Teacher Guided Adjustments
+- During the test, a teacher should be able to adapt the level a student is working on on the fly => up or down a level at a maximum
+- This should be avaliable from the live test moderation view
 
-#### 27.1: Feed Speaking Sessions into the CEFR Pipeline (large)
-- Graded speaking sessions already carry a rubric snapshot with `cefrTargetLevel`/`cefrSkill`, but a student's speaking score never appears in the CEFR cell grid, the achieved-level chart, or Learning Path recommendations — only Tests and Rubrics feed those today. Thread `speakingSessions` through `getCefrStudentOverview()` the same way `studentRubrics` already are, reusing the existing skill-override precedence pattern from 16.2/16.3.
-
-#### 27.2: Speaking Export & Statistics Coverage (medium)
-- `ExportPage.tsx` has no DOCX/PDF/CSV path for speaking scores or recordings, unlike Tests (`exportTestSummaryDocx`/`Pdf`) and Rubrics. `StatisticsPage.tsx` has no chart deriving from `speakingSessions` at all. Both are additive slices reusing the existing export/chart infrastructure once 27.1 makes speaking data aggregation-shaped.
-
-#### 27.3: Class-Wide Pronunciation Error Analysis (medium)
-- Tests have `ItemAnalysisPanel` showing discrimination/distractor patterns across all students; Speaking has the equivalent raw signal (`PronunciationMark[]` per session, tagged by `errorType` like `word_stress`/`th_sound`) but it's only ever read per-student, never aggregated. A class-wide "most common pronunciation error this term" panel is a direct extension of the existing item-analysis pattern — deterministic tag-counting, no AI/LLM.
+#### 27.3: Live Statistics
+- Teacher should be able to see a live-overview of each students ELO-score, with its connected CEFR level as well.
 
 ---
 
