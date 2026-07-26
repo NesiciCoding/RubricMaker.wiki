@@ -359,41 +359,38 @@ None of the phases below involve AI/LLM content generation — that remains expl
 
 From a fresh source-level audit (20 July 2026) grounded in what's actually missing or inconsistent in current code, not speculative feature ideas.
 
-### Phase 27: Improved Placement Test Generator
-#### 27.1: Placement Test Generator
-- At the moment the Placement Test Generator follows the same pattern as regular tests, which leads to a lot of handwork still for the teacher. The test should be generated on the go, based on the performance of the student(s). Going up or down levels based on their answering and proficiency.
-- The configuration screen for the placement test generator should include a range of CEFR levels and skills to include in the test, and a minimum and maximum number of questions. Based on that, it should select a starter section (also able to be pre-selected by the teacher). After that, the student can start taking the placement text and new sections and questions are pulled from the question bank to identify the students level as best it can (using both staircase placement and the ELO-system
-- This should be done using rule based determination (which should be doable with the data available
+### Phase 27: Improved Placement Test Generator — complete ([PR #343](https://github.com/NesiciCoding/RubricMaker/pull/343))
+#### 27.1: Placement Test Generator ✅
+- Shipped as a new `placementEngine: 'generator'` mode on a placement test, alongside the existing `'mst'`/`'staircase'` engines. The teacher configures a CEFR range, skills, and a min/max question count (with an optional preselected starter section); the server-authoritative `next-placement-question` edge function then pulls questions live from the question bank, scoring the previous answer and moving the level up/down staircase-style with a per-item Elo self-calibration signal, on each call.
+- All run state (level/Elo trace, asked-item ids) lives in the new `placement_sessions` table (migration 063), written only by the service-role edge function or the scoped `set_placement_override()` RPC — students never get direct table access.
+- Rule-based determination throughout, as scoped — no AI/LLM involved.
 
-#### 27.2: Teacher Guided Adjustments
-- During the test, a teacher should be able to adapt the level a student is working on on the fly => up or down a level at a maximum
-- This should be avaliable from the live test moderation view
+#### 27.2: Teacher Guided Adjustments ✅
+- A one-shot "nudge the level up/down" control is available from the Live Monitor page (`LiveMonitorPage.tsx`'s `sendLevelOverride()`) for any student currently on a generator-engine placement run, persisted via the owner-scoped `set_placement_override()` RPC and consumed by that student's next `next-placement-question` call.
 
-#### 27.3: Live Statistics
-- Teacher should be able to see a live-overview of each students ELO-score, with its connected CEFR level as well.
+#### 27.3: Live Statistics ✅
+- New `PlacementLevelPanel.tsx` component on the Live Monitor view shows each student's live level and an Elo-rating tooltip for a generator-engine run, sourced from the same `placement_sessions` state 27.1 introduced.
 
 ---
 
-### Phase 28: Quick Wins — Bug Fixes, Perf & Tech Debt — proposed
+### Phase 28: Quick Wins — Bug Fixes, Perf & Tech Debt — complete ([PR #344](https://github.com/NesiciCoding/RubricMaker/pull/344))
 
 Small, independent, mechanical slices — same shape as Phase 18.1 and Phase 22.
 
-#### 28.1: Fix Notification "Clear All" Not Persisting (small, bug)
-- `NotificationBell.tsx`'s `handleToggle()` resets `dismissedIds` to empty every time the bell panel opens, so "Clear all" only hides overdue-student rows until the panel is closed and reopened. There's no underlying read/dismissed state stored anywhere — needs a small persisted set, not just a local one.
+#### 28.1: Fix Notification "Clear All" Not Persisting (small, bug) ✅
+- `NotificationBell.tsx` now persists dismissals to `localStorage`, keyed per-student to that student's `lastGradedAt` rather than a bare id — a dismissal survives the bell panel being closed and reopened, but automatically clears once the student is graded again and later goes overdue again (so it can't permanently silence a future, unrelated overdue instance).
 
-#### 28.2: Lazy-Load `docx-preview` (small, perf)
-- `AttachmentViewer.tsx` statically imports `renderAsync` from `docx-preview` (~972KB unpacked) at module scope, shipping it in the `GradeStudent`/`ComparativeGrading` page chunks on every load regardless of whether a student has any DOCX attachment. The same file already dynamically imports Mammoth for the same component — converting the `docx-preview` import to `await import('docx-preview')` is a direct application of a pattern already proven in this exact file.
+#### 28.2: Lazy-Load `docx-preview` (small, perf) ✅
+- `AttachmentViewer.tsx`'s `renderAsync` import from `docx-preview` (~972KB unpacked) is now `await import('docx-preview')` inside `loadDocx()`, mirroring the existing Mammoth dynamic-import pattern already in the same file — out of the `GradeStudent`/`ComparativeGrading` page chunks unless a DOCX is actually viewed.
 
-#### 28.3: Replace Manual Blob-Download Boilerplate with `file-saver` (small, tech debt)
-- The `new Blob → createObjectURL → <a>.click() → revokeObjectURL` sequence is hand-rolled 7 times (`ExportPage.tsx` ×3, `SettingsPage.tsx`, `StudentsPage.tsx` ×2, `RubricBuilder.tsx`) despite `file-saver`'s `saveAs()` already being a dependency used for exactly this purpose in `docxExport.ts`, `essayExport.ts`, `StatisticsPage.tsx`, and others. Same shape of finding as the Phase-333 duplication audit — a one-line swap at each site.
+#### 28.3: Replace Manual Blob-Download Boilerplate with `file-saver` (small, tech debt) ✅
+- All 7 hand-rolled `new Blob → createObjectURL → <a>.click() → revokeObjectURL` sites (`ExportPage.tsx` ×3, `SettingsPage.tsx`, `StudentsPage.tsx` ×2, `RubricBuilder.tsx`) now use `file-saver`'s `saveAs()`, matching `docxExport.ts`/`essayExport.ts`/`StatisticsPage.tsx`'s existing usage.
 
-#### 28.4: Prevent Lost Elo Updates from Concurrent Submissions (medium, bug)
-- Flagged by CodeRabbit review on the 25.4 PR. `submit-test`'s Elo update (`supabase/functions/submit-test/index.ts`) reads the whole `tests.data` jsonb blob, recomputes `eloRating` for the questions the submission touched, and writes the whole blob back — a classic read-modify-write race. Two students submitting the same staircase placement test around the same time (the exact scenario 25.4 targets — a whole incoming class taking a placement test in one sitting) can have the second write silently discard the first submission's rating changes.
-- Consciously deferred rather than fixed inline: consequence is low (only the internal, non-authoritative `eloRating` self-calibration signal degrades a bit slower; grading, CEFR estimates, and the student's actual answers are untouched, since those live in a separate `student_tests` insert). Likelihood isn't negligible given the target use case, so worth fixing — just not as an urgent blocker.
-- Proposed fix: a scoped Postgres function doing an atomic per-question JSONB update (`jsonb_set` by matching `TestQuestion.id` within the `questions` array) instead of a full-document read-modify-write, avoiding the general-purpose optimistic-retry machinery a from-scratch concurrency fix would otherwise need.
+#### 28.4: Prevent Lost Elo Updates from Concurrent Submissions (medium, bug) ✅
+- Flagged by CodeRabbit review on the 25.4 PR. Fixed with a new `update_test_question_elo()` Postgres RPC (migration 064, `SECURITY DEFINER`, `service_role`-only) that does the per-question `jsonb_set` update inside a single atomic `UPDATE` statement, so Postgres' own row lock serializes concurrent calls instead of two client-side read-modify-write cycles racing off the same snapshot. `submit-test` now calls this RPC instead of reading/mutating/writing the whole `tests.data` blob in JS. Verified directly against a local Postgres instance (matched update, unmatched questionId no-ops, missing test raises) and that `EXECUTE` is granted to `service_role` only.
 
-#### 28.5: Moderation Reconcile as a Modal (small, UX)
-- From the "RubricMaker Option B" mockup audit (see Phase 36 below and the Design System page in Architecture.md): `ModerationQueuePage.tsx`'s `resolveReconcile()` action (calling `buildReconciledEntries`) currently applies directly from an expanded inline queue-item row — there's no confirmation/overlay step between clicking "resolve" and the reconciliation being applied. Converting this into an actual modal (confirm which side's score wins, preview the resulting entries) is a small, additive UX change — no new data model needed.
+#### 28.5: Moderation Reconcile as a Modal (small, UX) ✅
+- `ModerationQueuePage.tsx`'s "Reconcile (average)" action now opens a new `ReconcileModal.tsx` (built on the shared `Modal` component, same shape as `RubricVersionDiffModal.tsx`) previewing the per-criterion averaged score before applying, instead of resolving directly on click. `resolveReconcile()` itself (still calling `buildReconciledEntries`) only runs on explicit confirm.
 
 ---
 
