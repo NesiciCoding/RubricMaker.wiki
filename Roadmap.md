@@ -435,36 +435,37 @@ Scoped up from the original proposal after review: a third notification type (mo
 
 ---
 
-### Phase 31: Accessibility Coverage Catch-Up — proposed
+### Phase 31: Accessibility Coverage Catch-Up — complete (in branch `claude/roadmap-phase-29-31-82a1a3`, pending PR)
 
-`src/pages/__tests__/pages.a11y.test.tsx` covers 12 entries as of Phase 30 — 8 pages (`LandingPage`, `NotFoundPage`, `CefrOverviewPage`, `StudentProfilePage`, `RubricBuilder`, `GradeStudent`, `ComparativeGrading`, `NotificationsPage`) plus 4 components (`Sidebar`, `NotificationBell`, `EssayAssignmentModal`, `BloomsPyramidChart`) — still overwhelmingly pages shipped before roughly Phase 16. A source audit (31 Jul 2026) found **39** page components in `src/pages/` with no automated axe check at all — not just the handful the original proposal named (Question Bank, Test Builder/Results, Flashcards, News Flashes, Speaking Sessions, Marketplace, Comment Bank) but the entire teacher navigation surface, the admin/settings/moderation cluster, and — highest-value, since students are the group most likely to rely on assistive technology — the whole student portal.
+As of Phase 30 only 8 pages plus 4 components had an automated axe check — overwhelmingly pages shipped before roughly Phase 16. A source audit (31 Jul 2026) found **39** uncovered page components: not just the handful the original proposal named, but the entire teacher navigation surface, the admin/settings/moderation cluster, and the whole student portal. Scope decided during planning: **comprehensive** — every uncovered page. Purely a test-coverage addition (mirrors Phase 13.1), no new UI beyond the small a11y fixes each page's audit surfaced.
 
-Scope decided during planning: **comprehensive** — every uncovered page gets an axe check, including student-facing routes, not just the originally-named teacher pages. Purely a test-coverage addition (mirrors Phase 13.1's coverage-raising work), no new UI: add each page to the existing `pages.a11y.test.tsx` harness under `axeOptions` (`color-contrast` and `region` stay disabled — jsdom has no rendering engine and pages render outside the app-shell landmark; contrast is already enforced separately via `contrastCheck.ts` in CI).
+**Outcome:** all 39 pages now have an axe test. **36 are covered and passing; 3 are deferred to 31.8** (a jsdom render/OOM limitation, not an a11y defect — see below). Real violations found along the way were fixed inline per the fix-small-defer-large policy. `color-contrast` and `region` stay disabled in `axeOptions` (jsdom has no rendering engine; pages render outside the app-shell landmark — contrast is enforced separately via `contrastCheck.ts` in CI).
 
-**Violation-handling policy (decided during planning):** fix trivial axe flags inline within this phase (missing form labels, button/link names, ARIA roles, heading order, `aria-expanded` state) — the same class of fix the existing 12 entries already encode. If a page surfaces a **non-trivial structural** violation that needs a real markup/component redesign, do **not** absorb it here: land the page's test as a documented skip/todo and log the fix as its own follow-up sub-item (`31.x`) or a dedicated phase, so Phase 31 stays a bounded coverage addition rather than turning into an open-ended redesign. Each sub-item below is one PR-sized batch grouped by domain (and by shared test-harness mock setup — several pages need non-trivial mocking of Realtime, media, or share-code data before they render in jsdom).
+**Test-harness note:** rendering ~47 full pages in one jsdom worker exhausts the worker heap, so the suite is split across three files — `pages.a11y.test.tsx` (the original 12 + teacher pages, 31.1–31.5), `pages.admin.a11y.test.tsx` (31.6), and `pages.student.a11y.test.tsx` (31.7). Vitest isolates memory per file, so the split keeps every suite green. Full run: 2793 passing, 3 skipped.
 
-#### 31.1: Assessment authoring & results (teacher)
-- `QuestionBankPage`, `TestBuilderPage`, `TestListPage`, `TestResultsPage` — the test/question-bank surface that grew across Phases 22–29 and never got an axe pass. `TestBuilderPage` (rich TipTap authoring) and `TestResultsPage` (per-student/per-class result tables) are the highest-risk for real label/table-header flags.
+#### 31.1: Assessment authoring & results (teacher) ✅
+- `QuestionBankPage`, `TestBuilderPage`, `TestListPage`, `TestResultsPage` all axe-clean. `TestResultsPage` is seeded with a real graded submission so its per-question tables are genuinely audited (guarded against the not-found fallback).
 
-#### 31.2: Flashcards & vocabulary (teacher)
-- `FlashcardsPage`, `FlashcardDeckPage`, `VocabularyDashboardPage`.
+#### 31.2: Flashcards & vocabulary (teacher) ✅
+- `FlashcardsPage`, `FlashcardDeckPage`, `VocabularyDashboardPage`. **Fix:** `FlashcardsPage` deck cards were a `<div role="button">` wrapping real edit/delete `<button>`s (`nested-interactive`); refactored to a stretched-link overlay (a sibling overlay button navigates; action buttons sit above it via z-index), verified in-browser (whole-card click + action buttons both work).
 
-#### 31.3: Essays, peer review & comment/marketplace/news surfaces
-- `EssayListPage`, `EssayBuilderPage`, `PeerReviewAnalyticsPage`, `CommentBankPage` (restructured in 29.6 — validate the new sidebar's landmark/list semantics), `MarketplacePage` (gained the `questionBankItem` kind in 29.2), `NewsFlashesPage`.
+#### 31.3: Essays, peer review, comment/marketplace/news ✅
+- `EssayListPage`, `EssayBuilderPage`, `PeerReviewAnalyticsPage`, `CommentBankPage`, `MarketplacePage`, `NewsFlashesPage`. **Fix:** `EssayBuilderPage` was the last page using the unassociated `form-label` pattern — the prompt textarea, word-count/time number inputs and deadline input had `label` violations and the rubric-connector `<select>` had no accessible name; associated each via `htmlFor`/`id` and gave the select an `aria-label`.
 
-#### 31.4: Speaking, CEFR & live monitoring
-- `SpeakingSession` (needs `MediaRecorder`/getUserMedia mocking), `StudentCefrOverviewPage`, `LiveMonitorPage` (needs Realtime channel mocking — reuse the harness pattern from the live-monitor unit tests).
+#### 31.4: Speaking, CEFR & live monitoring ✅
+- `SpeakingSession`, `StudentCefrOverviewPage`, `LiveMonitorPage` (renders without a live Realtime connection under the mock). **Fix:** `SpeakingSession`'s timer-duration number input and overall-comment textarea had unassociated labels; associated via `htmlFor`/`id`.
 
-#### 31.5: Core teacher navigation & data pages
-- `Dashboard`, `ActivityDashboardPage`, `RubricList`, `StudentsPage`, `StatisticsPage`, `ExportPage`, `AttachmentsPage`.
+#### 31.5: Core teacher navigation & data pages ✅
+- `Dashboard`, `ActivityDashboardPage`, `RubricList`, `StudentsPage`, `ExportPage`, `AttachmentsPage` covered. Notably **Dashboard's and RubricList's `role="button"` cards do NOT nest interactives** — the card-nesting pattern flagged as possibly pervasive turned out to be unique to `FlashcardsPage`. **Fixes:** `RubricList`'s per-rubric speaking-session `<select>` (`select-name` → `aria-label`); `StudentsPage`'s icon-only add-class button (`button-name` → new `studentsPage.add_class` key, all 5 locales); `AttachmentsPage`'s filter selects (`htmlFor`/`id` + `aria-label`). `StatisticsPage` → **deferred to 31.8** (jsdom OOM).
 
-#### 31.6: Admin, settings & operational pages
-- `AdminPage`, `SettingsPage`, `ModerationQueuePage`, `MessagesPage`, `OnboardingPage`, `DocsPage`, `PrivacyPage`.
+#### 31.6: Admin, settings & operational pages ✅
+- `AdminPage`, `SettingsPage`, `MessagesPage`, `OnboardingPage`, `DocsPage`, `PrivacyPage` covered. **Fix:** `SettingsPage` section tabs were `<button aria-selected>` with no role (`aria-allowed-attr`); added `role="tablist"`/`role="tab"` (matching the `StudentProfilePage` tab pattern) and updated the tests that located those tabs by button role. `ModerationQueuePage` → **deferred to 31.8** (jsdom OOM).
 
-#### 31.7: Student portal (all student-facing routes)
-- `StudentPortalPage`, `StudentTestPage`, `StudentEssayPage`, `StudentFeedbackPage`, `StudentFlashcardStudyPage`, `StudentLearningPathPage`, `SelfAssessPage`, `PeerReviewView`, `RubricPreviewPage`. Several use the anonymous-auth/share-code entry path, so the test harness needs share-code/session data mocked before these render. Prioritized as the highest-value batch: the student portal is the part of the app most likely to be used by someone depending on a screen reader or keyboard-only navigation.
+#### 31.7: Student portal (all student-facing routes) ✅
+- `StudentPortalPage`, `SelfAssessPage`, `StudentLearningPathPage`, `StudentFlashcardStudyPage`, and the share-code entry pages (`StudentFeedbackPage`, `RubricPreviewPage`, `StudentTestPage`, `StudentEssayPage`) covered. **Fixes:** `StudentPortalPage` section-title sub-components used `<h4>`/`<h3>` directly under the page `<h1>` (`heading-order`) → retagged to `<h2>` (inline font-size keeps the visual size); its message-context `<select>` gained an `aria-label`; the first-visit Joyride tour is suppressed in the test so axe audits the real page, not the tour tooltip. `StudentFlashcardStudyPage`'s deck-not-found `<h3>` under the page `<h1>` → `<h2>`. `PeerReviewView` → **deferred to 31.8** (jsdom OOM).
 
-Any structural fix deferred per the policy above will be appended here as a `31.8+` follow-up (or split into its own phase) once implementation surfaces it — the count and nature of real violations isn't knowable until each page is actually run through axe.
+#### 31.8: Deferred — three pages OOM the jsdom test worker (follow-up)
+- `StatisticsPage`, `ModerationQueuePage`, and `PeerReviewView` each exhaust the jsdom worker's heap on mount — an unbounded render/compute loop that only manifests in the zero-layout jsdom environment (a recharts `ResponsiveContainer` stub did not resolve it), **not** an accessibility defect. Their axe tests are written but `it.skip`-ped with a documented reason. This follow-up is to make each renderable in the test environment (isolate the offending chart/aggregation, or run under a real layout engine) and unskip them. Until then these three pages are the only feature pages still without an automated axe check.
 
 ---
 
@@ -672,7 +673,7 @@ Scoped out and not currently planned — each needs a second school, an external
 - **Unit tests:** Vitest — coverage thresholds raised in Phase 13.1: `lines`/`statements` 65%, `functions` 60%, `branches` 58% (`vite.config.ts`; see `npm run coverage`)
 - **E2E tests:** Playwright, including dedicated `mobile-chrome`, `supabase`, and `chromium-fake-media` (real audio recording, Phase 13.2) projects; the `supabase` project runs in CI on every PR against a real migrated stack (`.github/workflows/ci.yml`'s `e2e-supabase` job)
 - **i18n:** Parity tests across EN, NL, FR, DE, ES locales — new locales must pass the same parity check and be checked against existing UI layout for overflow
-- **Accessibility:** axe-core in CI (WCAG 2.1 AA minimum; AAA contrast enforced via `contrastCheck.ts`) — coverage gap for post-Phase-16 pages tracked as Phase 31 above
+- **Accessibility:** axe-core in CI (WCAG 2.1 AA minimum; AAA contrast enforced via `contrastCheck.ts`). Per-page axe coverage was extended to 36 of the 39 previously-uncovered pages in Phase 31 (split across `pages.a11y.test.tsx`, `pages.admin.a11y.test.tsx`, `pages.student.a11y.test.tsx`); the last 3 pages that OOM the jsdom worker are tracked as Phase 31.8 above.
 - **Performance:** Supabase-connected sync latency benchmarks for > 100 rubrics; Lighthouse audited against a production build (Phase 13.3) — re-run after any change to the landing page or its bundle
 - **Pre-commit/pre-push (Phase 13.5):** Husky + lint-staged — `eslint --fix` + `prettier --write` on staged files at commit time, whole-project `npm run typecheck` at push time. Don't bypass with `--no-verify`; if a hook fails, fix the underlying issue.
 
@@ -682,7 +683,7 @@ The project was repositioned in Phase 13/14's maintenance pass ([PR #249](https:
 
 ---
 
-*Last updated: 31 July 2026 — Phase 29 (Question Bank, Comment Bank & Export Reach) marked complete: all six "expand before add" items shipped as [PR #345](https://github.com/NesiciCoding/RubricMaker/pull/345) (question-bank JSON export, question-bank items on the marketplace via migration 065, comment-bank usage analytics, PDF exports honoring style templates, whole-class test-results CSV, and the comment-bank sidebar/CEFR-badge restructure). Note Phase 29 landed after Phase 30 in wall-clock order — 30 merged first.
+*Last updated: 31 July 2026 — Phase 31 (Accessibility Coverage Catch-Up) implemented in branch `claude/roadmap-phase-29-31-82a1a3` (pending PR): all 39 previously-uncovered pages now have an axe test across three suite files, 36 passing with real violations fixed inline (nested-interactive card, unassociated form labels, unnamed selects/buttons, `aria-selected` without `role="tab"`, heading-order skips) and 3 (`StatisticsPage`, `ModerationQueuePage`, `PeerReviewView`) deferred to 31.8 because they OOM the jsdom worker. Same session: Phase 29 (Question Bank, Comment Bank & Export Reach) marked complete — all six "expand before add" items shipped as [PR #345](https://github.com/NesiciCoding/RubricMaker/pull/345) (question-bank JSON export, marketplace question-bank items via migration 065, comment-bank usage analytics, PDF style-template support, whole-class test-results CSV, comment-bank sidebar/CEFR-badge restructure). Note Phase 29 landed after Phase 30 in wall-clock order — 30 merged first.
 
 Earlier (26 July 2026) — Phase 30 (Notification Center) shipped as [PR #346](https://github.com/NesiciCoding/RubricMaker/pull/346), scoped up during planning from the original two-source proposal to three (adding moderation-pending), from per-device to cross-device dismissal persistence, and from a single digest toggle to three independent per-category ones.
 
