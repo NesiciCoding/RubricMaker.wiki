@@ -394,27 +394,27 @@ Small, independent, mechanical slices — same shape as Phase 18.1 and Phase 22.
 
 ---
 
-### Phase 29: Question Bank, Comment Bank & Export Reach — proposed
+### Phase 29: Question Bank, Comment Bank & Export Reach — complete ([PR #345](https://github.com/NesiciCoding/RubricMaker/pull/345))
 
-"Expand before add" applied to features that got a pattern applied to their siblings but not to them.
+"Expand before add" applied to features that got a pattern applied to their siblings but not to them. All six items shipped in a single PR; docs (`DocsPage.tsx`, `README.md`) and all five locales were updated alongside the code per project convention.
 
-#### 29.1: Question Bank Export/Download (small)
-- The bank has full bulk import (`questionBankImport.ts`, Phase 25 follow-ups) but no symmetric export — a teacher can bring a JSON question-bank file in but can't produce one from their own bank to back up or hand to a colleague. `questionBankImport.ts` already defines the exact JSON shape needed; this is a mechanical `exportQuestionBankJson()` + download button.
+#### 29.1: Question Bank Export/Download (small) ✅
+- New `exportQuestionBankJson()` in `questionBankImport.ts` produces the exact JSON shape the existing importer reads (round-trip covered by a new `questionBankImport.test.ts` case), wired into `QuestionBankManager.tsx` as a download button next to the existing Import control — a teacher can now back up their bank or hand it to a colleague symmetrically.
 
-#### 29.2: Question Bank Items on the Marketplace (medium)
-- `MarketplacePage.tsx`'s `KIND_TABS` covers `rubric`/`test`/`deck` (24.4 added tests and decks) but not `QuestionBankItem` — including the section-bundle shape from Phase 25, which is already tagged, CEFR-leveled, and built to be reusable across tests, i.e. exactly what the marketplace expects.
+#### 29.2: Question Bank Items on the Marketplace (medium) ✅
+- New `questionBankItem` marketplace kind end-to-end: type additions, publish/clone UI (with a derived display label since `QuestionBankItem` has no `.name` field), `SupabaseAdapter` support, and migration `065_marketplace_question_bank_kind.sql` extending the `kind` CHECK constraint (renumbered from 064 on merge to avoid a CI collision). Verified directly against Postgres — `questionBankItem` inserts succeed and an invalid kind is rejected by the constraint.
 
-#### 29.3: Comment-Bank Usage Analytics (medium)
-- `CommentBankItem` has no usage counter or last-used timestamp, and inserting a comment during grading (`CommentBankModal` from `GradeStudent.tsx`) is never recorded. With 127 seed entries (Phase 21.5) plus school-shared additions, there's no signal on which comments are pulling their weight vs. dead entries worth pruning — a "most-used comments" view on `CommentBankPage.tsx` needs only a counter increment at insertion time.
+#### 29.3: Comment-Bank Usage Analytics (medium) ✅
+- `CommentBankItem` now carries `usageCount`/`lastUsedAt`, incremented on every insert during grading via a new `recordCommentBankUsage` action (dispatched from `GradeStudent.tsx`'s comment-insert path), plus a "Most used" sort on the Comment Bank page — giving teachers a signal on which of the 127 seed entries (Phase 21.5) plus school-shared additions are pulling their weight.
 
-#### 29.4: PDF Export Honors Style Templates (medium)
-- Phase 19.1's style templates (font/size/color extracted from an uploaded blank `.docx`) apply to every DOCX export entry point via `buildDocxStyles()`, but `pdfExport.ts` never references `styleTemplate` at all — a school with branded DOCX exports gets an unbranded default the moment they export the same rubric or period report as PDF instead.
+#### 29.4: PDF Export Honors Style Templates (medium) ✅
+- `pdfExport.ts`'s `printHtml()` now injects the same body/heading font+size+color CSS `buildDocxStyles()` already applies to DOCX, wired into the rubric, test-summary, and essay PDF paths. Also fixed a real gap in `essayExport.ts` where the style template was threaded as a parameter but silently dropped before reaching `printHtml`. A school with branded DOCX exports now gets the same branding on PDF (`pdfExport.fonts.test.ts` locks in the style-template CSS).
 
-#### 29.5: CSV Export for Test Results (medium)
-- `ExportPage.tsx`'s `handleCsvExport()` builds a full per-criterion gradebook CSV for rubrics via `papaparse`, but Tests only ever get a single-student DOCX/PDF summary (`exportTestSummaryPdf`/`Docx`) — there's no CSV path for test scores across a whole class, even though both the CSV-gradebook pattern and the per-test DOCX/PDF pair already exist to mirror.
+#### 29.5: CSV Export for Test Results (medium) ✅
+- New `testExportPresets.ts` (`buildTestResultsCsv`) produces a whole-class test CSV — one row per student, overall score plus per-question and per-skill accuracy columns — mirroring the existing rubric gradebook CSV pattern, closing the gap where Tests previously only had a single-student DOCX/PDF summary.
 
-#### 29.6: Comment Bank Visual Restructure (medium)
-- From the "RubricMaker Option B" mockup audit: `CommentBankPage.tsx`/`CommentBankManager.tsx` is single-column today — flat tag-chip filter buttons above one list, no left category sidebar. The mockup's shape is a left sidebar (icon + category name + count) replacing the flat chip row, plus a CEFR badge on each comment card. Sequenced as a sub-item of this phase rather than its own phase because it explicitly builds on 29.3's usage-counter work: once comments carry a usage count, the same restructure pass can surface it on the card face instead of adding it separately.
+#### 29.6: Comment Bank Visual Restructure (medium) ✅
+- The full `/comments` page (`CommentBankPage.tsx`/`CommentBankManager.tsx`) now shows a left category sidebar (tag + item count, with an "All comments" reset) replacing the flat chip row, and each comment card carries a CEFR badge when tagged with a level plus the usage count from 29.3 surfaced on the card face — as planned, this restructure pass built directly on 29.3's counter. The compact grading-flow modal (`CommentBankModal`) is unchanged.
 
 ---
 
@@ -437,7 +437,34 @@ Scoped up from the original proposal after review: a third notification type (mo
 
 ### Phase 31: Accessibility Coverage Catch-Up — proposed
 
-`src/pages/__tests__/pages.a11y.test.tsx` covers 12 pages as of Phase 30 (which added `NotificationsPage` alongside its own new route) — still overwhelmingly pages shipped before roughly Phase 16. Every other feature page added since — Question Bank, Test Builder/Results, Flashcards, News Flashes, Speaking Sessions, Marketplace, Comment Bank — has never had an automated axe check, unlike the audit rigor the rest of the app holds itself to. Purely a test-coverage addition (mirrors Phase 13.1's coverage-raising work), no new UI: add each page to the existing `pages.a11y.test.tsx` harness and fix whatever axe flags.
+`src/pages/__tests__/pages.a11y.test.tsx` covers 12 entries as of Phase 30 — 8 pages (`LandingPage`, `NotFoundPage`, `CefrOverviewPage`, `StudentProfilePage`, `RubricBuilder`, `GradeStudent`, `ComparativeGrading`, `NotificationsPage`) plus 4 components (`Sidebar`, `NotificationBell`, `EssayAssignmentModal`, `BloomsPyramidChart`) — still overwhelmingly pages shipped before roughly Phase 16. A source audit (31 Jul 2026) found **39** page components in `src/pages/` with no automated axe check at all — not just the handful the original proposal named (Question Bank, Test Builder/Results, Flashcards, News Flashes, Speaking Sessions, Marketplace, Comment Bank) but the entire teacher navigation surface, the admin/settings/moderation cluster, and — highest-value, since students are the group most likely to rely on assistive technology — the whole student portal.
+
+Scope decided during planning: **comprehensive** — every uncovered page gets an axe check, including student-facing routes, not just the originally-named teacher pages. Purely a test-coverage addition (mirrors Phase 13.1's coverage-raising work), no new UI: add each page to the existing `pages.a11y.test.tsx` harness under `axeOptions` (`color-contrast` and `region` stay disabled — jsdom has no rendering engine and pages render outside the app-shell landmark; contrast is already enforced separately via `contrastCheck.ts` in CI).
+
+**Violation-handling policy (decided during planning):** fix trivial axe flags inline within this phase (missing form labels, button/link names, ARIA roles, heading order, `aria-expanded` state) — the same class of fix the existing 12 entries already encode. If a page surfaces a **non-trivial structural** violation that needs a real markup/component redesign, do **not** absorb it here: land the page's test as a documented skip/todo and log the fix as its own follow-up sub-item (`31.x`) or a dedicated phase, so Phase 31 stays a bounded coverage addition rather than turning into an open-ended redesign. Each sub-item below is one PR-sized batch grouped by domain (and by shared test-harness mock setup — several pages need non-trivial mocking of Realtime, media, or share-code data before they render in jsdom).
+
+#### 31.1: Assessment authoring & results (teacher)
+- `QuestionBankPage`, `TestBuilderPage`, `TestListPage`, `TestResultsPage` — the test/question-bank surface that grew across Phases 22–29 and never got an axe pass. `TestBuilderPage` (rich TipTap authoring) and `TestResultsPage` (per-student/per-class result tables) are the highest-risk for real label/table-header flags.
+
+#### 31.2: Flashcards & vocabulary (teacher)
+- `FlashcardsPage`, `FlashcardDeckPage`, `VocabularyDashboardPage`.
+
+#### 31.3: Essays, peer review & comment/marketplace/news surfaces
+- `EssayListPage`, `EssayBuilderPage`, `PeerReviewAnalyticsPage`, `CommentBankPage` (restructured in 29.6 — validate the new sidebar's landmark/list semantics), `MarketplacePage` (gained the `questionBankItem` kind in 29.2), `NewsFlashesPage`.
+
+#### 31.4: Speaking, CEFR & live monitoring
+- `SpeakingSession` (needs `MediaRecorder`/getUserMedia mocking), `StudentCefrOverviewPage`, `LiveMonitorPage` (needs Realtime channel mocking — reuse the harness pattern from the live-monitor unit tests).
+
+#### 31.5: Core teacher navigation & data pages
+- `Dashboard`, `ActivityDashboardPage`, `RubricList`, `StudentsPage`, `StatisticsPage`, `ExportPage`, `AttachmentsPage`.
+
+#### 31.6: Admin, settings & operational pages
+- `AdminPage`, `SettingsPage`, `ModerationQueuePage`, `MessagesPage`, `OnboardingPage`, `DocsPage`, `PrivacyPage`.
+
+#### 31.7: Student portal (all student-facing routes)
+- `StudentPortalPage`, `StudentTestPage`, `StudentEssayPage`, `StudentFeedbackPage`, `StudentFlashcardStudyPage`, `StudentLearningPathPage`, `SelfAssessPage`, `PeerReviewView`, `RubricPreviewPage`. Several use the anonymous-auth/share-code entry path, so the test harness needs share-code/session data mocked before these render. Prioritized as the highest-value batch: the student portal is the part of the app most likely to be used by someone depending on a screen reader or keyboard-only navigation.
+
+Any structural fix deferred per the policy above will be appended here as a `31.8+` follow-up (or split into its own phase) once implementation surfaces it — the count and nature of real violations isn't knowable until each page is actually run through axe.
 
 ---
 
@@ -655,7 +682,9 @@ The project was repositioned in Phase 13/14's maintenance pass ([PR #249](https:
 
 ---
 
-*Last updated: 26 July 2026 — Phase 30 (Notification Center) shipped as [PR #346](https://github.com/NesiciCoding/RubricMaker/pull/346), scoped up during planning from the original two-source proposal to three (adding moderation-pending), from per-device to cross-device dismissal persistence, and from a single digest toggle to three independent per-category ones.
+*Last updated: 31 July 2026 — Phase 29 (Question Bank, Comment Bank & Export Reach) marked complete: all six "expand before add" items shipped as [PR #345](https://github.com/NesiciCoding/RubricMaker/pull/345) (question-bank JSON export, question-bank items on the marketplace via migration 065, comment-bank usage analytics, PDF exports honoring style templates, whole-class test-results CSV, and the comment-bank sidebar/CEFR-badge restructure). Note Phase 29 landed after Phase 30 in wall-clock order — 30 merged first.
+
+Earlier (26 July 2026) — Phase 30 (Notification Center) shipped as [PR #346](https://github.com/NesiciCoding/RubricMaker/pull/346), scoped up during planning from the original two-source proposal to three (adding moderation-pending), from per-device to cross-device dismissal persistence, and from a single digest toggle to three independent per-category ones.
 
 Earlier (20 July 2026, net-new features pass) — added a "🆕 New Capabilities" section (Phases 32–35), scoped separately from Phases 27–31 because those extend an existing pattern while these introduce something the app can't do in any form today: a live teacher-paced synchronous quiz mode reusing the live-monitor Realtime plumbing, paper answer-sheet scanning via deterministic OMR/OCR with a mandatory manual-review step, deterministic per-essay writing statistics plus a cross-essay weak-criterion trend aggregator (closing out the EFL backlog's long-open "Writing Workshop Feedback Mode" stats half), and a read-only parent/guardian portal on the existing share-code architecture. Two other researched candidates — read-aloud/TTS and per-student multiple-choice option shuffling — turned out to already be shipped (for essays, and for question/matching-pair order respectively) and were dropped rather than re-proposed. Two more candidates (a seating-chart tool, a unit/curriculum planner) were researched and presented but not selected for this pass. All four new phases hold to the same constraints as the rest of the roadmap: no AI/LLM, no paid dependencies, offline-capable by design.
 
