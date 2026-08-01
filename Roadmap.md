@@ -535,6 +535,14 @@ theme and risk, the same way Phases 27–35 are grouped rather than delivered as
 lump. 28.5 and 29.6 above are two smaller mockup-driven items folded into their
 already-existing sibling phases instead of standing alone.
 
+**Status (1 Aug 2026):** Phase 36 is implemented (Cards/List toggle + a shared
+`SegmentedToggle`) and Phase 37 is in review — 37.1 (CEFR summary cards) shipped, and
+37.2 grew from an optional header tweak into a real Statistics-chart audit (Learning
+Goals line → per-rubric bar chart; Framework rose re-encoded to area-proportional
+`√value`; Bloom pyramid → equal-width bars; ClassTrend/MultiClass confirmed as genuine
+date-sorted trends + tooltip dates; sticky heatmap name column). Phases 38 and 40–42
+below remain proposed, now with their design decisions resolved and specced in full.
+
 ### Phase 36: Rubrics & Tests — List/Card View Parity — proposed
 
 Both list pages are cards-only today; the mockup adds a Cards/List toggle to each,
@@ -574,29 +582,59 @@ phase is intentionally small.
 
 ---
 
-### Phase 38: Students Roster Redesign — proposed
+### Phase 38: Students Roster Redesign — Cohort Chips — proposed
 
-**Open product decision, not resolved by this roadmap entry**: `StudentsPage.tsx`
-today navigates by a left-hand per-class tab list (one class visible at a time); the
-mockup shows a single combined roster filtered by cohort-chips instead. Whoever picks
-this phase up should confirm which navigation model to keep before starting 38.2 —
-the column/badge additions apply either way.
+**Decision resolved (was open):** switch `StudentsPage.tsx` from its left-hand
+per-class tab list (one class visible at a time, single `activeClass` persisted to
+`settings.activeClassId`) to a **single combined roster filtered by cohort chips**,
+matching the mockup.
 
-#### 38.1: Roster Navigation Model Decision (decision, then small-medium)
-- Resolve chips-vs-tabs before implementing; this is a real UX trade-off (chips
-  suit a `Ctrl`-click multi-class view, tabs suit a single-class focus workflow the
-  app already has elsewhere), not a default-to-the-mockup call.
+#### 38.1: Cohort Chip Navigation (small-medium)
+- Replace the left class nav-list with a horizontal cohort-chip row (chips = classes,
+  plus an "All" chip), following the filter-chip convention already on the mockup's
+  Rubrics screen.
+- **Keyboard-first interaction & a11y:** each chip is an *independently
+  keyboard-operable toggle* — a focusable `<button>` in the tab order with
+  `aria-pressed` reflecting its selected state, toggled by Enter/Space as well as
+  click. Do **not** rely on Ctrl/Cmd-click for multi-select (pointer-only,
+  inaccessible); modifier-click may remain an optional pointer affordance but never
+  the *only* multi-select path. "All" vs individual: selecting a cohort clears "All";
+  selecting "All" (or deselecting the last active cohort) returns to the all-state.
+  Default is single-select (one cohort or "All") so the common case reads focused;
+  multi-select is additive by toggling more chips on. Wrap the row in a `role="group"`
+  with an aria-label.
+- **Combined roster:** when more than one cohort (or "All") is active, add a Class
+  column so rows stay attributable.
+- **`activeClassId` contract (must preserve):** `settings.activeClassId` is singular,
+  and existing readers treat it as exactly one class or unset ("all") — grading
+  defaults and other class-scoped defaults among them. Leave it **unset for "All" or
+  when multiple cohorts are selected**, and write it **only when exactly one cohort is
+  selected** — never an arbitrary last-selected value or an aggregate, which would make
+  dashboard/grading averages and class-scoped defaults target the wrong class. Audit
+  every reader of `activeClassId` before changing the writer, or migrate those readers
+  to a multi-class contract first.
+- Class reorder (dnd) and voTrack badges must survive the move to chips; class-scoped
+  actions ("Link rubrics to class", add/edit/merge/delete-class, CSV import/export)
+  currently key off a single `activeClassData` — default to enabling them only when
+  exactly one chip is selected.
 
 #### 38.2: Roster Column/Badge Additions (small-medium, independent of 38.1)
-- Add avatar-initials circles, a CEFR·Writing badge column (reusing `CefrBadge`),
-  a trend arrow, and a last-active column to the existing table — none of this
-  depends on which navigation model 38.1 lands on.
+- Add avatar-initials circles (reuse `ui/Avatar`), a CEFR·Writing badge column
+  (reuse `CefrBadge`), a trend arrow, and a last-active column to the existing table —
+  none of this depends on the navigation change in 38.1.
+
+**Regression checklist:** add/edit/transfer/delete student; class create/merge/delete;
+link-rubrics modal; CSV import & export; sortable columns; every `activeClassId`
+downstream default.
 
 ---
 
-*(Phase 39 is intentionally not used here — the two smaller mockup-driven items that
-would have filled it are folded into 28.5 and 29.6 above instead, as noted at the top
-of this section.)*
+### Phase 39: intentionally not used
+
+Phase 39 is **deliberately skipped** — the two smaller mockup-driven items that would
+have filled it were folded into their sibling phases 28.5 and 29.6 instead (see the top
+of this section). Listed here only so the 36–42 range has no silent gap; no work is
+planned under this number.
 
 ### Phase 40: Grading Page Redesign — proposed (large, high-risk)
 
@@ -604,15 +642,34 @@ of this section.)*
 ask: a literal criterion×level grid (per the spec in Architecture.md) instead of the
 current stacked-card-per-criterion layout, a cleaner header (avatar, class/rubric/
 index, CEFR badge) replacing the current ~12-icon-button strip, and two side-by-side
-panels (fine-tune slider / comment with inline bank quick-insert chips) instead of the
-current single-column layout with a modal-based comment bank (`CommentBankModal`).
+panels (fine-tune slider / comment composer with inline bank quick-insert chips)
+instead of the current single-column layout with a modal-based comment bank
+(`CommentBankModal`).
+
+**Design directives (resolved — the spike implements these, not re-decides them):**
+1. **Single-point scoring mode keeps its current functionality and look** (it has no
+   levels to column-ize) — re-skin to the updated aesthetic only. The criterion×level
+   grid applies to multi-level rubrics.
+2. **Preserve keyboard scoring** where possible; where a grid needs disambiguation,
+   move to criterion-letter + level-number chords (e.g. `A+1`, `B+2`) and keep the
+   single-key level-select for the focused row.
+3. **Move the header control cluster into a settings-cog** (or similarly fitting icon)
+   **menu** — feedback-only, not-handed-in, audio comment, co-grading/anchor,
+   notify-on-grade — decluttering the ~12-icon strip; frequently-used actions may stay
+   surfaced.
+4. **Keep both** the inline comment-bank quick-insert chips *and* the existing
+   `CommentBankModal` ("browse all").
+5. **Sub-items become sub-cells/chips inside the criterion cell:** a sub-item with a
+   point range expands to a small scorer (slider/stepper) for that range; a
+   single-point sub-item stays a plain chip. The override control lives at the **bottom
+   of the criterion cell**.
 
 **Flagged explicitly, matching the risk-flag convention used in 32.2**: this page is
 where grading correctness lives — sub-item scoring, overrides, audio comments, co-
-grading/anchor-comparison, not-handed-in state. A restructure needs its own dedicated
-planning pass (probably its own design spike before code) rather than being scoped
-as a normal-sized phase item, given how much existing behavior sits on the current
-layout.
+grading/anchor-comparison, not-handed-in state. It needs its own design spike before
+code (grid behavior at tablet width with many levels; chord capture without breaking
+the existing single-key flow or text inputs; slider ↔ level-cell synchronization),
+rather than being scoped as a normal-sized phase item.
 
 ---
 
@@ -640,7 +697,21 @@ taking are separate top-level routes (`StudentEssayPage.tsx` at `/essay/:code`,
   UI (currently a bottom `QuestionTimeline` bar with answered/unanswered states
   only, no flag state). Make vocabulary study (`StudentFlashcardStudyPage.tsx` /
   `FlashcardStudySession.tsx`) full-screen with a progress bar (currently a text
-  count) and add phonetic/part-of-speech fields plus a right-sidebar deck word list.
+  count) and surface phonetic/part-of-speech fields plus a right-sidebar deck word
+  list.
+
+#### 41.3: Flashcard Model + Teacher & Student Authoring (medium)
+- The focus-mode study view (41.2) only means something if the data model and
+  authoring capture it: add optional `phonetic` and `partOfSpeech` fields to the
+  flashcard/card type in `types/index.ts` (back-compat, optional), and let **teachers**
+  enter them when creating/editing cards in the deck editor (`FlashcardDeckPage.tsx`);
+  keep CSV/bulk import back-compat (new columns optional).
+- **Students can create their own decks:** add a student-facing "create deck" flow,
+  distinct from teacher-assigned decks. Student-owned decks are private to that student
+  unless shared, must not leak into a teacher's class deck list, and follow the existing
+  `isOffline()`/StorageSync persistence rules (no direct `localStorage` writes). This is
+  a new user-facing capability — confirm scope in this phase's own planning before
+  building.
 
 ---
 
@@ -650,9 +721,33 @@ Cross-deck teacher analytics is currently scattered rather than absent:
 `VocabularyDashboardPage.tsx` covers essay-derived CEFR word-level profiles (not
 flashcard performance), and per-deck student progress (`FlashcardInsightsPanel`,
 `computeDeckInsights`) lives inline in `FlashcardDeckPage.tsx` as a per-deck-only
-roster list. Consolidate into one cross-deck view so a teacher can see flashcard
-performance trends across all their decks in one place, reusing both existing
-computations rather than building a third aggregation path.
+roster list.
+
+**Immediate scope:** consolidate into one cross-deck view so a teacher can see
+flashcard-performance trends across all their decks in one place, reusing
+`computeDeckInsights` (aggregated) and the essay word-level profile as-is rather than
+building a third aggregation path. Structure it as a "Vocabulary Insights" hub with
+room for the profiling tools below to slot in as tabs later.
+
+**Forward-looking — integrate the VocabKitchen-CLI analysis tools**
+([vocabkitchen-CLI wiki](https://github.com/NesiciCoding/vocabkitchen-CLI/wiki)): a
+**rule-based, no-AI** EFL profiler (compatible with this project's no-AI-generation
+constraint) with two engines — a Vocabulary Profiler (CEFR A1–C2 + Academic Word List)
+and a Grammar Profiler (grammatical structures → CEFR). The app already does a slice of
+this (`VocabularyDashboardPage` = essay-derived CEFR word levels). Its 10 use-cases map
+onto RubricMaker surfaces so the hub can grow into them: text-difficulty screening
+before assigning a reading; pre-teaching word lists that seed a flashcard deck (ties to
+41.3 authoring); writing grammatical-range assessment alongside the Phase 34 essay
+stats; lexical–grammar mismatch flags; textbook/material comparison; curriculum
+validation; batch document analysis (reuses existing OCR/Mammoth); and CSV reporting.
+**Integration approach** — port the profilers' word/grammar taxonomies into
+deterministic `src/utils/` modules (matching the rule-based
+`masteryProfileAggregator`/`learningPathAggregator` pattern) vs. call out to the CLI /
+an edge function — is decided in this phase's own planning. Constraints hold: no AI, no
+paid dependencies, offline-capable, deterministic. The near-term deliverable is only
+the cross-deck flashcard consolidation plus a hub shell scoped to accept these tools;
+the profiler integration is a **separate, later phase** this one prepares the ground
+for.
 
 ---
 
