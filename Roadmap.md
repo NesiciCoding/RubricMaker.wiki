@@ -746,8 +746,89 @@ deterministic `src/utils/` modules (matching the rule-based
 an edge function — is decided in this phase's own planning. Constraints hold: no AI, no
 paid dependencies, offline-capable, deterministic. The near-term deliverable is only
 the cross-deck flashcard consolidation plus a hub shell scoped to accept these tools;
-the profiler integration is a **separate, later phase** this one prepares the ground
-for.
+the profiler integration is broken out as **[Phase 43](#phase-43-cefr-word-level-profiler-integration-vocabkitchen-cli--proposed-large)** (below), whose word-level half this one prepares the ground for.
+
+---
+
+### Phase 43: CEFR Word-Level Profiler Integration (VocabKitchen-CLI) — proposed (large)
+
+Expands Phase 42's "forward-looking" note into a committed phase. Ports the
+**word-level** half of
+[vocabkitchen-CLI](https://github.com/NesiciCoding/vocabkitchen-CLI)'s
+`vocab_profile.py` — a rule-based, dependency-free CEFR + academic-vocabulary
+profiler — into RubricMaker as deterministic `src/utils/` code. The **grammar**
+profiler (`grammar_profile.py`, needs a spaCy parse) stays a separate later phase
+(see "Out of scope" below).
+
+**Why now / driving use case:** the app already profiles essay vocabulary by CEFR
+(`cefrVocabularyProfiler.ts`; essay-derived word levels on `VocabularyDashboardPage`),
+but (a) it has **no academic-vocabulary dimension** (AWL/NAWL), and (b) CEFR
+gap-filling currently leans on the paid Cambridge Dictionary API (`cambridgeApi.ts`),
+which returns `<lvl>` for only a fraction of words and needs a key. This phase makes
+CEFR word-leveling a fully-bundled, offline, deterministic capability and retires the
+paid dependency. Source research is documented in
+[`vocabkitchen-CLI/DICTIONARY-SOURCES.md`](https://github.com/NesiciCoding/vocabkitchen-CLI/blob/main/DICTIONARY-SOURCES.md)
+and `WORDLISTS.md`.
+
+**43.1 — Port the word lists as bundled data.**
+- Source lists (from `vocabkitchen-CLI/WordLists/`): `CEFR/{A1..C2}.txt` (Maximax67
+  Words-CEFR-Dataset — **MIT, bundle-safe**), `AWL/awl.txt` (Coxhead Academic Word
+  List — academic use + attribution), `NAWL/nawl.txt` (**CC BY-SA 4.0, share-alike**).
+- **License decision required before bundling:** NAWL is share-alike — shipping it
+  inside RubricMaker imposes CC BY-SA attribution + same-license redistribution on that
+  data file. CEFR (MIT) and AWL ship freely. Either accept the NAWL notice in a
+  `NOTICE`/`Data-and-Privacy` entry, or make the NAWL dimension optional/omitted.
+- Convert the `.txt` lists to the existing `src/data/*Vocabulary.ts` module shape
+  (cf. `cefrjVocabulary.ts`, `openCefrVocabulary.ts`); keep a `scripts/` regenerator so
+  the lists can be rebuilt from upstream.
+
+**43.2 — Reconcile with the existing CEFR profiler (don't fork it).**
+- `cefrVocabularyProfiler.ts` already merges CEFR-J + OpenCEFR into
+  `MERGED_VOCABULARY` (lowest-level-wins). Fold the Maximax67 CEFR list into the **same**
+  merge as a third source; do not build a parallel profiler.
+- Add an **academic-vocabulary** result alongside the CEFR profile: per word — AWL
+  member? NAWL member? — as a new field on `CefrVocabProfile` (or a sibling
+  `AcademicVocabProfile`), aggregated the same way. This is the net-new capability.
+- **Tokenizer decision:** `vocab_profile.py` faithfully reproduces the original C#
+  `PunctuationTokenizer` (placeholder tokens + half-even percentage rounding) for
+  byte-identical output vs. the CLI. RubricMaker already tokenizes in
+  `cefrVocabularyProfiler.ts`. Decide in this phase's planning: (a) reuse the app
+  tokenizer (simpler; CLI/app percentages may differ by rounding) — **recommended** — or
+  (b) replicate the C# tokenizer only if output-parity with the CLI is a stated
+  requirement.
+
+**43.3 — Online-enrichment swap (definitions / phonetics / POS).**
+- Replace the paid Cambridge path with the **Free Dictionary API** prototype
+  (`src/services/freeDictionaryApi.ts` — drop-in for `cambridgeApi.lookupWord`: same
+  `{ level, definition }` contract plus `phonetic` / `partOfSpeech` / `example`, no key,
+  session-cached). CEFR `level` now comes from the bundled profiler (43.2), **not** the
+  dictionary API — the API supplies definition/IPA/POS only.
+- Offline / failure fallback: bundle **Open English WordNet** (CC BY 4.0, offline JSON)
+  for definitions when the API is unreachable, per the layered architecture in
+  `DICTIONARY-SOURCES.md`.
+- Wire `VocabularyListEditor`'s "Look up" to the new service; keep the "fill only empty
+  fields, fail silently offline, never overwrite teacher-entered values" contract.
+  Retire `cambridgeApi.ts` and the `settings.cambridgeApiKey` field (back-compat: ignore
+  any stored key).
+
+**43.4 — Surface: text-difficulty screening.**
+- New entry on the "Vocabulary Insights" hub (the shell Phase 42 leaves room for):
+  paste/upload a text → CEFR band distribution + academic-vocab share + off-list words,
+  with a `--target-level`-style coverage read ("what % sits at/below B1, what exceeds
+  it"). Reuses `textExtraction.ts` (OCR/Mammoth) for document input and the existing CSV
+  export path.
+- Ties to Phase 41.3 (flashcard authoring): off-list / above-target words become a
+  "pre-teach these" deck seed.
+
+**Out of scope (separate later phase):** the **Grammar Profiler**
+(`grammar_profile.py`) — it needs a spaCy parse, far heavier than word-list lookup.
+Build-time preprocessing vs. a WASM/edge parse vs. a reduced rule set is its own
+investigation, tracked separately.
+
+**Constraints (unchanged):** no AI generation, no paid dependencies, offline-capable,
+deterministic — matches the `masteryProfileAggregator` / `learningPathAggregator`
+rule-based pattern. The documentation-maintenance rule (DocsPage / README / LandingPage)
+applies as each surface ships.
 
 ---
 
