@@ -1,78 +1,118 @@
 # Deployment
 
-Rubric Maker is a fully static single-page application. There is no server-side component, so it can be hosted anywhere that serves static files.
+Rubric Maker is a static single-page application (plus an optional Supabase backend). The front end can be hosted anywhere that serves static files; the backend can be cloud Supabase, the local Supabase CLI, or a self-hosted full-stack Docker deployment.
 
 ---
 
 ## Building for production
 
-Before deploying by any method, generate the production build:
-
 ```bash
 npm run build
 ```
 
-This runs TypeScript type-checking and then Vite's production bundler. The output lands in `dist/`. You can verify the build locally before uploading:
+This runs the TypeScript type-check and then Vite's production bundler. The output lands in `dist/`. Verify locally:
 
 ```bash
 npm run preview
 # Opens at http://localhost:4173
 ```
 
+Environment variables that influence the build:
+
+| Variable | Effect |
+|---|---|
+| `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` | Pre-fill the database connection form |
+| `VITE_STRESS_TEST_LOGGING` | Enable the `client_logs` diagnostic stream |
+| `ANALYZE` / `VITE_ANALYZE` | Emit `dist/stats.html` (bundle analysis) — off by default |
+
 ---
 
-## GitHub Pages (automated CI/CD)
+## GitHub Pages
 
-The repository ships with a GitHub Actions workflow at `.github/workflows/deploy.yml` that automatically builds and deploys to GitHub Pages on every push to `main`.
+The repository ships with GitHub Actions workflows:
+
+- **`.github/workflows/ci.yml`** — runs on every push/PR (type-check, lint, format check, unit tests with coverage, e2e, bundle-size check). When the push is to `main` and all checks pass, its **`deploy-pages`** job builds and publishes to GitHub Pages automatically.
+- **`.github/workflows/deploy.yml`** — a **manual** trigger ("Actions → Deploy static content to Pages → Run workflow") to deploy without waiting on CI.
 
 **First-time setup:**
 
-1. In the repository, go to **Settings → Pages**.
+1. In the repository: **Settings → Pages**.
 2. Under **Source**, select **GitHub Actions**.
-3. Push any commit to `main` — the workflow handles the build and publish.
+3. Push any commit to `main` — CI builds, checks, and publishes.
 
-The live URL appears in the repository's **Deployments** section once the first run completes. For this project that is:
+Live URL for this project: [https://nesicicoding.github.io/RubricMaker/](https://nesicicoding.github.io/RubricMaker/). The current deployment appears in the repository's **Deployments** section.
 
-> [https://nesicicoding.github.io/RubricMaker/](https://nesicicoding.github.io/RubricMaker/)
-
-**Manual trigger:** Go to **Actions → Deploy static content to Pages → Run workflow** to deploy without a code push.
+> **Note:** the "offline mode" PWA service worker and `localStorage` work on GitHub Pages with no extra configuration.
 
 ---
 
-## Docker
+## Docker (full self-hosted stack)
 
-A multi-stage `Dockerfile` builds the app with Node and serves it with nginx.
+The recommended self-hosting path is a **full-stack Docker deployment**: PostgreSQL (Supabase flavour), GoTrue (auth), PostgREST, Supabase Storage, the web app behind nginx, and an optional Caddy reverse proxy for HTTPS — all from `docker-compose.yml`.
 
-### Using `docker compose` (recommended)
+### Quick start (LAN / single machine, HTTP)
 
 ```bash
-# Build the image and start the container
-docker compose up
-
-# Run in the background
-docker compose up -d
-
-# Stop and remove the container
-docker compose down
+cp .env.docker.example .env      # edit SITE_URL if other machines need access
+docker compose up -d --build
 ```
 
-The app is available at **http://localhost:8080**.
+Open **http://localhost:8080** (or your `SITE_URL`). The stack:
 
-### Using `docker build` and `docker run` directly
+| Service | Role |
+|---|---|
+| `db` | PostgreSQL 15 (Supabase flavour) |
+| `db_migrate` | Applies `supabase/migrations/` once the DB is healthy |
+| `auth` | GoTrue (email OTP sign-in) |
+| `rest` | PostgREST API |
+| `storage` | Supabase Storage |
+| `app` | The built front end on nginx (port 8080 → 80), proxying the services above |
+| `caddy` | Optional HTTPS reverse proxy (`--profile https` only) |
+
+### Quick start (VPS / public server, HTTPS)
 
 ```bash
-# Build
-docker build -t rubric-maker .
+cp .env.docker.example .env
+# In .env: DOMAIN=rubricmaker.school.nl  and  SITE_URL=https://rubricmaker.school.nl
+# Change JWT_SECRET and POSTGRES_PASSWORD to random values
+docker compose --profile https up -d --build
+```
 
-# Run (maps port 8080 on your machine to port 80 in the container)
+Caddy obtains a free Let's Encrypt certificate automatically. Firewall: open ports 80 and 443 (8080 can stay closed to the internet).
+
+### Building the app container alone
+
+If you only want the static app (e.g. connecting to a cloud Supabase instance):
+
+```bash
+docker build -t rubric-maker .
 docker run -p 8080:80 rubric-maker
 ```
 
-### What the container does
+The Dockerfile is multi-stage: Node 20 Alpine builds (`npm ci` + `npm run build`), nginx Alpine serves `dist/` on port 80 with SPA routing (`try_files $uri $uri/ /index.html`) and gzip compression.
 
-- **Build stage** (Node 20 Alpine): runs `npm ci` then `npm run build`.
-- **Runtime stage** (nginx Alpine): copies `dist/` and serves it on port 80.
-- nginx is configured for SPA routing (`try_files $uri $uri/ /index.html`) and gzip compression for CSS, JS, JSON, and SVG assets.
+### Observability
+
+A separate `docker-compose.observability.yml` adds monitoring/observability containers for the self-hosted stack. See `docs/OBSERVABILITY_DASHBOARDS.md` and `docs/OBSERVABILITY_HESTIACP.md` in the repository.
+
+---
+
+## VPS / self-hosted (non-Docker)
+
+For a plain static deployment on an existing server, the `deploy/` folder ships ready-made web-server configs:
+
+- `nginx-hestiacp.conf` / `apache-hestiacp.conf` — [HestiaCP](https://hestiacp.com) control panel
+- `nginx-virtualmin.conf` / `apache-virtualmin.conf` — Virtualmin control panel
+
+Step-by-step guides live in the repository's `docs/` folder:
+
+- [SELF_HOSTING_OPS.md](https://github.com/NesiciCoding/RubricMaker/blob/main/docs/SELF_HOSTING_OPS.md) — general self-hosting operations (backups via `scripts/backup.sh`, restore, cloud import/export)
+- [HESTIACP_SETUP.md](https://github.com/NesiciCoding/RubricMaker/blob/main/docs/HESTIACP_SETUP.md) — HestiaCP walkthrough
+- [VIRTUALMIN_SETUP.md](https://github.com/NesiciCoding/RubricMaker/blob/main/docs/VIRTUALMIN_SETUP.md) — Virtualmin walkthrough
+- [OBSERVABILITY_DASHBOARDS.md](https://github.com/NesiciCoding/RubricMaker/blob/main/docs/OBSERVABILITY_DASHBOARDS.md) — monitoring dashboards
+- [BRANCH_PROTECTION.md](https://github.com/NesiciCoding/RubricMaker/blob/main/docs/BRANCH_PROTECTION.md) — protecting the deployment branch
+
+CI also ships `deploy-vps.yml` and `deploy-hestiacp.yml` workflows for automated deploys to those targets if you configure the required secrets.
 
 ---
 
@@ -80,7 +120,7 @@ docker run -p 8080:80 rubric-maker
 
 1. Import the repository in the Vercel dashboard.
 2. Vercel auto-detects Vite; no extra configuration is needed.
-3. Confirm the settings and deploy.
+3. Confirm and deploy.
 
 Manual settings if Vercel doesn't auto-detect:
 
@@ -89,54 +129,42 @@ Manual settings if Vercel doesn't auto-detect:
 | Framework preset | Vite |
 | Build command | `npm run build` |
 | Output directory | `dist` |
-| Node version | 20 or 22 |
+| Node version | 20 or later (CI uses 24) |
 
 ---
 
 ## Netlify
 
 1. Connect the repository in the Netlify dashboard.
-2. Set the build command to `npm run build` and the publish directory to `dist`.
+2. Build command `npm run build`, publish directory `dist`.
 3. Deploy.
 
-**SPA routing fix:** Netlify's default server returns a 404 for deep-linked URLs. Add a `_redirects` file in `public/` so it is included in the build output:
+**SPA routing:** Rubric Maker uses hash-based routing, so no rewrite rule is strictly required on Netlify — deep links like `/#/rubrics` work out of the box. If you want clean (non-hash) URLs in the future, add a `_redirects` file to `public/` (it gets copied into the build output):
 
 ```
 /* /index.html 200
 ```
 
-This file is already present in the `public/` folder. Netlify picks it up automatically.
+> Note: this file is **not** currently shipped in the repository's `public/` folder — add it if/when you need clean URLs.
 
 ---
 
 ## SharePoint
 
-You can host the application directly in a SharePoint Document Library — no dedicated server required.
+The app can also be hosted in a SharePoint Document Library:
 
-1. **Build the project:**
-   ```bash
-   npm run build
-   ```
+1. **Build:** `npm run build`.
+2. **Rename the entry point:** in `dist/`, rename `index.html` → `index.aspx` (SharePoint serves `.aspx` as web pages; `.html` triggers a download dialog).
+3. **Upload:** upload everything in `dist/` into a folder in a Document Library, preserving structure.
+4. **Launch:** open `index.aspx`.
 
-2. **Rename the entry point:**
-   - In the `dist/` folder, rename `index.html` → `index.aspx`.
-   - SharePoint serves `.aspx` files as web pages; `.html` files trigger a download dialog instead.
-
-3. **Upload to SharePoint:**
-   - Go to your SharePoint site → **Site Contents** → **Documents** (or any Document Library).
-   - Create a folder (e.g., `RubricMaker`).
-   - Upload everything inside `dist/` into that folder, preserving the folder structure.
-
-4. **Launch:**
-   - Click `index.aspx` — the app opens in the browser.
-
-> **Standards integration on SharePoint:** If you use the Common Standards Project API feature, add your SharePoint domain to the "Allowed Origins" list in your CSP API key settings, otherwise the API request will be blocked by CORS.
+> **Standards integration on SharePoint:** if you use the Common Standards Project API, add your SharePoint domain to the **Allowed Origins** list in your CSP API key settings, otherwise the API request is blocked by CORS.
 
 ---
 
 ## Self-hosted file server (nginx / Apache)
 
-Any web server that can serve static files will work. The only special requirement is that all routes must fall back to `index.html` to support client-side routing.
+Rubric Maker uses **hash-based routing** (React Router `createHashRouter`) — URLs look like `https://host/#/rubrics`. Because the route lives after the `#`, **deep links work on any static host without a rewrite rule**. The nginx/Apache fallback config below is therefore optional — include it if you'd like cleaner URL handling or plan to move off hash routing later.
 
 **nginx example:**
 
@@ -160,3 +188,11 @@ RewriteEngine On
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^ index.html [QSA,L]
 ```
+
+---
+
+## After deploying
+
+1. Open the app and check the service worker registered (no console errors).
+2. If you use Supabase: connect the instance (or bake `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` into the build) and confirm a test sync.
+3. Bookmark the **in-app Docs** page for your users — it mirrors this wiki's content inside the app.

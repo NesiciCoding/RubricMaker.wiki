@@ -1,48 +1,55 @@
 # Internationalisation
 
-Rubric Maker uses [i18next](https://www.i18next.com/) and [react-i18next](https://react.i18next.com/) for UI translations. The active language is auto-detected from the browser and can be changed in the application's Settings page.
+Rubric Maker uses [i18next](https://www.i18next.com/) and [react-i18next](https://react.i18next.com/) for UI translations. The active language is auto-detected from the browser (`i18next-browser-languagedetector`) and can be changed in **Settings → General**.
 
 ---
 
 ## Supported languages
 
-| Language | File | Status |
+| Language | File | Loading |
 |---|---|---|
-| English | `src/locales/en.json` | Complete |
-| Dutch | `src/locales/nl.json` | Complete |
-| French | `src/locales/fr.json` | Complete |
-| German | `src/locales/de.json` | Complete |
-| Spanish | `src/locales/es.json` | Complete |
+| English | `src/locales/en.json` | Bundled with the app (always-available fallback) |
+| Dutch | `src/locales/nl.json` | Lazy-loaded on demand |
+| French | `src/locales/fr.json` | Lazy-loaded on demand |
+| German | `src/locales/de.json` | Lazy-loaded on demand |
+| Spanish | `src/locales/es.json` | Lazy-loaded on demand |
+
+English is always available from the first paint; the other four are ~200 KB JSON files each, loaded only when the browser or the user actually selects that language. If a key is missing in a non-English locale, i18next falls back to English; missing keys in English render as the key string itself. Watch the browser console for `i18next::translator: missingKey` warnings during development.
+
+---
+
+## Editing an existing translation
+
+Fix the value directly in the corresponding `src/locales/*.json` file — no code changes needed, and you can open a PR for it on its own. **Keep the key identical to `en.json`; only the value changes.**
 
 ---
 
 ## Adding a new language
 
-1. **Copy the English locale file:**
+1. **Create the locale file** — copy English as a starting point:
    ```bash
    cp src/locales/en.json src/locales/<lang-code>.json
-   # e.g. cp src/locales/en.json src/locales/de.json
+   # e.g. cp src/locales/en.json src/locales/pl.json
    ```
 
-2. **Translate the values** in the new file. Keys must stay identical to `en.json`; only the values change.
+2. **Translate the values.** Keys must stay identical to `en.json`; only the values change.
 
-3. **Register the locale** in `src/i18n.ts`. Import the new JSON file and add it to the `resources` object:
+3. **Register the locale in `src/i18n.ts`.** Locales load lazily through the `lazyLocales` map, so add an entry there (and to the workbox `globIgnores`/runtime-cache pattern in `vite.config.ts` if you want it precached the same way as the others):
    ```ts
-   import de from './locales/de.json';
-
-   i18next.init({
-     resources: {
-       en: { translation: en },
-       nl: { translation: nl },
-       de: { translation: de },   // add this line
-     },
-     // ...
-   });
+   const lazyLocales: Record<string, () => Promise<{ default: Record<string, unknown> }>> = {
+       nl: () => import('./locales/nl.json'),
+       fr: () => import('./locales/fr.json'),
+       de: () => import('./locales/de.json'),
+       es: () => import('./locales/es.json'),
+       pl: () => import('./locales/pl.json'),   // add this line
+   };
    ```
 
-4. **Add the language to the Settings UI** so users can select it. Look for the language selector in `src/pages/SettingsPage.tsx`.
+4. **Add the language to the Settings UI** so users can select it — look for the language selector in `src/pages/SettingsPage.tsx`.
 
-5. **Test** by switching the language in Settings and verifying all pages render correctly without missing keys.
+5. **Right-to-left languages:** the app supports RTL layouts via CSS logical properties, keyed off a small RTL language list (`src/utils/rtlLanguages.ts`). If the new language is RTL (Arabic, Hebrew, Persian, Urdu…), add its code there too and check layouts.
+
+6. **Test.** Switch to the new language in Settings, verify every page renders without missing keys, and run the **language parity tests** (CI enforces key parity across all five locales).
 
 ---
 
@@ -52,13 +59,13 @@ Rubric Maker uses [i18next](https://www.i18next.com/) and [react-i18next](https:
 import { useTranslation } from 'react-i18next';
 
 function MyComponent() {
-  const { t } = useTranslation();
+    const { t } = useTranslation();
 
-  return <h1>{t('myComponent.title')}</h1>;
+    return <h1>{t('myComponent.title')}</h1>;
 }
 ```
 
-Add the corresponding key to **all** locale files — `en.json`, `nl.json`, `fr.json`, `de.json`, and `es.json` — at the same time as writing the component, so keys never go missing.
+Add the corresponding key to **all** locale files — `en.json`, `nl.json`, `fr.json`, `de.json`, `es.json` — at the same time as writing the component, so keys never go missing.
 
 ---
 
@@ -80,12 +87,6 @@ The locale files use nested JSON objects to group related strings:
 ```
 
 Access nested keys with dot notation: `t('rubricBuilder.scoringMode.totalPoints')`.
-
----
-
-## Missing keys
-
-If a translation key is missing in a locale file, i18next falls back to the `en` locale. Missing keys in the `en` locale are returned as the key string itself. Check the browser console for `i18next::translator: missingKey` warnings during development.
 
 ---
 

@@ -2,28 +2,37 @@
 
 ## Overview
 
-Rubric Maker is a **client-side single-page application**. All state is stored in the browser's `localStorage`. An optional Supabase sync layer can mirror data to a PostgreSQL backend for cross-device sync and colleague sharing.
+Rubric Maker is a **client-side single-page application** built with React 19 + TypeScript (strict) and bundled with Vite 8.
+
+- **Supabase is the primary store when a connection is configured** — every collection is mirrored to PostgreSQL, with realtime sync and a pending-queue retry buffer for offline edits.
+- **Without Supabase, the app still runs entirely from browser `localStorage`** (reduced capabilities: no collaboration, no student portal, no multi-device sync). This is a deliberate, supported fallback, not the primary design target.
 
 ```
 Browser
-  └── React SPA (Vite bundle)
-        ├── React Router 6        — client-side routing
-        ├── AppContext             — global state (rubrics, students, grades)
-        ├── localStorage           — primary, synchronous persistence
-        ├── StorageSync            — optional background Supabase mirror
-        │     ├── SupabaseAdapter  — Supabase client wrapper
-        │     └── AttachmentSync   — file upload/download via Supabase Storage
-        ├── Tiptap                 — rich-text editing
-        ├── PDF.js / Mammoth       — document rendering
-        ├── Tesseract.js           — OCR (in a Web Worker)
-        ├── docx / pdfjs-dist      — export generation
-        └── i18next                — UI translations
+  └── React SPA (Vite bundle, PWA with service worker)
+        ├── React Router 7           — client-side routing (all pages lazy-loaded)
+        ├── AppContext               — global state (rubrics, students, grades, settings)
+        │     └── storage.ts         — localStorage read/write (offline buffer only)
+        ├── StorageSync              — background sync singleton (dynamic import via lazyDb.ts)
+        │     ├── SupabaseAdapter    — Supabase client wrapper
+        │     ├── AttachmentSync     — file upload/download via Supabase Storage
+        │     ├── EssayAdapter       — essay assignment/submission sync
+        │     ├── TestAdapter        — test + placement-session sync
+        │     └── FeedbackAudioSync  — per-criterion voice-feedback audio in Storage
+        ├── Supabase Edge Functions  — anonymous share-link flows, placement engine, digests
+        ├── Tiptap                   — rich-text editing (essays, test prompts, news flashes)
+        ├── PDF.js / Mammoth / docx-preview — document rendering
+        ├── Tesseract.js             — OCR (in a Web Worker)
+        ├── docx / pdfjs-dist        — export generation
+        └── i18next                  — UI translations (EN/NL/FR/DE/ES)
 ```
 
 External services (all optional):
-- **Supabase** — PostgreSQL + Storage for cross-device sync and sharing
+- **Supabase** — PostgreSQL + Storage + Auth + realtime, for sync, sharing, and the student portal
 - **Common Standards Project API** — fetches educational standards for the standards picker
-- **Microsoft Graph API** — accesses OneDrive files via Azure MSAL authentication
+- **Free Dictionary API** (`dictionaryapi.dev`) — optional definition enrichment in the vocabulary editor (no key required; CEFR levels come from the bundled CEFR-J word list instead)
+
+> **Note:** an older Microsoft 365 / OneDrive sync integration was **removed** from the app. Any wiki text mentioning Microsoft Graph or MSAL is outdated — see this repo's git history for the pre-removal code.
 
 ---
 
@@ -31,105 +40,96 @@ External services (all optional):
 
 ```
 src/
-├── App.tsx                  # Root component; defines all routes
-├── main.tsx                 # Entry point — mounts <App /> into #root
-├── i18n.ts                  # i18next initialisation
+├── App.tsx                  # Root component; defines all routes (lazy-loaded)
+├── main.tsx                 # Entry point — awaits i18nReady, mounts <App /> into #root
+├── i18n.ts                  # i18next init; en bundled, NL/FR/DE/ES lazy-loaded
+├── index.css                # Global design tokens (--accent, --bg-*, --text-*), data-theme
 │
 ├── components/              # Reusable UI components
-│   ├── Layout/
-│   │   ├── Topbar.tsx       # Top navigation bar
-│   │   └── Sidebar.tsx      # Left navigation sidebar
-│   ├── Statistics/          # Chart components (recharts-based)
-│   ├── Editor/              # Tiptap editor wrappers
-│   ├── CEFR/                # CEFR badge and level picker
-│   ├── Comments/            # Comment bank modal
-│   ├── Standards/           # Common Standards picker modal
-│   └── ...                  # Other modals and shared components
+│   ├── Layout/              # Sidebar (two-tier nav), Topbar, NotificationBell
+│   ├── Editor/              # TipTap wrappers (EssayEditor, tiptapExtensions, ClozeGapExtension)
+│   ├── CEFR/                # CefrBadge, CefrPickerModal, CefrOverviewGrid, track/year bands
+│   ├── Tests/               # Question editor, item analysis, placement components
+│   ├── Flashcards/          # Deck editor, study view, insights
+│   ├── Grading/  Comments/  Standards/  Statistics/  Vocabulary/
+│   ├── Students/  Essay/  Attachments/  Recordings/  Monitor/  Modals/  Search/
+│   ├── auth/                # Login buttons, MigrationPrompt, onboarding helpers
+│   └── ui/                  # ErrorBoundary, RouteSkeleton, HelpPopover, modals
 │
-├── pages/                   # One file per route
-│   ├── PrivacyPage.tsx      # GDPR/AVG in-app privacy documentation (/privacy)
-│   ├── RubricBuilder.tsx    # Create / edit a rubric
-│   ├── RubricList.tsx       # List all rubrics
+├── pages/                   # One file per route (teacher app)
+│   ├── Dashboard.tsx        # Overview: stat cards, at-risk panel
+│   ├── RubricList.tsx / RubricBuilder.tsx
 │   ├── GradeStudent.tsx     # Main grading interface
-│   ├── ComparativeGrading.tsx
-│   ├── Dashboard.tsx        # Statistics overview
-│   ├── StatisticsPage.tsx   # Full analytics page
-│   ├── StudentsPage.tsx     # Student roster management
-│   ├── StudentProfilePage.tsx
-│   ├── ExportPage.tsx       # Export to PDF / Word / CSV
-│   ├── SpeakingSession.tsx  # Oral assessment
-│   ├── SelfAssessPage.tsx   # Student self-assessment
-│   ├── PeerReviewView.tsx   # Peer review
-│   ├── CommentBankPage.tsx
-│   ├── AttachmentsPage.tsx
-│   ├── SettingsPage.tsx
-│   ├── AdminPage.tsx        # Roles, integrations, archive, audit log
+│   ├── ComparativeGrading.tsx / PeerReviewView.tsx / SelfAssessPage.tsx / SpeakingSession.tsx
+│   ├── StudentsPage.tsx / StudentProfilePage.tsx
+│   ├── CefrOverviewPage.tsx / StudentCefrOverviewPage.tsx / StudentLearningPathPage.tsx
 │   ├── VocabularyDashboardPage.tsx
-│   ├── PeerReviewAnalyticsPage.tsx
-│   ├── ActivityDashboardPage.tsx
-│   ├── TestListPage.tsx / TestBuilderPage.tsx / StudentTestPage.tsx / TestResultsPage.tsx
+│   ├── TestListPage.tsx / TestBuilderPage.tsx / TestResultsPage.tsx / LiveMonitorPage.tsx
 │   ├── EssayListPage.tsx / EssayBuilderPage.tsx
-│   ├── LiveMonitorPage.tsx
-│   └── ...
+│   ├── FlashcardsPage.tsx / FlashcardDeckPage.tsx
+│   ├── NewsFlashesPage.tsx / QuestionBankPage.tsx / CommentBankPage.tsx
+│   ├── MarketplacePage.tsx / ModerationQueuePage.tsx / MessagesPage.tsx / NotificationsPage.tsx
+│   ├── StatisticsPage.tsx / ExportPage.tsx / AttachmentsPage.tsx
+│   ├── ActivityDashboardPage.tsx / AdminPage.tsx / SettingsPage.tsx
+│   ├── DocsPage.tsx         # In-app documentation, route map, glossary
+│   ├── PrivacyPage.tsx      # In-app GDPR/AVG documentation (/privacy)
+│   ├── LandingPage.tsx      # Unauthenticated landing page
+│   ├── OnboardingPage.tsx   # First-run setup wizard
+│   └── NotFoundPage.tsx
 │
 ├── context/
-│   ├── AppContext.tsx        # Main state: rubrics, students, grades, settings
+│   ├── AppContext.tsx        # Main state: rubrics, students, grades, settings (7 domain contexts)
 │   └── ToastContext.tsx      # Global toast notification system
 │
 ├── hooks/
-│   ├── useToast.ts           # Convenience hook for triggering toasts
-│   └── useVoiceGrading.ts    # Speech recognition hook
+│   ├── useToast.ts / useConfirm.ts / useMediaRecorder.ts / useTTS.ts
+│   ├── useVoiceGrading.ts    # Speech recognition hook
+│   ├── useDbStatus.ts / useNotificationFeed.ts / useOverdueStudents.ts
+│   ├── useFeedbackAudioSrc.ts / useLiveSessionTelemetry.ts / useUnsavedChangesGuard.ts
 │
 ├── services/
 │   ├── standardsApi.ts       # Common Standards Project API client
-│   ├── microsoftGraph.ts     # Microsoft Graph API client
-│   ├── msalConfig.ts         # Azure MSAL configuration
+│   ├── freeDictionaryApi.ts  # Free Dictionary API (definition enrichment, no key)
 │   ├── mediaStore.ts         # IndexedDB blob store for speaking-session recordings
-│   ├── RecordingSync.ts      # Optional cloud sync of recordings to Supabase Storage
-│   ├── AuditLogger.ts        # Writes admin/grade/auth events to the audit_logs table
-│   └── database/             # Supabase sync layer
-│       ├── SupabaseAdapter.ts      # Raw Supabase client wrapper
-│       ├── StorageSync.ts          # Background sync singleton
-│       ├── AttachmentSync.ts       # File upload/download via Storage
-│       ├── types.ts                # Database-layer TypeScript types
-│       └── index.ts                # Public exports
+│   ├── logging/clientLogger.ts  # Client-side diagnostic log stream (stress-test windows)
+│   └── database/             # Supabase sync layer (dynamically imported — ~450KB chunk)
+│       ├── lazyDb.ts / supabaseConfig.ts  # Dependency-free config read + lazy loader
+│       ├── SupabaseAdapter.ts / StorageSync.ts / AttachmentSync.ts
+│       ├── EssayAdapter.ts / TestAdapter.ts / FeedbackAudioSync.ts
+│       ├── AuditLogger.ts / RecordingSync.ts / signedUrlCache.ts
+│       ├── types.ts / index.ts
 │
 ├── store/
-│   └── storage.ts            # localStorage read / write / serialise helpers
+│   └── storage.ts            # localStorage read/write, rm_pending_sync queue, demo data
 │
-├── utils/
-│   ├── gradeCalc.ts          # Score calculation (total points, weighted)
-│   ├── pdfExport.ts          # PDF report generation
-│   ├── docxExport.ts         # Word document generation (raw)
-│   ├── docxTemplateExport.ts # Word mail-merge template export
-│   ├── textExtraction.ts     # PDF.js + Tesseract OCR pipeline
-│   ├── rubricImport.ts       # Import rubric from JSON
-│   ├── vocabularyAnalyser.ts # NLP vocabulary analysis
-│   ├── grammarChecker.ts     # Grammar analysis via compromise.js
-│   ├── learningGoalsAggregator.ts
-│   ├── essayShareCode.ts     # Share code generation
-│   ├── studentShareCode.ts
-│   ├── nanoid.ts             # Unique ID generation
-│   ├── syncMerge.ts          # LWW + pending-queue conflict resolution for Supabase sync
-│   ├── contrastCheck.ts      # WCAG luminance/contrast-ratio audit (no dependency)
-│   ├── clozeParse.ts         # Parses {{cloze}} and [[hot-text]] test-question syntax
-│   └── ...
+├── utils/                    # Pure, tested logic
+│   ├── gradeCalc.ts / testCalc.ts / cefrStudentAggregator.ts / masteryProfileAggregator.ts
+│   ├── learningPathAggregator.ts / learningGoalsAggregator.ts / standardsCoverageAggregator.ts
+│   ├── vocabularyAnalyser.ts / cefrVocabularyProfiler.ts / grammarChecker.ts / vocabProfileAggregator.ts
+│   ├── syncMerge.ts / syncDiff.ts / clozeParse.ts / placementRouting.ts / placementResult.ts
+│   ├── placementStaircase.ts / placementGenerator.ts / proctorAggregator.ts / eloProgressAggregator.ts
+│   ├── pdfExport.ts / docxExport.ts / docxTemplateExport.ts / docxStyleTemplate.ts
+│   ├── essayExport.ts / periodReportExport.ts / reportCardAggregator.ts / gradebookExportPresets.ts
+│   ├── flashcardScheduler.ts / flashcardInsights.ts / flashcardImport.ts / questionBankImport.ts
+│   ├── textExtraction.ts / rubricImport.ts / contrastCheck.ts / accentScale.ts / rtlLanguages.ts
+│   ├── globalSearch.ts / portalSearch.ts / shareCode.ts / essayShareCode.ts / studentShareCode.ts
+│   ├── csvImportMatch.ts / cohortAggregator.ts / classComparisonAggregator.ts / nanoid.ts
+│   └── … (many more; see the repo for the full list)
 │
 ├── types/
 │   └── index.ts              # All shared TypeScript interfaces and types
 │
 ├── data/
-│   ├── cefrDescriptors.ts    # CEFR level descriptor text
-│   ├── speakingDimensions.ts # Speaking assessment dimensions
-│   ├── templates.ts          # Default rubric templates
-│   └── voTracks.ts           # Dutch VO education track data
+│   ├── cefrDescriptors.ts    # CEFR descriptors + CEFR_LEVEL_COLORS
+│   ├── cefrjVocabulary.ts / openCefrVocabulary.ts  # bundled CEFR word lists
+│   ├── grammarStandards.ts / cefrjGrammar.ts       # grammar taxonomy (CEFR-J Grammar Profile)
+│   ├── speakingDimensions.ts / voTracks.ts / schoolYears.ts / cefrTrackYearTargets.ts
+│   ├── templates.ts / themes.ts / bloomsTaxonomy.ts / ibLearnerProfile.ts / cambridgeExams.ts
+│   └── TutorialSteps.ts / StudentPortalTutorialSteps.ts
 │
 └── locales/
-    ├── en.json               # English UI strings
-    ├── nl.json               # Dutch UI strings
-    ├── fr.json                # French UI strings
-    ├── de.json                # German UI strings
-    └── es.json                # Spanish UI strings
+    ├── en.json               # English UI strings (bundled fallback)
+    ├── nl.json / fr.json / de.json / es.json   # lazy-loaded on demand
 ```
 
 ---
@@ -138,14 +138,21 @@ src/
 
 There is no Redux or Zustand. State is managed with React's built-in `useContext` + `useReducer`.
 
-**`AppContext`** holds:
-- `rubrics` — all rubric definitions
-- `students` — student records and class assignments
-- `grades` — graded rubric submissions (indexed by student + rubric)
-- `commentBank` — reusable feedback snippets
-- `settings` — user preferences (language, theme, Supabase connection, etc.)
+**`AppContext`** is split into seven domain contexts (settings, roster, rubrics, grades, library, etc.) so a dispatch that touches one collection only re-renders consumers that read that domain. It holds:
 
-On every state change, `AppContext` writes the updated state to `localStorage` via `storage.ts`. On startup, it reads the initial state from `localStorage`. The `AppContext` reducer is **not** aware of Supabase — it only writes to localStorage. `StorageSync` observes the context and mirrors changes to Supabase in the background.
+- `rubrics` — rubric definitions (with version history in a separate `rubric_versions` table)
+- `students` — student records, class assignments, cohort metadata
+- `grades` — graded rubric submissions (`studentRubrics`), peer reviews, self-assessments
+- `commentBank` / `questionBank` — reusable feedback snippets and test questions
+- `settings` — language, theme, Supabase connection, digests, etc.
+
+**Persistence rule (Supabase-primary, offline-capable):**
+
+- While a Supabase connection is live, the reducer writes to `localStorage` **only** when offline or disconnected (`isOffline()`); otherwise the authoritative write is the Supabase push (`StorageSync.pushOne`). If a push fails while "connected", the edit lands in the `rm_pending_sync` queue as a per-record retry buffer.
+- On startup/reconnect, `StorageSync.hydrate()` pulls from Supabase and writes a merged snapshot to `localStorage` as an **offline-readiness cache**, not a live mirror.
+- With no connection configured, `localStorage` is the sole, permanent store.
+
+`src/store/storage.ts` is the single write point for localStorage — components never write to it directly.
 
 **`ToastContext`** is a lightweight notification queue. Components call `useToast()` to show success/error/info messages.
 
@@ -153,28 +160,32 @@ On every state change, `AppContext` writes the updated state to `localStorage` v
 
 ## Persistence layer
 
-`src/store/storage.ts` provides typed read/write functions over `localStorage`. Data is serialised as JSON. There is no migration system on the localStorage side — structural changes require a manual backup/restore or a one-time migration function added to the startup path in `AppContext`. The Supabase schema, by contrast, does have a sequential migration system (`supabase/migrations/`, 40+ files as of June 2026) — see [Supabase Sync](Supabase-Sync).
+`src/store/storage.ts` provides typed read/write functions over `localStorage`, serialised as JSON. There is no versioned migration system on the localStorage side (structural changes ship with the app); the Supabase schema, by contrast, has a **sequential migration system — 72 files** in `supabase/migrations/` as of August 2026 (`NNN_description.sql`; a few CLI-generated timestamped files exist too). Migrations are idempotent (`IF NOT EXISTS`), never modified once applied, and verified with `npm run db:reset`. See [Supabase Sync](Supabase-Sync).
 
-`localStorage` has a browser-imposed limit of roughly 5–10 MB. Large attachments (PDFs, images) stored as base64 can approach this limit quickly. The app warns the user when storage is running low.
+`localStorage` has a browser-imposed limit of roughly 5–10 MB. Attachments stored as base64 can approach this quickly; the app warns when storage runs low. The **PWA service worker** (vite-plugin-pwa) precaches the app shell and lazily caches non-English locale chunks; Supabase API routes are explicitly `NetworkOnly` so a cached response never masks a failed sync.
 
 ---
 
 ## Routing
 
-Routes are defined in `src/App.tsx` using React Router 6's `<Routes>` / `<Route>` components. All routes are client-side; the server (or nginx/SharePoint) must fall back to `index.html` for any path to support deep linking.
+Routing uses React Router 7's **hash router** (`createHashRouter` in `src/main.tsx`): URLs look like `https://host/#/rubrics`. Because the route lives after the `#`, **deep links work on any static host with no server rewrite configuration** — no `try_files`/`_redirects` fallback is required.
+
+The teacher app's routes are defined in `src/App.tsx` (`<Routes>` / `<Route>`, every page lazy-loaded). The four **public student share-code routes** (`/feedback/:code`, `/preview/:code`, `/essay/:code`, `/test/:code`) are registered separately in `main.tsx`, outside the app context — they render from URL-encoded data only, so they work without Supabase. The student portal (`/portal/:studentId`, `/portal/:studentId/flashcards/:deckId`, `/privacy`) is gated by role/email matching inside `App.tsx`.
+
+The app also enforces a **single active tab**: a Web Locks API lock (`rubricmaker-active-tab`) shows a "RubricMaker is already open" screen instead of letting two tabs race on the same data.
 
 ---
 
 ## Document processing pipeline
 
-When a student attachment is opened:
+When a student attachment or essay is opened:
 
 1. The file is read as an `ArrayBuffer` in the browser.
 2. **PDF files** → rendered via PDF.js in a canvas; text layer extracted for search.
-3. **DOCX files** → converted to HTML by Mammoth and rendered inline.
+3. **DOCX files** → converted to HTML by Mammoth and rendered in a paginated, TipTap-formatted read-only view; a "view as sent" toggle can switch back to the original `docx-preview` rendering when conversion loses layout fidelity.
 4. **Images** → displayed directly; if no text is detected, Tesseract.js OCR runs in a Web Worker to extract text.
 
-OCR is CPU-intensive. Tesseract runs in a Web Worker to avoid blocking the UI thread.
+OCR is CPU-intensive, so Tesseract runs in a Web Worker to avoid blocking the UI thread. In the grading view, selectable text supports **inline document comments** (anchored, resolvable notes) on essays and DOCX submissions.
 
 ---
 
@@ -184,9 +195,13 @@ OCR is CPU-intensive. Tesseract runs in a Web Worker to avoid blocking the UI th
 |---|---|---|
 | PDF report | PDF.js (canvas → blob) | `src/utils/pdfExport.ts` |
 | Word (raw) | docx | `src/utils/docxExport.ts` |
-| Word (template) | docx + custom mail-merge | `src/utils/docxTemplateExport.ts` |
-| CSV | PapaParse | `src/pages/ExportPage.tsx` |
-| JSON backup | Native `JSON.stringify` | `src/context/AppContext.tsx` |
+| Word (mail-merge template) | docx + custom merge | `src/utils/docxTemplateExport.ts` |
+| Word (style template) | docx + jszip (reads `styles.xml`) | `src/utils/docxStyleTemplate.ts` |
+| Essay export (Markdown/DOCX/PDF) | docx + custom markdown | `src/utils/essayExport.ts` |
+| Period report / report card | shared `buildReportCardSections()` | `src/utils/periodReportExport.ts` |
+| CSV | PapaParse | `src/pages/ExportPage.tsx`, `TestResultsPage.tsx` |
+| JSON backup / question-bank JSON | Native `JSON.stringify` | `AppContext.tsx`, `QuestionBankPage.tsx` |
+| Gradebook presets (Magister/SOMtoday), `.ics` calendar | custom | `src/utils/gradebookExportPresets.ts` |
 
 All exports are generated entirely in the browser and downloaded via `file-saver`.
 
@@ -194,84 +209,45 @@ All exports are generated entirely in the browser and downloaded via `file-saver
 
 ## Design System — "Option B" UI Conventions
 
-A design mockup ("RubricMaker Option B," Claude Design project, referenced from the
-future-roadmap phases below) proposed a page-content-level visual pass across most of
-the app. Research before adopting any of it found the mockup's foundational layer —
-colors, fonts, and the two-tier nav shell — **already shipped** (Phase 9.5's "Warm
-Scholar" re-skin and two-tier navigation redesign). What the mockup actually adds is a
-set of smaller, reusable content patterns. This section is the canonical reference for
-those patterns so each roadmap phase that touches them (27+ below) implements the same
-shape instead of re-deriving it per PR.
+A design mockup ("RubricMaker Option B," Claude Design project) proposed a page-content-level visual pass across most of the app. Research before adopting any of it found the mockup's foundational layer — colors, fonts, and the two-tier nav shell — **already shipped** (the "Warm Scholar" re-skin and two-tier navigation redesign). What the mockup actually adds is a set of smaller, reusable content patterns. This section is the canonical reference for those patterns so roadmap phases implement the same shape instead of re-deriving it per PR.
 
-- **Color tokens & fonts** — already shipped, no new decision. Tokens live in
-  `src/index.css` (`--bg`, `--bg-raised`, `--bg-elevated`, `--bg-card`, `--border`,
-  `--border-light`, `--text`/`--text-muted`/`--text-dim`, `--accent`/`--accent-hover`/
-  `--accent-fg`/`--accent-soft`, `--green`/`--yellow`/`--red`/`--purple`), toggled via
-  `data-theme` on `<html>`. Fonts (`Bricolage Grotesque` for display/headings via
-  `--font-display`, `Hanken Grotesk` for body via `--font`) are already loaded in
-  `index.html`.
-- **Two-tier nav shell** — already shipped, no new decision. `src/components/Layout/
-  Sidebar.tsx` (icon rail of top-level domains + a contextual sub-panel for the active
-  domain's pages) and `Topbar.tsx` (search, notifications, theme toggle) are the
-  canonical implementation.
-- **CEFR level colors** — canonical mapping is `CEFR_LEVEL_COLORS` in
-  `src/data/cefrDescriptors.ts`, consumed by the shared `CefrBadge` component
-  (`src/components/CEFR/CefrBadge.tsx`). The mockup ships its own close-but-not-
-  identical palette (e.g. its A1 is `#C77F3A` vs. the app's `#A0662E`) — **decision:
-  keep the existing app palette**; do not fork a second CEFR color source from the
-  mockup.
-- **Card/List segmented-toggle pattern** — a pill-shaped segmented control (two
-  options, active option gets `background: var(--accent)` + `color: var(--accent-fg)`,
-  inactive stays transparent with `color: var(--text-muted)`) for switching a page
-  between a card-grid view and a data-table view. Target pattern for any page that
-  needs both — see Phase 36 below for the first pages to adopt it (Rubrics, Tests).
-- **Stat-card-with-trend pattern** — icon chip (colored, in a rounded `--accent-soft`-
-  style tint) + a large number + a label, with a small trend badge underneath. Shipped
-  for the first time on `Dashboard.tsx` (rubrics/students/grades/needs-grading cards);
-  the trend badge shows a real "+N this week" count derived from existing timestamps
-  (`createdAt`/`updatedAt`/`gradedAt`) rather than a fabricated percentage, since the
-  app has no historical-snapshot mechanism to compute a true week-over-week delta.
-  Reuse this shape rather than inventing a new stat-card style on Statistics or
-  elsewhere.
-- **Criterion × level grading grid pattern** — the mockup's target shape for the
-  Grading page: a literal grid (criteria as rows, levels as columns, each cell
-  clickable to score) instead of the current stacked-card-per-criterion layout. This
-  is documented here as a spec ahead of Phase 40 being picked up, since it's the
-  highest-risk item in the backlog (the app's most complex page) and benefits from a
-  written target before any code changes.
-- **Focus-mode page pattern** — the shared shape behind the student portal's essay/
-  test/vocabulary-study experiences: an exit control, a saved-indicator or progress
-  badge, a time-remaining or count badge, and a sidebar carrying context (prompt text
-  + tips for essay writing, a flagged/unseen question palette + legend for tests, a
-  deck word-list for vocabulary study). Target spec for Phase 41 below.
-- **Filter chip vs. dropdown** — the mockup prefers pill/chip filters over `<select>`
-  dropdowns for cohort/class pickers. Noted as the target convention for new UI, but
-  **not** retroactively required on pages that already use a working `<select>`
-  (Statistics, CEFR Overview) unless a phase explicitly picks that up. The Students
-  roster's "keep per-class tabs vs. adopt chips + a combined roster" question is left
-  as an open decision for whoever picks up Phase 38, not resolved here.
+- **Color tokens & fonts** — tokens live in `src/index.css` (`--bg`, `--bg-raised`, `--bg-elevated`, `--bg-card`, `--border`, `--border-light`, `--text`/`--text-muted`/`--text-dim`, `--accent`/`--accent-hover`/`--accent-fg`/`--accent-soft`, `--green`/`--yellow`/`--red`/`--purple`), toggled via `data-theme` on `<html>`. Fonts (Bricolage Grotesque for display/headings via `--font-display`, Hanken Grotesk for body via `--font`) are preloaded in `index.html`.
+- **Two-tier nav shell** — `src/components/Layout/Sidebar.tsx` (icon rail of top-level domains + a contextual sub-panel) and `Topbar.tsx` (search, notifications, theme toggle) are the canonical implementation.
+- **CEFR level colors** — canonical mapping is `CEFR_LEVEL_COLORS` in `src/data/cefrDescriptors.ts`, consumed by the shared `CefrBadge` component. Keep the app palette; do not fork a second CEFR color source.
+- **Card/List segmented-toggle pattern** — a pill-shaped segmented control (active option gets `background: var(--accent)` + `color: var(--accent-fg)`) for switching a page between card-grid and data-table views (Rubrics, Tests).
+- **Stat-card-with-trend pattern** — icon chip + large number + label, with a trend badge underneath, first shipped on `Dashboard.tsx`; trend badges derive from real timestamps (`createdAt`/`updatedAt`/`gradedAt`), never fabricated percentages.
+- **Criterion × level grading grid pattern** — the target shape for the Grading page (criteria as rows, levels as columns, clickable cells) — implemented as an optional grid layout in `GradeStudent.tsx`.
+- **Focus-mode page pattern** — the shared shape behind the student portal's essay/test/vocabulary-study experiences: an exit control, saved/progress badge, time/count badge, and a context sidebar.
+- **Filter chip vs. dropdown** — pill/chip filters preferred over `<select>` for cohort/class pickers on new UI; existing `<select>`s are not retroactively required to change.
 
 ---
 
 ## Tech stack summary
 
-| Layer | Library | Version |
+| Layer | Library | Version (package.json) |
 |---|---|---|
 | UI framework | React | 19 |
-| Language | TypeScript | 6 (strict) |
-| Build tool | Vite | 8 |
+| Language | TypeScript | 6 (strict, target ESNext) |
+| Build tool | Vite | 8 (+ vite-plugin-pwa) |
 | Routing | React Router | 7 |
-| Rich-text editor | Tiptap | 3.23 |
+| Rich-text editor | TipTap | 3.29 |
 | Drag and drop | @hello-pangea/dnd | 18 |
-| Charts | Recharts | 2.12 |
-| Document rendering | PDF.js, Mammoth, docx-preview | — |
-| OCR | Tesseract.js | 5.1 |
-| NLP | compromise.js | 14.15 |
-| Export (Word) | docx | 9.5 |
-| Export (CSV) | PapaParse | 5.4 |
-| Microsoft auth | @azure/msal-browser | 3.2 |
-| Database sync (optional) | @supabase/supabase-js | 2.x |
-| i18n | i18next, react-i18next | 25 / 16 |
+| Charts | Recharts | 3 |
+| Document rendering | PDF.js (pdfjs-dist), Mammoth, docx-preview | — |
+| OCR | Tesseract.js | 7 |
+| NLP | compromise.js | 14.16 |
+| Spaced repetition | ts-fsrs (FSRS v6) | 5 |
+| Export (Word) | docx | 9.7 |
+| Export (CSV) | PapaParse | 5.5 |
+| Icons | lucide-react | 1.29 |
+| QR codes | qrcode | 1.5 |
+| Misc | jszip, dompurify, file-saver, read-excel-file, @radix-ui/react-dialog, @floating-ui/dom | — |
+| Database sync (optional) | @supabase/supabase-js | 2.112 |
+| i18n | i18next, react-i18next, i18next-browser-languagedetector | 26 / 17 |
 | Speech | react-speech-recognition | 4 |
-| Testing | Vitest + Testing Library | 4.1 |
-| Container runtime | nginx Alpine | — |
+| Unit tests | Vitest + Testing Library (jsdom) | 4 |
+| E2E tests | Playwright | 1.62 |
+| Tour | react-joyride | 3.2 |
+| Container runtime | nginx Alpine (+ optional Caddy for HTTPS) | — |
+
+*(Versions are the ranges in `package.json` at the time of writing — always check `package.json` for the current pin.)*

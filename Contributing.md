@@ -23,9 +23,8 @@ Thank you for wanting to improve Rubric Maker. This page covers the workflow for
 5. Make your changes.
 6. **Verify everything passes:**
    ```bash
-   npm run typecheck
-   npm run lint
-   npm run test
+   npm run check   # typecheck + lint + format check + unit tests
+   npm run e2e     # optional but recommended if your change touches UI flows
    ```
 7. **Push** your branch and open a pull request against `main`.
 
@@ -54,19 +53,23 @@ Example: `feat/voice-grading-nl` or `fix/export-pdf-unicode`.
 - **Write a clear description** explaining *what* changed and *why*.
 - **All CI checks must pass** before a PR can be merged:
   - Type-check (`npm run typecheck`)
-  - Lint (`npm run lint`)
-  - Tests with coverage (`npm run coverage`)
+  - Lint (`npm run lint`) and format check (`npm run format:check`)
+  - Unit tests with coverage (`npm run coverage`) — thresholds in `vite.config.ts` are enforced
+  - Playwright e2e for UI-affecting changes
 - If your change affects the UI, include a screenshot or short screen recording in the PR description.
-- If your change adds a user-facing string, add the translation key to **all five** locale files: `en.json`, `nl.json`, `fr.json`, `de.json`, `es.json`.
+- If your change adds a user-facing string, add the translation key to **all five** locale files: `en.json`, `nl.json`, `fr.json`, `de.json`, `es.json` (CI enforces parity).
+- If your change ships a user-facing page or feature, keep the **docs triad** in sync: the in-app Docs page (`src/pages/DocsPage.tsx`), the README feature list, and the landing page feature cards.
 
 ---
 
 ## Writing tests
 
-- Co-locate tests with their source file in a `__tests__/` subdirectory.
+- Co-locate unit tests with their source file in a `__tests__/` subdirectory.
 - Use `src/test-utils/renderWithProviders.tsx` for components that need React Context.
 - Test behaviour, not implementation. Check what the user sees and does, not internal state.
 - Mock only what you must (browser APIs, external services). Prefer testing against real implementations where possible.
+- Add a Playwright e2e spec in `e2e/specs/` for meaningful user flows (see [Development Guide](Development-Guide)).
+- Flaky tests get **quarantined**, not deleted — see the quarantine tooling in the repo (`scripts/ci-quarantine-detect.py`, `quarantine-unit.json`).
 
 ---
 

@@ -1,12 +1,13 @@
 # Supabase Sync (optional)
 
-Rubric Maker works entirely offline via `localStorage`. The Supabase sync layer is an **opt-in** feature that adds:
+Rubric Maker works entirely without a backend — everything runs from browser `localStorage` (reduced capabilities). Connecting an optional **Supabase** instance upgrades the app to its full feature set:
 
-- **Cross-device sync** — your rubrics, students, and grades are available on every device you sign in to.
-- **Colleague sharing** — share a rubric or class with another teacher account (read-only or editable).
-- **File storage offload** — attachments and export templates are stored in Supabase Storage instead of base64 strings in localStorage, removing the 5–10 MB browser storage limit for files.
+- **Cross-device sync** — rubrics, students, grades, essays, tests, flashcards, and settings available on every device you sign in to.
+- **Colleague sharing** — share a rubric or class with another teacher account (viewer or editor), plus the school Marketplace and department sharing.
+- **Student portal** — self-assessment, essay submission, test-taking, flashcards, news flashes, and student→teacher messaging.
+- **File storage offload** — attachments and templates live in Supabase Storage instead of base64 strings, removing the 5–10 MB browser limit for files.
 
-`localStorage` remains the synchronous primary store. Supabase syncs in the background and the app loads instantly from `localStorage` even when offline or disconnected.
+> **Storage model (important):** when a Supabase connection is configured, **Supabase is the primary store**. `localStorage` is not a permanent duplicate — while connected, edits are pushed to Supabase, and `localStorage` only buffers edits made while offline (`isOffline()`), plus a pending-queue retry buffer (`rm_pending_sync`) for failed pushes. On reconnect the queue flushes; on startup a merged snapshot is cached locally as an offline-readiness copy. With **no** connection configured, `localStorage` is the sole, permanent store. (This "Supabase-primary, offline-capable" model replaced the older "offline-first" framing.)
 
 ---
 
@@ -14,13 +15,17 @@ Rubric Maker works entirely offline via `localStorage`. The Supabase sync layer 
 
 ```
 Browser
-  └── AppContext (localStorage — primary, synchronous)
-        └── StorageSync singleton (background, async)
-              ├── SupabaseAdapter  — Supabase client wrapper
-              └── AttachmentSync  — file upload/download via Supabase Storage
+  └── AppContext (reducer — writes localStorage only when isOffline())
+        └── StorageSync singleton (background, async; loaded via lazyDb.ts)
+              ├── SupabaseAdapter   — Supabase client wrapper (RLS, realtime, auth)
+              ├── AttachmentSync    — file upload/download via Supabase Storage
+              ├── EssayAdapter      — essay assignments & submissions
+              ├── TestAdapter       — tests, results, placement sessions
+              └── FeedbackAudioSync — per-criterion voice-feedback audio in Storage
+        └── Supabase Edge Functions — anonymous share-link flows, placement, digests
 ```
 
-The `AppContext` reducer is unchanged — components never talk to Supabase directly. `StorageSync` subscribes to state changes, mirrors them to Supabase, and hydrates `localStorage` from the DB on reconnect.
+Components never talk to Supabase directly. `StorageSync` subscribes to state changes, mirrors them to Supabase, hydrates `localStorage` from the DB on reconnect (full hydrate, or a partial refresh of just the changed collections via realtime), and handles the pending queue.
 
 ---
 
@@ -34,8 +39,7 @@ The `AppContext` reducer is unchanged — components never talk to Supabase dire
 ### Steps
 
 ```bash
-# Start a local Supabase stack
-supabase start
+npm run db:start        # or: supabase start
 ```
 
 The CLI prints something like:
@@ -46,7 +50,7 @@ anon key: eyJhbGci...
 Studio:   http://127.0.0.1:54323
 ```
 
-In the app, go to **Settings → Database → Connect & Sync** and paste the URL and anon key.
+In the app, go to **Settings → Administration → Database → Connect & Sync** and paste the URL and anon key. (Supabase Studio for browsing the database: http://127.0.0.1:54323.)
 
 Alternatively, add them to `.env.local` to pre-fill the form automatically:
 
@@ -57,10 +61,13 @@ VITE_SUPABASE_ANON_KEY=eyJhbGci...
 
 > `.env.local` is gitignored. Never commit real credentials to the repository.
 
-### Stopping the local stack
+### Useful commands
 
 ```bash
-supabase stop
+npm run db:start      # start the local stack
+npm run db:stop       # stop it
+npm run db:reset      # drop everything and re-apply all migrations from scratch
+npm run db:status     # print connection info/ports
 ```
 
 ---
@@ -71,88 +78,139 @@ supabase stop
 
 Go to [supabase.com](https://supabase.com) and create a new project.
 
-> **Region:** Choose **eu-central-1 (Frankfurt)** for AVG/GDPR compliance when serving EU users.
+> **Region:** choose **eu-central-1 (Frankfurt)** for AVG/GDPR compliance when serving EU users.
 
 ### 2. Run the database migrations
 
-The 40+ migration files in `supabase/migrations/` set up the full schema, applied sequentially. Run them in order using the Supabase dashboard SQL editor, or push them via the CLI:
+The **72 migration files** in `supabase/migrations/` set up the full schema, applied sequentially (`NNN_description.sql`; a few CLI-generated timestamped files exist too). Run them in order using the Supabase dashboard SQL editor, or push them via the CLI:
 
 ```bash
 supabase db push --db-url "postgresql://postgres:<password>@<host>:5432/postgres"
 ```
 
-Key migrations (not exhaustive — see `supabase/migrations/` for the full sequential history):
+Selected migrations (not exhaustive — see `supabase/migrations/` for the full sequential history):
 
 | Migration | What it does |
 |---|---|
-| `001_initial_schema.sql` | Creates the core tables (`rubrics`, `students`, `classes`, `student_rubrics`, `attachments`, etc.) |
-| `002_rls_policies.sql` | Enables Row Level Security — each user can only read/write their own rows |
-| `003_storage_buckets.sql` | Creates the `attachments` and `templates` storage buckets with RLS |
-| `004_profile_trigger.sql` | Auto-creates a `profiles` row when a new auth user signs up |
-| `033_tests_tables.sql` | Tests, student test attempts, and proctoring tables |
-| `034_recordings_storage.sql` | Speaking-session recording storage bucket |
-| `037_rename_user_role_to_teacher.sql` | Renames the `user` role to `teacher`; adds `admin`/`observer` roles |
-| `038_audit_logs.sql` | Adds the `audit_logs` table backing Admin → Audit |
+| `001_initial_schema.sql` | Core tables: `rubrics`, `students`, `classes`, `student_rubrics`, `attachments`, … |
+| `002_rls_policies.sql` | Row Level Security — users can only read/write their own rows |
+| `003_storage_buckets.sql` | Storage buckets `attachments` + `export-templates` with RLS |
+| `004_profile_trigger.sql` | Auto-creates a `profiles` row on new auth sign-up |
+| `008_essay_tables.sql` | Essay assignments/submissions + `essays` storage bucket |
+| `012_site_config.sql` | `site_config` table (school-level configuration) |
+| `015_auto_student_role.sql` | Auto-assigns the `student` role to matching users |
+| `016_schools_onboarding.sql` | `schools` table + onboarding flow |
+| `033_tests_tables.sql` | Tests, student attempts, proctoring tables |
+| `034_recordings_storage.sql` | Speaking-session `recordings` bucket |
+| `037_rename_user_role_to_teacher.sql` | `user` role → `teacher`; adds `admin`/`observer` |
+| `038_audit_logs.sql` | `audit_logs` table backing Admin → Audit |
+| `040_rubric_marketplace.sql` | Marketplace sharing model |
+| `044_test_assignments.sql` | `test_assignments` (class assignments, due dates) |
+| `048_nightly_backup.sql` | Nightly per-owner data dumps to the `backups` bucket |
+| `050_messages.sql` | Student↔teacher messaging |
+| `051_flashcards.sql` | Flashcard decks/assignments/reviews (FSRS state) |
+| `056_test_multiple_attempts.sql` | Practice-mode retakes (`UNIQUE(assignment_id, attempt_number)`) |
+| `057_news_flashes.sql` | News flashes + read receipts |
+| `058_rubric_versions.sql` | Rubric version history moved to its own table |
+| `059_scheduled_digest.sql` | `pg_cron`-driven email digest job |
+| `061_question_bank.sql` | Question bank items |
+| `063_placement_sessions.sql` | Adaptive placement runs |
+| `066/067_notification_dismissals*.sql` | Cross-device notification dismissal state |
+| `068_student_flashcard_decks.sql` | Student-created flashcard decks |
+| `069_feedback_audio_storage.sql` | Per-criterion voice-feedback audio bucket |
+| `2026…_delete_old_attachments_fn.sql` | Housekeeping function (timestamped, CLI-generated) |
 
 ### 3. Connect the app
 
-In the app, go to **Settings → Database → Connect & Sync** and enter your project URL and anon key (found in **Project Settings → API** in the Supabase dashboard).
+In the app, go to **Settings → Administration → Database → Connect & Sync** and enter your project URL and anon key (found in **Project Settings → API** in the Supabase dashboard). The connection status indicator and sync controls live on the same panel (and in **Admin → Database**).
+
+> 📷 **Screenshot placeholder:** `images/settings-database-connected.png` — the database panel showing a connected instance.
 
 ---
 
 ## Database schema
 
-All tables follow the same pattern: `id` (text, primary key), `owner_id` (uuid, FK to `profiles`), and a `data` JSONB column holding the full entity. This avoids complex camelCase ↔ snake_case column mapping while keeping RLS policies simple.
+All tables follow the same pattern: `id` (text, primary key), `owner_id` (uuid, FK to `profiles`), and a `data` JSONB column holding the full entity — avoiding camelCase ↔ snake_case column mapping while keeping RLS policies simple.
 
 | Table | Description |
 |---|---|
 | `profiles` | One row per auth user; auto-created by trigger |
-| `rubrics` | Rubric definitions |
-| `classes` | Class definitions |
-| `class_members` | Many-to-many: classes shared with other teachers (`viewer` or `editor` role) |
+| `schools` | School records (onboarding, marketplace scoping) |
+| `site_config` | Site-level configuration |
+| `rubrics` / `rubric_versions` | Rubric definitions + separate version history |
+| `classes` / `class_members` | Class definitions; sharing with other teachers (`viewer`/`editor`) |
 | `students` | Student records, linked to a class |
-| `student_rubrics` | Graded rubrics + peer reviews (distinguished by `is_peer_review`) |
-| `attachments` | Attachment metadata; the file lives in Supabase Storage |
-| `comment_bank` | Reusable feedback snippets |
-| `export_templates` | Word mail-merge template metadata; file in Storage |
+| `student_rubrics` | Graded rubrics + peer reviews (`is_peer_review`) |
+| `attachments` | Attachment metadata; file in Storage |
+| `comment_bank` / `comment_snippets` | Feedback snippets (snippets is the legacy table, kept non-destructively) |
+| `question_bank_items` | Reusable test questions and section bundles |
+| `export_templates` | Mail-merge/style template metadata; file in Storage |
 | `grade_scales` | Custom grade scale definitions |
-| `comment_snippets` | Individual comment snippet entries |
 | `favorite_standards` | Saved CSP standard codes |
-| `tests` / `student_tests` | Test definitions and student attempts/results |
-| `essay_assignments` | Standalone essay-workspace assignments and templates |
+| `tests` / `student_tests` / `test_assignments` | Test definitions, attempts/results, class assignments |
+| `essay_assignments` / `essay_submissions` | Essay workspace assignments and submissions |
+| `flashcard_decks` / `flashcard_assignments` / `flashcard_reviews` | Decks (incl. student-owned), assignments, FSRS review state |
+| `news_flashes` / `news_flash_reads` | Teacher articles + read receipts |
+| `messages` | Student↔teacher threads |
+| `document_comments` | Inline anchored comments on submissions |
+| `placement_sessions` | Adaptive placement runs (mst/staircase/generator) |
+| `notification_dismissals` | Cross-device dismissal state |
 | `audit_logs` | Admin/grade/auth event log (Admin → Audit) |
+| `client_logs` | Optional diagnostic log stream (stress-test windows) |
 
-Recordings (speaking sessions) are stored as blobs in Supabase Storage, not in a `jsonb` table — see `mediaStore.ts` / `RecordingSync.ts` in [Architecture](Architecture).
+### Storage buckets
+
+| Bucket | Contents |
+|---|---|
+| `attachments` | Grading attachments (DOCX, PDF, images) |
+| `export-templates` | Mail-merge/style DOCX templates |
+| `essays` | Essay submission files |
+| `recordings` | Speaking-session audio recordings |
+| `feedback-audio` | Per-criterion voice-feedback audio (kept out of `student_rubrics.data`) |
+| `backups` | Nightly per-owner JSON data dumps |
+
+Access is controlled by storage policies matching `auth.uid()` to the uploader. Recordings also flow through `mediaStore.ts` (IndexedDB) locally and `RecordingSync.ts` for cloud sync.
+
+### Edge functions
+
+`supabase/functions/` (TypeScript for Deno) handles server-authoritative flows that need the service role or anonymous access:
+
+| Function | Purpose |
+|---|---|
+| `get-essay-assignment` / `submit-essay` | Anonymous essay share-link flow |
+| `get-test-assignment` / `submit-test` | Anonymous test share-link flow |
+| `next-placement-question` | Server-authoritative adaptive placement (generator engine) |
+| `notify-student-graded` / `notify-student-message` | Magic-link placeholder emails to students |
+| `scheduled-digest` | Nightly email digest (via `pg_cron`) |
+| `set-student-password` | Student portal password management |
+| `nightly-backup` | Per-owner data dumps to the `backups` bucket |
+| `delete-old-attachments` | Housekeeping for stale attachments |
 
 ---
 
 ## Conflict resolution & sync strategy
 
-RubricMaker is offline-first: localStorage is always the source of truth, and Supabase is an optional sync layer. Conflicts can arise whenever the same record is edited on two devices (or one device edits offline while another edits online). The merge logic lives in `src/utils/syncMerge.ts` and runs at three points: startup sync, network-reconnect hydration, and after an in-page OTP sign-in.
+The merge logic lives in `src/utils/syncMerge.ts` (with `syncDiff.ts`) and runs at startup sync, network-reconnect hydration, and after an in-page OTP sign-in.
 
 ### Last-write-wins (LWW)
 
-Every collection with an edit/update action carries an `updatedAt` timestamp, set automatically whenever a record is created or saved:
+Every collection with an edit/update action carries an `updatedAt` timestamp, set automatically on create/save: rubrics, graded rubrics, peer reviews, classes, students, grade scales, comment snippets, comment-bank items, self-assessments, speaking sessions, document analysis results, and more.
 
-- Rubrics, graded rubrics (`studentRubrics`), peer reviews, classes, students, grade scales, comment snippets, comment bank items, self-assessments, speaking sessions, and document analysis results.
-
-When the same record exists both locally and remotely, the merge keeps **whichever copy has the later `updatedAt`** — the entire record is replaced, not merged field-by-field. There is no field-level merge: if two devices edit different fields of the same rubric while both offline, the device that reconnects last with the newer timestamp wins for the whole record, and the other device's concurrent edit to that record is discarded.
-
-`attachments`, `exportTemplates`, and `favoriteStandards` are add/delete-only (no edit action), so they have no `updatedAt` and rely on pending-queue protection only (below).
+When the same record exists locally and remotely, the merge keeps **whichever copy has the later `updatedAt`** — the whole record is replaced, not merged field-by-field. If two devices edit different fields of the same rubric while offline, the device that reconnects last wins the whole record; the other device's concurrent edit to that record is discarded.
 
 ### Pending-queue protection
 
-Local edits made while offline are queued in `rm_pending_sync` (localStorage) and flushed automatically when the app comes back online. While a record has a queued (not-yet-flushed) write, the merge **always keeps the local copy**, regardless of timestamps — this prevents reconnect-hydration from clobbering an edit that hasn't reached the server yet.
+Local edits made while offline are queued in `rm_pending_sync` (localStorage) and flushed when the app comes back online. While a record has a queued (not-yet-flushed) write, the merge **always keeps the local copy**, regardless of timestamps — preventing reconnect-hydration from clobbering an edit that hasn't reached the server yet.
 
 ### Deletions
 
-Remote state is the baseline for deletions: if a record exists locally but was deleted remotely (and has no pending queue entry protecting it), it is dropped during the merge. A pending local delete is not "resurrected" by a stale remote copy.
+Remote state is the baseline for deletions: a record that exists locally but was deleted remotely (with no pending-queue entry protecting it) is dropped during the merge. A pending local delete is not "resurrected" by a stale remote copy.
 
 ### Limits
 
-- **Record-level only** — concurrent edits to *different fields* of the same record are not merged; one edit wins entirely, and the other device's concurrent change is silently lost.
-- **Clock-dependent** — LWW compares ISO timestamps from each device's local clock. Significant clock skew between devices could cause an older edit to win.
-- **No conflict UI** — there is currently no notification when a concurrent edit was discarded by LWW. Teachers working on the same rubric, class, or grade from multiple devices at the same time should be aware that the most recently saved version wins silently.
+- **Record-level only** — concurrent edits to *different fields* of the same record are not merged; one edit wins entirely.
+- **Clock-dependent** — LWW compares ISO timestamps from each device's local clock; significant clock skew could let an older edit win.
+- **No conflict UI** — there is no notification when a concurrent edit was discarded by LWW. The sync indicator in the database panel reflects connection state; teachers working on the same record from multiple devices should know the most recently saved version wins silently.
 
 ---
 
@@ -162,7 +220,8 @@ Remote state is the baseline for deletions: if a record exists locally but was d
 |---|---|
 | First connect | Anonymous session — no email required |
 | Upgrade to named account | Email magic-link (OTP) sign-in via Settings |
-| Sharing rubrics/classes | Both parties must have a named (non-anonymous) account |
+| Sharing rubrics/classes | Both parties need a named (non-anonymous) account |
+| Students | Portal-authenticated via a linked student record (role `student`); optional password set via the `set-student-password` edge function |
 
 Anonymous sessions persist across browser restarts via the Supabase auth cookie. Upgrading to a named account merges the anonymous data into the new user's account.
 
@@ -177,16 +236,15 @@ Once signed in with a named account:
 3. Choose **Viewer** (read-only) or **Editor** access.
 4. The colleague sees the shared item appear in their list on next sync.
 
-Sharing is managed via the `class_members` table and RLS policies that grant read access to shared rows.
+Sharing is managed via the `class_members` table and RLS policies that grant read access to shared rows. The **Marketplace** (publish/clone/upvote items school-wide) and **department sharing** (live, read-only visibility for the whole school) build on the same school-scoped model.
 
 ---
 
 ## Migrating existing data to Supabase
 
-If you have existing data in `localStorage` and want to move it to Supabase:
-
-1. Connect to Supabase (Settings → Database → Connect & Sync).
-2. Click **Push local → database** to bulk-upload all localStorage data to Supabase.
+1. Connect to Supabase (Settings → Administration → Database → Connect & Sync).
+2. Use **Push local → database** (Admin → Database, or the same panel) to bulk-upload all localStorage data to Supabase.
+3. **Pull database → local** does the reverse (e.g. after a long offline period or a fresh device).
 
 ---
 
@@ -194,25 +252,26 @@ If you have existing data in `localStorage` and want to move it to Supabase:
 
 | Variable | Description | Required |
 |---|---|---|
-| `VITE_SUPABASE_URL` | Your Supabase project URL (e.g. `https://xyz.supabase.co`) | No — can be entered in UI |
-| `VITE_SUPABASE_ANON_KEY` | Supabase anon (public) key | No — can be entered in UI |
+| `VITE_SUPABASE_URL` | Supabase project URL (e.g. `https://xyz.supabase.co` or `http://127.0.0.1:54321`) | No — can be entered in the UI |
+| `VITE_SUPABASE_ANON_KEY` | Supabase anon (public) key | No — can be entered in the UI |
+| `VITE_STRESS_TEST_LOGGING` | Enables the `client_logs` diagnostic stream (build-time) | No |
 
-Copy `.env.example` to `.env.local` and fill in the values. `.env.local` is never committed to version control.
+Copy `.env.example` to `.env.local` and fill in the values; `.env.local` is never committed to version control. The same two Supabase variables are also the Docker build args in `docker-compose.yml`.
 
 ---
 
 ## Troubleshooting
 
-### "Failed to connect" in Settings
+### "Failed to connect" in Settings/Admin
 
-- Check that the URL starts with `https://` (cloud) or `http://127.0.0.1:54321` (local).
-- Check that the anon key is the full JWT string.
-- For local: confirm `supabase start` is running and Docker is up.
+- Check the URL starts with `https://` (cloud) or `http://127.0.0.1:54321` (local).
+- Check the anon key is the full JWT string.
+- For local: confirm `npm run db:start`/`supabase start` is running and Docker is up.
 
 ### Data not appearing after connect
 
-Click **Pull Now** in **Settings → Database**. The initial hydration runs automatically on connect, but can be triggered manually.
+Initial hydration runs automatically on connect/sign-in. If something looks stale, use **Pull database → local** in Admin → Database to force a full refresh.
 
 ### localStorage and Supabase out of sync
 
-After a long offline period, Supabase may have newer data than localStorage. Use **Pull Now** to overwrite localStorage with the DB state, or **Push local → database** to do the reverse.
+After a long offline period, Supabase may hold newer data than the local cache. Use **Pull database → local** to overwrite the local cache with the DB state, or **Push local → database** for the reverse.

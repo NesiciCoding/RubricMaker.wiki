@@ -4,7 +4,7 @@
 
 | Tool | Minimum version | Notes |
 |---|---|---|
-| [Node.js](https://nodejs.org) | **20** | The CI pipeline uses Node 22; both work locally |
+| [Node.js](https://nodejs.org) | **20** | The CI pipeline currently uses Node 24; anything 20+ works locally |
 | npm | **10** | Bundled with Node 20+ — no separate install needed |
 | Git | any | For cloning the repository |
 | A modern browser | — | Chrome, Edge, Firefox, or Safari |
@@ -43,6 +43,8 @@ This installs all runtime and development dependencies listed in `package.json`.
 
 ## Step 2b — (Optional) Configure Supabase environment variables
 
+> The Docker deployment uses its own env file — see [Deployment](Deployment) → Docker for `.env.docker.example`.
+
 If you want the Supabase connection form in Settings to be pre-filled, copy the env template:
 
 ```bash
@@ -70,10 +72,11 @@ If the dev server starts and the app opens in the browser, you're good. To doubl
 ```bash
 npm run typecheck   # TypeScript type-check (no output = all good)
 npm run lint        # ESLint
+npm run format:check   # Prettier
 npm run test        # Run the test suite
 ```
 
-All three should complete without errors on a clean install.
+All should complete without errors on a clean install. `npm run check` runs all of them in one go.
 
 ---
 
