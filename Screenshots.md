@@ -2,11 +2,15 @@
 
 This page is the **single source of truth for every screenshot referenced across the wiki**.
 
-Each screenshot is marked in the documentation with a visible placeholder line that looks like this:
+Captured screenshots are embedded directly into the documentation pages, like this:
 
-> 📷 **Screenshot placeholder:** `images/rubric-builder-criteria.png` — Rubric Builder with two criteria and the level columns.
+![Rubric Builder with two criteria and the level columns](images/rubric-builder-criteria.png)
 
-That line tells you three things:
+*Rubric Builder with two criteria and the level columns.*
+
+Screenshots that are **not captured yet** stay in the docs as a marker line that tells you three things:
+
+> 📷 **Screenshot needed — manual capture:** `images/…` — what the image should show. See [Manual Capture](Manual-Capture).
 
 1. **The exact filename** the image must have (`images/…`).
 2. **Which page** it belongs on (search for the filename to find it).
@@ -17,9 +21,9 @@ That line tells you three things:
 ## How to add a screenshot
 
 1. Capture the screen as a PNG.
-2. Name it **exactly** as the placeholder says (lowercase, `-` separators, `.png`).
+2. Name it **exactly** as the marker says (lowercase, `-` separators, `.png`).
 3. Commit it to this wiki repository under the `images/` folder (e.g. `images/rubric-builder-criteria.png`).
-4. Push, and the image replaces the placeholder automatically — no documentation edits needed.
+4. Replace the marker line in the page with an inline embed — `![Short alt text](images/rubric-builder-criteria.png)` — keeping the caption, and flip the checklist row below to ✅.
 
 > **Keep images small.** Resize to ~1280px wide and crop to the relevant part of the UI. GitHub wikis render images best at "fit to width" scale; very tall full-page captures are hard to read.
 

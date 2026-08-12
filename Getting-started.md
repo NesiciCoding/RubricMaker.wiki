@@ -6,13 +6,17 @@ A five-minute, plain-language tour of Rubric Maker. No technical background need
 
 Browse to the app URL (self-hosted or the [live test instance](https://nesicicoding.github.io/RubricMaker/)). You land on a **landing page** that summarises what the app can do.
 
-> 📷 **Screenshot placeholder:** `images/landing-page.png` — the landing page hero with its feature cards.
+![Landing page hero with feature cards](images/landing-page.png)
+
+*The landing page hero with its feature cards.*
 
 ## 2. First run (onboarding)
 
 If you haven't used the app on this browser before, a short **onboarding wizard** asks for your role and, for teachers, school context. You can skip it — everything can be changed later in **Settings**.
 
-> 📷 **Screenshot placeholder:** `images/onboarding-welcome.png` — the first onboarding step.
+![First-run onboarding welcome step](images/onboarding-welcome.png)
+
+*The first onboarding step.*
 
 A one-time **guided tour** also walks you through the main screens. Skip it any time with the × button; it won't come back.
 
@@ -20,7 +24,9 @@ A one-time **guided tour** also walks you through the main screens. Skip it any 
 
 The **sidebar** has two tiers: an icon rail on the far left for the main areas (Overview, Assessments, Students, Insights, Library), and a sub-panel showing the pages inside the active area.
 
-> 📷 **Screenshot placeholder:** `images/two-tier-navigation.png` — the two-tier sidebar.
+![Two-tier sidebar](images/two-tier-navigation.png)
+
+*The two-tier sidebar.*
 
 The **Dashboard** (Overview) shows your rubrics, students, grades, and any classes that need attention.
 

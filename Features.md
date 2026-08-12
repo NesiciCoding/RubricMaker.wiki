@@ -2,7 +2,7 @@
 
 A detailed, educator-focused reference for every major tool in Rubric Maker.
 
-> **Finding your way:** each section notes where the tool lives in the app. Screenshot markers (📷) point to images tracked on the [Screenshots](Screenshots) page.
+> **Finding your way:** each section notes where the tool lives in the app. Captured screenshots appear inline as images; any remaining 📷 marker means the screenshot still needs a manual capture (see [Screenshots](Screenshots) and [Manual Capture](Manual-Capture)).
 
 ---
 
@@ -12,7 +12,9 @@ When you open Rubric Maker for the first time (or in a new browser), you see the
 
 A one-time **guided tour** (React Joyride) walks you through the main screens. It never returns after you skip or finish it, but most pages also have a **"Tour this page"** button — see [Help & page tours](#help--page-tours).
 
-> 📷 **Screenshot placeholder:** `images/onboarding-welcome.png` — the first onboarding step.
+![First-run onboarding welcome step](images/onboarding-welcome.png)
+
+*The first onboarding step.*
 
 ---
 
@@ -24,7 +26,9 @@ A one-time **guided tour** (React Joyride) walks you through the main screens. I
 
 A rubric consists of one or more **criteria** (rows) and **performance levels** (columns). Add as many of each as you need. Every cell can contain a description, a point value, and optional sub-items. Criteria can be dragged to reorder.
 
-> 📷 **Screenshot placeholder:** `images/rubric-builder-criteria.png` — Rubric Builder with two criteria and the level columns.
+![Rubric Builder with criteria and level columns](images/rubric-builder-criteria.png)
+
+*Rubric Builder with two criteria and the level columns.*
 
 ### Scoring modes
 
@@ -39,13 +43,17 @@ A rubric consists of one or more **criteria** (rows) and **performance levels** 
 - **Sub-items:** attach a checklist to any level. Students can be scored on individual items inside the level, giving finer feedback without changing the rubric structure.
 - **Point ranges:** instead of a fixed point value, define a minimum and maximum. The grader picks the exact score with a slider.
 
-> 📷 **Screenshot placeholder:** `images/rubric-builder-level-options.png` — the expanded level options: sub-items and a point-range slider.
+![Expanded level options: sub-items and point-range slider](images/rubric-builder-level-options.png)
+
+*The expanded level options: sub-items and a point-range slider.*
 
 ### Standards integration
 
 Link any criterion to educational standards (CCSS, NGSS, state standards, and more) via the **Common Standards Project API**. The picker needs an API key configured once by an admin (**Admin → Integrations**); saved favourites appear at the top of the picker for quick access.
 
-> 📷 **Screenshot placeholder:** `images/standards-picker.png` — the standards picker modal.
+![Standards picker modal](images/standards-picker.png)
+
+*The standards picker modal.*
 
 ### Assessment frameworks
 
@@ -59,7 +67,9 @@ Criteria can be linked to one of three descriptor frameworks:
 
 A framework selector in the Rubric Builder chooses which descriptors are offered. CEFR badges appear in the grading interface and on exported reports.
 
-> 📷 **Screenshot placeholder:** `images/cefr-framework-link.png` — CEFR descriptor picker linked to a criterion.
+![CEFR descriptor picker linked to a criterion](images/cefr-framework-link.png)
+
+*CEFR descriptor picker linked to a criterion.*
 
 ### Grammar linker
 
@@ -105,7 +115,9 @@ Pick a student from the class roster before grading. Manage students from the **
 - **Card or grid layout:** toggle between the stacked criterion cards and a compact **criterion × level grid** (multi-level rubrics). In the grid, selecting a cell opens a per-criterion detail panel with a fine-tune points slider, sub-item chips, a manual override, and the comment composer. Single-point rubrics keep the card layout.
 - **Score modifiers:** apply a percentage, point, or level adjustment with a reason (e.g. late penalty) — the reason is stored with the grade.
 
-> 📷 **Screenshot placeholder:** `images/grading-interface.png` — grading with level cells, sub-item chips, and the feedback composer.
+![Grading interface with level cells, sub-item chips, and feedback composer](images/grading-interface.png)
+
+*Grading with level cells, sub-item chips, and the feedback composer.*
 
 ### Keyboard shortcuts
 
@@ -117,13 +129,17 @@ Pick a student from the class roster before grading. Manage students from the **
 | `Ctrl+S` | Save and advance to the next student |
 | `?` | Open the shortcut cheat-sheet overlay |
 
-> 📷 **Screenshot placeholder:** `images/keyboard-shortcuts.png` — the `?` cheat-sheet overlay.
+![Keyboard-shortcut cheat-sheet overlay](images/keyboard-shortcuts.png)
+
+*The `?` cheat-sheet overlay.*
 
 ### Comment bank
 
 Pre-write feedback snippets and tag them by criterion, topic, or CEFR skill/level. While grading, open the bank and click a snippet to insert it into the feedback field. When a criterion has a run of low scores, the bank opens with a **Suggested** group of comments tagged with that criterion's CEFR skill or level. Insertions are counted, so the Comment Bank page's *Sort* control can surface your most-used comments first.
 
-> 📷 **Screenshot placeholder:** `images/comment-bank-modal.png` — comment bank open during grading.
+![Comment bank open during grading](images/comment-bank-modal.png)
+
+*Comment bank open during grading.*
 
 ### Voice grading
 
@@ -161,7 +177,9 @@ Saving any group member's grade fans scores and comments out to the rest of the 
 
 Grade two students side-by-side in a split-screen view — useful for calibrating scoring consistency. On phones/small tablets the split view reflows to a single stacked column.
 
-> 📷 **Screenshot placeholder:** `images/comparative-grading.png` — split-screen comparative grading.
+![Split-screen comparative grading](images/comparative-grading.png)
+
+*Split-screen comparative grading.*
 
 ---
 
@@ -237,7 +255,9 @@ Write short articles (rich-text editor) with a summary teaser, optional CEFR lev
 - View a student's full grading history on their **profile page**, which links to their CEFR overview, learning path, vocabulary, and flashcard data.
 - Generate **share codes and QR codes** for student-facing features (self-assessment, essay submission, feedback, test links).
 
-> 📷 **Screenshot placeholder:** `images/students-roster.png` — students roster with class tabs.
+![Students roster with class tabs](images/students-roster.png)
+
+*Students roster with class tabs.*
 
 ---
 
@@ -370,7 +390,9 @@ A single grid tracking what's been assigned and submitted across a whole cohort:
 
 **Printing directly:** **Print Rubric** triggers `window.print()` — a `@media print` stylesheet hides chrome, enforces page-break rules, and applies portrait/landscape from the rubric's format setting.
 
-> 📷 **Screenshot placeholder:** `images/export-page.png` — the Export page with format selection.
+![Export page with format selection](images/export-page.png)
+
+*The Export page with format selection.*
 
 ---
 

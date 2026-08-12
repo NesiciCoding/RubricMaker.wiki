@@ -20,7 +20,7 @@ The test engine is a full assessment tool, separate from rubrics and essays. It 
 - Attach an **image** to a question or to individual answer options, or an **audio URL** to make it a listening question
 - Add an optional **Safe Exam Browser gate** (`requireSEB`) — an advisory, UA-based deterrent, not enforced lockdown
 
-> 📷 **Screenshot placeholder:** `images/test-builder-question-types.png` — the question-type dropdown.
+> 📷 **Screenshot needed — manual capture:** `images/test-builder-question-types.png` — the question-type dropdown. See [Manual Capture](Manual-Capture).
 
 ### Question types
 
@@ -41,7 +41,7 @@ The test engine is a full assessment tool, separate from rubrics and essays. It 
 
 Question prompts and section passages use the same rich-text editor as essays (bold, tables, sub/superscript, links). Every question type has an in-context **help button** explaining how to author and answer it.
 
-> 📷 **Screenshot placeholder:** `images/test-builder-cloze-gap.png` — the gap pill in a cloze prompt.
+> 📷 **Screenshot needed — manual capture:** `images/test-builder-cloze-gap.png` — the gap pill in a cloze prompt. See [Manual Capture](Manual-Capture).
 
 ---
 
@@ -74,7 +74,9 @@ All engines produce a **provisional CEFR estimate** (with an uncertainty band), 
 
 **Elo ratings:** a question assigned to a CEFR-level pool can carry a teacher-set Elo rating that decides which question is served first within the pool; left blank, self-calibration adjusts it from real response data over time. Elo ratings are teacher-only — never exposed to students. During a generator run, the Live Monitor shows the student's current level and Elo score, and a teacher can nudge the level up or down for the next question.
 
-> 📷 **Screenshot placeholder:** `images/test-builder-placement-mode.png` — the Mode selector with Placement.
+![Placement mode selector](images/test-builder-placement-mode.png)
+
+*The Mode selector with Placement.*
 
 ---
 
@@ -94,7 +96,7 @@ Assign a test to a class — each student gets a **unique share link** (no accou
 - Reading/listening **sections** presented above their questions
 - Optional Safe Exam Browser gate
 
-> 📷 **Screenshot placeholder:** `images/student-test-taking.png` — student test page with palette and timer.
+> 📷 **Screenshot needed — manual capture:** `images/student-test-taking.png` — student test page with palette and timer. See [Manual Capture](Manual-Capture).
 
 ---
 
@@ -111,7 +113,9 @@ Assign a test to a class — each student gets a **unique share link** (no accou
 - **Summary export** — PDF or Word summary for one student or the whole class; whole-class CSV with per-question and per-skill accuracy columns
 - Grade-scale mapping to final marks
 
-> 📷 **Screenshot placeholder:** `images/test-results-overview.png` — results with per-question accuracy and item analysis.
+![Test results with per-question accuracy and item analysis](images/test-results-overview.png)
+
+*Results with per-question accuracy and item analysis.*
 
 ---
 
@@ -125,7 +129,7 @@ Assign a test to a class — each student gets a **unique share link** (no accou
 - Placement runs: the student's current CEFR level and Elo score, with a teacher **level nudge** control
 - **Offline fallback:** if the connection drops, the monitor switches to a post-hoc event-log review instead of live updates
 
-> 📷 **Screenshot placeholder:** `images/live-monitor.png` — live monitor with presence and proctoring flags.
+> 📷 **Screenshot needed — manual capture:** `images/live-monitor.png` — live monitor with presence and proctoring flags. See [Manual Capture](Manual-Capture).
 
 ---
 
@@ -141,4 +145,6 @@ Assign a test to a class — each student gets a **unique share link** (no accou
 - **Manage:** search (indexes option/answer text, passage content, standards, grammar items) with CEFR-level/kind/type filters and tag chips; bulk actions — delete (behind confirmation), tag add/remove, CEFR-level set
 - **Generate from bank:** from the Tests list — a wizard that assembles a new test from bank items matching teacher-picked criteria (tags, CEFR level, count per criterion), optionally organising the result into CEFR-level sections (the exact shape the Staircase engine's level pools expect). Opens in the normal Test Builder pre-filled for review.
 
-> 📷 **Screenshot placeholder:** `images/question-bank-page.png` — the question bank with search facets.
+![Question Bank page with search facets](images/question-bank-page.png)
+
+*The question bank with search facets.*

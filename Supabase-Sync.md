@@ -124,7 +124,7 @@ Selected migrations (not exhaustive — see `supabase/migrations/` for the full 
 
 In the app, go to **Settings → Administration → Database → Connect & Sync** and enter your project URL and anon key (found in **Project Settings → API** in the Supabase dashboard). The connection status indicator and sync controls live on the same panel (and in **Admin → Database**).
 
-> 📷 **Screenshot placeholder:** `images/settings-database-connected.png` — the database panel showing a connected instance.
+> 📷 **Screenshot needed — manual capture:** `images/settings-database-connected.png` — the database panel showing a connected instance. See [Manual Capture](Manual-Capture).
 
 ---
 

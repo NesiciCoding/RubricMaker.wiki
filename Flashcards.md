@@ -15,7 +15,9 @@ Anki-style flashcard decks with spaced repetition for vocabulary and grammar, pl
 - Assign a deck to one or more classes
 - Decks shared by students appear here too, badged **"From a student"** and read-only (the student stays the owner)
 
-> 📷 **Screenshot placeholder:** `images/flashcards-list.png` — deck list with kind badges and assignment info.
+![Flashcards deck list with kind badges and assignment info](images/flashcards-list.png)
+
+*Deck list with kind badges and assignment info.*
 
 ---
 
@@ -38,7 +40,7 @@ Build decks by hand **or import cards** from:
 - `.csv` / `.xlsx` (not legacy `.xls` — save as `.xlsx`/CSV)
 - `.docx` / `.txt`
 
-> 📷 **Screenshot placeholder:** `images/flashcard-deck-editor.png` — deck editor with front/back, phonetic/POS fields, and import.
+> 📷 **Screenshot needed — manual capture:** `images/flashcard-deck-editor.png` — deck editor with front/back, phonetic/POS fields, and import. See [Manual Capture](Manual-Capture).
 
 ---
 
@@ -54,7 +56,7 @@ Build decks by hand **or import cards** from:
 
 Students rate each card (Again / Hard / Good / Easy), see a **session progress bar**, the card's phonetic/part-of-speech, and a **word-list sidebar** for the deck. Staircase-style level pools and "focus words" come from the stored FSRS state.
 
-> 📷 **Screenshot placeholder:** `images/student-flashcard-study.png` — study view with the four rating buttons.
+> 📷 **Screenshot needed — manual capture:** `images/student-flashcard-study.png` — study view with the four rating buttons. See [Manual Capture](Manual-Capture).
 
 ---
 
@@ -68,7 +70,9 @@ The teacher-side deck page shows **per-student insights**:
 
 Insight rows click through to the student's profile.
 
-> 📷 **Screenshot placeholder:** `images/flashcard-insights.png` — per-student insights panel.
+![Per-student flashcard insights panel](images/flashcard-insights.png)
+
+*Per-student insights panel.*
 
 ---
 

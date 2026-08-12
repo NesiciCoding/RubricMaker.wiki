@@ -53,4 +53,6 @@ No account is required to start. The app runs fully in the browser and stores da
 - Live test application: [nesicicoding.github.io/RubricMaker](https://nesicicoding.github.io/RubricMaker/)
 - In-app documentation: open the **Docs** page (question-mark icon in the sidebar) for a route map, glossary, and keyboard shortcuts while using the app.
 
-> 📷 **Screenshot placeholder:** `images/landing-page.png` — the landing page hero with its feature cards.
+![Landing page hero with feature cards](images/landing-page.png)
+
+*The landing page hero with its feature cards.*
