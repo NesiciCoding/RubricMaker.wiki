@@ -1,10 +1,10 @@
 # Screenshot capture report
 
-Run: 2026-08-12T21:29:18.594Z — base http://localhost:5173, seeded true
+Run: 2026-08-12T21:35:14.067Z — base http://localhost:5173, seeded true
 
 ## Summary
 
-- **Captured:** 0
+- **Captured:** 38
 - **Failed:** 0
 - **Manual (still needed):** 13
 
@@ -25,3 +25,42 @@ Run: 2026-08-12T21:29:18.594Z — base http://localhost:5173, seeded true
 - [ ] settings-database-connected.png — Requires a connected Supabase instance — capture by hand.
 
 ## Captured
+
+- [x] landing-page.png
+- [x] onboarding-welcome.png
+- [x] two-tier-navigation.png
+- [x] dashboard-overview.png
+- [x] rubric-builder-criteria.png
+- [x] rubric-builder-level-options.png
+- [x] standards-picker.png
+- [x] cefr-framework-link.png
+- [x] grading-interface.png
+- [x] grading-grid-layout.png
+- [x] grading-single-point.png
+- [x] comment-bank-modal.png
+- [x] keyboard-shortcuts.png
+- [x] comparative-grading.png
+- [x] group-grading-selector.png
+- [x] test-builder-placement-mode.png
+- [x] test-results-overview.png
+- [x] question-bank-page.png
+- [x] flashcards-list.png
+- [x] flashcard-insights.png
+- [x] news-flashes.png
+- [x] students-roster.png
+- [x] student-profile.png
+- [x] cefr-overview.png
+- [x] student-cefr-detail.png
+- [x] learning-path.png
+- [x] statistics-dashboard.png
+- [x] statistics-compare.png
+- [x] activity-dashboard.png
+- [x] messages-inbox.png
+- [x] notification-center.png
+- [x] moderation-queue.png
+- [x] student-portal-overview.png
+- [x] student-share-code.png
+- [x] export-page.png
+- [x] settings-general.png
+- [x] settings-theme-bundles.png
+- [x] privacy-page.png
