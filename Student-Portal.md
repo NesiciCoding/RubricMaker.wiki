@@ -16,9 +16,17 @@ A private space where your students can see their work, study, and talk to you â
 
 The portal is **read-only to the world**: only the teacher's link works, and each student only ever sees their own data.
 
+![Teacher view of a share link/QR code dialog](images/student-share-code.png)
+
+*Teacher view of a share link/QR code dialog.*
+
 ---
 
 ## What you can do in the portal
+
+![Student portal home with My Work and messages](images/student-portal-overview.png)
+
+*Student portal home with My Work and messages.*
 
 ### My Work
 

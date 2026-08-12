@@ -24,6 +24,10 @@
  *   --check-pending    print `pending=N` (rows not ✅ that have an automatable
  *                      recipe, i.e. not marked manual) and exit — used by the
  *                      CI schedule pre-check to skip runs with nothing new
+ *   --check-embeds     browser-free: exit non-zero listing every captured (✅)
+ *                      screenshot that is NOT embedded in at least one wiki
+ *                      page — the CI guard that keeps the docs in sync with
+ *                      the captured images
  *
  * Notes
  * - Requires the app's dev build (npm run dev), because the sample-data seeder
@@ -897,6 +901,34 @@ async function main() {
             return !!recipe && !recipe.manual;
         }).length;
         console.log(`pending=${pending}`);
+        process.exit(0);
+    }
+
+    // --check-embeds: browser-free — every captured (✅) screenshot must be
+    // embedded in at least one wiki page, so a captured image can't silently
+    // sit in images/ without ever being shown in the documentation.
+    if (has('--check-embeds')) {
+        const { specs } = parseChecklist();
+        const captured = specs.filter((s) => s.status === '✅').map((s) => s.file);
+        const embedded = new Set();
+        const pages = fs.readdirSync(WIKI_ROOT)
+            .filter((f) => f.endsWith('.md') && !f.startsWith('_'))
+            .map((f) => path.join(WIKI_ROOT, f));
+        for (const page of pages) {
+            const text = fs.readFileSync(page, 'utf8');
+            for (const m of text.matchAll(/\]\(images\/([a-z0-9-]+\.png)\)/g)) {
+                embedded.add(m[1]);
+            }
+        }
+        const missing = captured.filter((f) => !embedded.has(f));
+        console.log(`captured=${captured.length} embedded=${embedded.size} missing=${missing.length}`);
+        if (missing.length > 0) {
+            console.error(`\nCaptured screenshots with no wiki-page embed (${missing.length}):`);
+            for (const f of missing) console.error(`  - ${f}`);
+            console.error(`\nEmbed each one in a page with ![alt text](images/<file>) — see Screenshots.md, "How to add a screenshot".`);
+            process.exit(1);
+        }
+        console.log('OK — every captured screenshot is embedded in at least one wiki page.');
         process.exit(0);
     }
 

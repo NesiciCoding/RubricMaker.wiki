@@ -30,6 +30,10 @@ The **sidebar** has two tiers: an icon rail on the far left for the main areas (
 
 The **Dashboard** (Overview) shows your rubrics, students, grades, and any classes that need attention.
 
+![Dashboard with stat cards and at-risk panel](images/dashboard-overview.png)
+
+*Dashboard with the stat cards and at-risk panel.*
+
 ## 4. Try it out
 
 The fastest way to get a feel for the app:

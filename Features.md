@@ -119,6 +119,14 @@ Pick a student from the class roster before grading. Manage students from the **
 
 *Grading with level cells, sub-item chips, and the feedback composer.*
 
+![Criterion × level grid layout](images/grading-grid-layout.png)
+
+*The criterion × level grid layout (multi-level rubrics).*
+
+![Single-point rubric layout during grading](images/grading-single-point.png)
+
+*Single-point rubric layout during grading.*
+
 ### Keyboard shortcuts
 
 | Shortcut | Action |
@@ -169,6 +177,10 @@ The grading interface is optimised for classroom tablets: enlarged tap targets, 
 
 Saving any group member's grade fans scores and comments out to the rest of the group (each student keeps their own record). In the Rubric Builder, individual criteria can be excluded from the fan-out with a per-criterion **"Group grading"** toggle — so a mixed rubric (shared project score + individual participation criterion) grades correctly.
 
+![Group-grading student multi-select](images/group-grading-selector.png)
+
+*The group-grading student multi-select on the Rubrics list.*
+
 ---
 
 ## Comparative Grading
@@ -189,6 +201,10 @@ Grade two students side-by-side in a split-screen view — useful for calibratin
 
 - Send a graded submission to a colleague for an independent second marking (reuses the peer-review screen and math, teacher-to-teacher).
 - Disputes above a configurable point threshold surface in the **Moderation queue** with a per-criterion delta breakdown and a keep/accept resolution. The sidebar shows a pending-dispute count; the queue sorts oldest-first with a days-pending badge.
+
+![Moderation queue with per-criterion delta breakdown](images/moderation-queue.png)
+
+*Moderation queue with per-criterion delta breakdown.*
 
 ---
 
@@ -234,6 +250,10 @@ Anki-style flashcard decks scheduled with the **FSRS spaced-repetition algorithm
 
 Write short articles (rich-text editor) with a summary teaser, optional CEFR level, tags, and an optional link to an existing flashcard deck, test, or rubric. Flashes broadcast to every student of the creating teacher and appear as a chronological timeline in the student portal with an unread badge. The teacher-side list shows a **read-receipt count** per flash with an expandable list of who has read it.
 
+![News Flashes list with read-receipt counts](images/news-flashes.png)
+
+*News Flashes list with read-receipt counts.*
+
 ---
 
 ## Marketplace & Department Sharing
@@ -258,6 +278,10 @@ Write short articles (rich-text editor) with a summary teaser, optional CEFR lev
 ![Students roster with class tabs](images/students-roster.png)
 
 *Students roster with class tabs.*
+
+![Student profile with history, CEFR badges, and links](images/student-profile.png)
+
+*Student profile: history, CEFR badges, links.*
 
 ---
 
@@ -311,6 +335,18 @@ Structured oral assessment with six pre-built dimensions aligned to Dutch VO CEF
 - **Grammar Mastery Profile:** one row per grammar item merging evidence from test accuracy, flashcard spaced-repetition progress, and rubric criteria linked to that grammar point.
 - **Placement testing:** author a placement test (Test Builder → Mode: Placement) with multistage, staircase, or generator engines — see [Tests & Practice](Tests-and-Practice).
 
+![Whole-class CEFR overview grid](images/cefr-overview.png)
+
+*Whole-class CEFR overview grid.*
+
+![Per-student CEFR detail with track/year band](images/student-cefr-detail.png)
+
+*Per-student CEFR detail with track/year band.*
+
+![Student learning path with recommendations](images/learning-path.png)
+
+*Student learning path with recommendations.*
+
 ---
 
 ## Vocabulary Profiling Dashboard
@@ -344,9 +380,17 @@ Aggregates document-analysis data across a class or student into **CEFR-banded v
 
 All charts update in real time as grading data changes.
 
+![Statistics dashboard with class average card and charts](images/statistics-dashboard.png)
+
+*Statistics: class average card and charts.*
+
 ### Multi-class comparison
 
 The **Compare** view lets you select up to 4 classes on the same rubric: grouped average bars, a per-criterion gap chart, and a multi-class trend line. A collapsible **Insights** panel flags a struggling class (<55% avg), a weak criterion (≥15 pp below the class average), or the largest inter-class divergence (≥20 pp gap). Track (VMBO/HAVO/VWO) and school-year dropdowns filter the class selector.
+
+![Multi-class Compare view with insights panel](images/statistics-compare.png)
+
+*Multi-class Compare view with insights panel.*
 
 ---
 
@@ -360,6 +404,10 @@ A single grid tracking what's been assigned and submitted across a whole cohort:
 - Each cell shows a `submitted/total` count badge.
 - Act directly from the grid: link/unlink a rubric to a class, bulk-assign an essay to everyone not yet enrolled, assign ungraded students to a colleague, or jump into a test's builder. Rows can be drag-reordered (per teacher, persists).
 
+![Activity Dashboard grid](images/activity-dashboard.png)
+
+*Activity Dashboard grid.*
+
 ---
 
 ## Messages & Notification Center
@@ -369,6 +417,14 @@ A single grid tracking what's been assigned and submitted across a whole cohort:
 - **Messages:** portal-authenticated students can ask a question about a rubric grade, test, essay, or anything else; teachers reply from the Messages inbox or start threads themselves. Requires Supabase.
 - **Notification Center:** the bell shows overdue grading, unread messages, and pending moderation reviews; `/notifications` has the full, filterable history. Dismissing an overdue-grading or moderation item snoozes it and syncs across devices; unread messages can only be cleared by reading them.
 - **Email digests:** each of the three categories has its own opt-in nightly digest (**Settings → Administration → Email Digest**, self-hosted deployments only — needs the server-side digest job and SMTP).
+
+![Messages inbox with a student thread](images/messages-inbox.png)
+
+*Messages inbox with a student thread.*
+
+![Notification Center with the three categories](images/notification-center.png)
+
+*Notification Center with the three categories.*
 
 ---
 
@@ -417,6 +473,10 @@ The app continues to work offline (with reduced capabilities) when Supabase is c
 
 An in-app GDPR/AVG page covering all data categories and where they're stored, the legal basis for processing student data, and rights (erasure, portability), plus contact info for the Dutch supervisory authority (Autoriteit Persoonsgegevens).
 
+![The in-app privacy page](images/privacy-page.png)
+
+*The in-app /privacy page.*
+
 ---
 
 ## Backup & Restore
@@ -444,6 +504,10 @@ One-click bundles that set accent color, UI font, and export styling together (s
 | **Warm** | Orange/amber tones | — | — |
 | **Slate** | Cool grey tones | — | — |
 
+![Theme bundle picker](images/settings-theme-bundles.png)
+
+*Theme bundle picker.*
+
 ### Tonal accent scale
 
 The active accent generates a full tonal scale (`--accent-50` … `--accent-900`) via CSS `color-mix()`, driving hovers, badges, charts, and borders consistently in light and dark mode.
@@ -451,6 +515,10 @@ The active accent generates a full tonal scale (`--accent-50` … `--accent-900`
 ### Export fonts & reading mode
 
 Five decorative Google Fonts (Playfair Display, Oswald, Bebas Neue, Special Elite, Courier Prime) are available for PDF/DOCX exports via the rubric's **Format** tab, with a live preview. A **dyslexia-friendly reading mode** and light/dark themes round out the appearance options.
+
+![Settings → General with language, theme, and Cambridge labels](images/settings-general.png)
+
+*Settings → General (language, theme, Cambridge labels).*
 
 ---
 
