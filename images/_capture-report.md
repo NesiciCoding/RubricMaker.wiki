@@ -1,6 +1,6 @@
 # Screenshot capture report
 
-Run: 2026-08-12T21:35:14.067Z — base http://localhost:5173, seeded true
+Run: 2026-08-12T22:04:56.576Z — base http://localhost:5173, seeded true
 
 ## Summary
 
