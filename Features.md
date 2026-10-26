@@ -22,6 +22,13 @@ A one-time **guided tour** (React Joyride) walks you through the main screens. I
 
 **Access:** Assessments → Rubrics → *New rubric* (or open an existing one)
 
+### Starting, importing and organising rubrics
+
+- **New rubric chooser** — start from a blank form, one of your saved templates (**Export → Save as Template** in the builder) or a built-in starter, or import a file or a share code.
+- **Import** — a Word (`.docx`) or PDF rubric laid out as a table (criteria in the first column, one level per column, level names in the header row), or a RubricMaker JSON export. Points are read from headers such as "Good (3 pts)" or "Weak (1-2 pts)", and "Content 40%" next to a criterion becomes its weight. The preview shows every level's points and every weight, and warns about anything it had to guess.
+- **Export & share** — PDF rubric document, DOCX, or JSON; the copy-code button on a rubric card copies the whole rubric as a text code a colleague pastes under *Import from code*, and the preview button copies a read-only preview link for students.
+- **Rubrics page** — Cards / List toggle (the list is a compact table with subject, criteria/level counts, students graded and CEFR target), a cohort filter, and drag-to-reorder in card view (also on the Tests, Essays and Activity Dashboard lists; order is per teacher).
+
 ### Criteria and levels
 
 A rubric consists of one or more **criteria** (rows) and **performance levels** (columns). Add as many of each as you need. Every cell can contain a description, a point value, and optional sub-items. Criteria can be dragged to reorder.
@@ -91,11 +98,13 @@ When enabled, every CEFR badge (A2 → C2) gains a second label naming the match
 
 A1 has no main-suite exam, so no label appears at A1. Labels show up wherever a CEFR badge is rendered (CEFR overview, student profiles, reports) — no other configuration needed.
 
-**Vocabulary lookups (optional):** in the Rubric Builder's vocabulary panel, each word gets a **"Look up"** button that fetches its definition, phonetic transcription, and part of speech from the **free Dictionary API** (`dictionaryapi.dev`) — no key or account required. CEFR level comes from the bundled CEFR-J word list, not the dictionary. Lookup only fills empty fields, fails silently offline, and never overwrites teacher-entered values.
+**Vocabulary lookups (optional):** in the Rubric Builder's vocabulary panel, each word gets a **"Look up"** button that fetches its definition, phonetic transcription, and part of speech from the **free Dictionary API** (`dictionaryapi.dev`) — no key or account required. CEFR level comes from the bundled 64k-word CEFR index, not the dictionary. Lookup only fills empty fields, fails silently offline, and never overwrites teacher-entered values.
 
 ### Rubric versioning
 
 Every save snapshots the rubric automatically (capped at 20 + any manual versions). Open the version history to compare and restore any previous version. Versions are stored separately from the rubric record so they don't bloat sync traffic.
+
+**Graded work keeps its rubric version.** A saved grade keeps the rubric and grade scale it was given with, so later edits never silently change a grade or the letter a student sees. Reopening such a grade shows a banner: *Show changes* lists the differences, and *Regrade on latest version* moves the grade to the current rubric and scale (scores carry over where the criterion and level still exist; nothing changes until you save). To move every grade of a rubric at once, choose *Update grades* when the builder asks after saving a change.
 
 ---
 
@@ -163,13 +172,21 @@ Attach a student's work to the graded rubric:
 
 Select any text in the document view to leave an **inline document comment** (anchored note with resolve/delete), shown in a sidebar below the document. Commenting is grading-side only and never modifies the submission.
 
+### Scan handwritten work
+
+In a criterion's feedback panel, **Scan handwriting** photographs a paper answer (or imports a photo or scanned PDF), recognises the text on your device with Tesseract.js, highlights the least-confident words for you to correct, and inserts the result into your feedback. Nothing is uploaded and the image isn't stored. The recognition engine and language data are downloaded once from `cdn.jsdelivr.net` on the first scan, so that first scan needs internet access (ask IT to allow the site if the school network blocks it). For paper tests, see *Scan answer sheet* in [Tests & Practice](Tests-and-Practice#paper-and-offline-submissions).
+
 ### Overall feedback
 
 Below the rubric grid, add a general comment for the whole submission. It appears on the exported PDF report.
 
-### Tablet and iPad support
+### Deleting a grade
 
-The grading interface is optimised for classroom tablets: enlarged tap targets, swipe-to-next-student, a floating save button pinned above the on-screen keyboard, and thumb-sized speaking-session controls. Tested at 768 px (iPad portrait) and 1024 px (iPad landscape).
+**Delete grade** in the settings-cog menu of a grading page removes the grade after a confirmation; for a group grade you choose between this student's copy and the whole group. Deleted grades can be restored from **Admin → Archive → Recently deleted grades**.
+
+### Phones and tablets
+
+On phones and iPad portrait the grading view is touch-optimised: point-range and sub-item sliders gain a **− / +** stepper, level cards and score pickers have larger tap targets, and the Save bar stays pinned to the bottom of the screen. Swiping left on an empty part of the page offers to save and move to the next student (swipes starting on a slider, stepper, text field or scrollable table never count). Comparative grading stacks into one column.
 
 ### Group grading
 
@@ -272,7 +289,8 @@ Write short articles (rich-text editor) with a summary teaser, optional CEFR lev
 - Add students individually or import a class list from **CSV** (re-importing updates existing students by email; optional "remove students not in this file" mode keeps the roster in lockstep with an SIS export).
 - Organise students into **classes** with a Dutch school year (groep 7/8, jaar 1–6) and **VO track** (VMBO-BB/KB/TL, HAVO, VWO — groep 7/8 classes have no track). A student's own track can differ from their class default by at most one adjacent level.
 - Classes can carry a **custom color or picture** for fast visual scanning.
-- View a student's full grading history on their **profile page**, which links to their CEFR overview, learning path, vocabulary, and flashcard data.
+- View a student's full grading history on their **profile page**, which links to their CEFR overview, learning path, vocabulary, and flashcard data. The **Portfolio** tab is a chronological timeline of rubric grades, speaking sessions and self-assessments, each linking to the full record.
+- Per-student options include a **read-aloud accommodation** for tests and a student password (set or reset by the teacher when school mail filters block sign-in codes).
 - Generate **share codes and QR codes** for student-facing features (self-assessment, essay submission, feedback, test links).
 
 ![Students roster with class tabs](images/students-roster.png)
@@ -304,8 +322,14 @@ When a graded submission has an essay attachment, an **Analyse Document** button
 - **Vocabulary highlighting** — target vocabulary items highlighted inline
 - **Grammar flagging** — common errors flagged with suggestions
 - **Comment bank insertion** — detected vocabulary items added to the bank in one click
+- **Writing statistics** — word and sentence counts, average sentence length and its variance, transition words by type, Flesch-Kincaid grade and Reading Ease
+- **Grammar range** — constructions used (tenses, passive, relative clauses, conditionals…) banded by CEFR-J level, with the typical and highest level reached. This needs the English UD parser model, which is **not bundled** (it is CC BY-NC-SA, non-commercial): self-hosters download it once into `public/models/` (see the README there); without it the panel stays hidden. With the model present, more rubric-linked grammar structures are checked automatically.
 
-Results persist with the grade. Powered by `vocabularyAnalyser.ts`, `grammarChecker.ts`, `textExtraction.ts`, and `cefrVocabularyProfiler.ts`.
+Results persist with the grade. Everything runs in the browser and is rule-based; treat the grammar range as an indicator, not a grade.
+
+### Writing trends
+
+On a student's profile (Overview tab) and on the Statistics page for a class, each rubric criterion is followed across the student's graded, handed-in essays, and criteria that are persistently weak (last three essays all at or below 60%) or declining are flagged.
 
 ---
 
@@ -353,7 +377,9 @@ Structured oral assessment with six pre-built dimensions aligned to Dutch VO CEF
 
 **Access:** Students → Vocabulary
 
-Aggregates document-analysis data across a class or student into **CEFR-banded vocabulary distribution charts** (A1 → C2 stacked bars), backed by the bundled CEFR-J/OpenCEFR word lists. Export the filtered word list to CSV. Definition enrichment uses the free Dictionary API (no key); CEFR levels never depend on it.
+Aggregates document-analysis data across a class or student into **CEFR-banded vocabulary distribution charts** (A1 → C2 stacked bars), backed by a bundled, validated 64k-word CEFR index, plus an estimated CEFR **reading level** and **academic vocabulary** coverage against the AWL (Coxhead) and NAWL. Export the filtered word list to CSV. All matching is rule-based and offline.
+
+**Text screening** (*Is this text right for my class?*): paste a text or upload a PDF, Word, plain-text or image file to see its estimated CEFR level, which words sit above the class's target level, and seed a pre-teaching flashcard deck from them. Definitions come from a bundled WordNet pack first; only words it can't answer go to the free Dictionary API, and optional translations to MyMemory (no key; only the word is sent).
 
 ---
 
@@ -434,9 +460,10 @@ A single grid tracking what's been assigned and submitted across a whole cohort:
 
 | Format | Content |
 |---|---|
-| **PDF** | Formatted student report with rubric grid, scores, and feedback — one student or the whole class |
+| **PDF** | Formatted student report with rubric grid, scores, and feedback — one student or the whole class (printed through the browser's *Save as PDF*) |
+| **Period report / report card** | One DOCX per student for a date range; the report card adds toggleable sections (rubric grades, standards coverage, learning goals, CEFR overview, test summary) and a grade-trend chart, and can batch-export a file per student |
 | **Word (.docx)** | Raw rubric data; or upload a custom `.docx` template with mail-merge fields for a branded report |
-| **CSV** | Flat table of scores per student per criterion, for Excel or a gradebook |
+| **CSV** | Flat table of scores per student per criterion, for Excel or a gradebook; test results add points, max points, grade and status |
 | **Markdown** | Essay content export (separate or combined files) |
 | **JSON backup** | Full export of all app data (rubrics, students, grades, comments, settings) |
 | **Gradebook presets** | Magister / SOMtoday column formats |
@@ -481,10 +508,11 @@ An in-app GDPR/AVG page covering all data categories and where they're stored, t
 
 ## Backup & Restore
 
-**Access:** Settings → General (export backup, all users) · Settings → Administration (full backup/restore, admin)
+**Access:** Settings → Teaching (export backup, teachers) · Settings → Administration (export and import, admins)
 
 - **Export backup:** downloads `rubric-maker-backup.json` containing all rubrics, students, grades, comment bank, question bank, and settings.
-- **Import backup:** upload a previously exported JSON file to restore (this **overwrites** existing data — export first; a preview modal shows a summary of the file before applying).
+- **Import backup:** upload a previously exported JSON file to restore (this **overwrites** existing data — export first; a preview modal shows a summary of the file, including which settings would change, before applying).
+- Running your own server? Server-side backups are covered in [HestiaCP Maintenance](HestiaCP-Maintenance).
 
 ---
 
@@ -501,8 +529,9 @@ One-click bundles that set accent color, UI font, and export styling together (s
 | **Academy** | Blue | Inter | Calibri, blue headers |
 | **Nature** | Green | Nunito | Calibri, green headers |
 | **Midnight** | Indigo | Source Sans 3 | Calibri |
-| **Warm** | Orange/amber tones | — | — |
-| **Slate** | Cool grey tones | — | — |
+| **Warm** | Orange | Lato | Calibri, orange headers |
+| **Slate** | Teal | Roboto | Calibri, teal headers |
+| **Rose** | Rose | Inter | Calibri, rose headers |
 
 ![Theme bundle picker](images/settings-theme-bundles.png)
 
@@ -514,7 +543,9 @@ The active accent generates a full tonal scale (`--accent-50` … `--accent-900`
 
 ### Export fonts & reading mode
 
-Five decorative Google Fonts (Playfair Display, Oswald, Bebas Neue, Special Elite, Courier Prime) are available for PDF/DOCX exports via the rubric's **Format** tab, with a live preview. A **dyslexia-friendly reading mode** and light/dark themes round out the appearance options.
+Five decorative fonts (Playfair Display, Oswald, Bebas Neue, Special Elite, Courier Prime) are available for PDF/DOCX exports via the rubric's **Format** tab, with a live preview. All fonts are bundled with the app, so no page or print calls out to Google Fonts. A **dyslexia-friendly reading mode** and light/dark themes round out the appearance options.
+
+**Language:** English, Dutch, French, German or Spanish, or **Automatic** to follow the browser language. Students have the same picker in the portal header.
 
 ![Settings → General with language, theme, and Cambridge labels](images/settings-general.png)
 
@@ -524,7 +555,7 @@ Five decorative Google Fonts (Playfair Display, Oswald, Bebas Neue, Special Elit
 
 ## PWA & Offline
 
-Rubric Maker is an installable **PWA**: open it in a browser, choose "Install app", and it runs like a desktop app with an offline-capable service worker. Without Supabase, everything still works from `localStorage` (single device); with Supabase, the service worker never caches API requests so a cached response can't mask a failed sync.
+Rubric Maker is an installable **PWA**: open it in a browser, choose "Install app" (on iPhone/iPad: Share → *Add to Home Screen*), and it runs like a desktop app with an offline-capable service worker. While data loads, pages show page-shaped placeholders instead of a spinner. Without Supabase, everything still works from `localStorage` (single device); with Supabase, the service worker never caches API requests so a cached response can't mask a failed sync.
 
 ---
 
@@ -541,9 +572,11 @@ Rubric Maker is an installable **PWA**: open it in a browser, choose "Install ap
 | **Data** | Search students and permanently delete or **anonymize** (scrub PII from) individual records |
 | **Retention** | Data-retention configuration (see below) |
 | **Audit** | Searchable, category-filterable log of role changes, deletions, grade saves, rubric edits, exports, and auth events, with CSV export (backed by the `audit_logs` table + `pg_cron` retention job) |
-| **Archive** | Soft-delete a student, then **Restore** or **Anonymize** them later (anonymizing scrubs PII while keeping aggregate grade history) |
+| **Archive** | Archived students can be **restored**, **anonymized** (PII scrubbed, aggregate grade history kept) or **erased permanently** (student and everything linked, from the device and the database; earlier backups are not affected). Also lists **Recently deleted grades** for restoring |
 
-**Roles:** `teacher` (renamed from `user`), `admin`, `observer`, and `student`, enforced via Supabase RLS.
+**Roles:** `teacher` (renamed from `user`), `admin`, and `student`, enforced via Supabase RLS. The last admin can't be demoted from the app; if no admin can sign in, an operator restores one in the database (see *Admin recovery* in `docs/SELF_HOSTING_OPS.md`).
+
+**Sign-in options:** Google, Microsoft (personal or school account) and an emailed one-time code; admins choose which buttons appear via the `auth_providers` setting.
 
 **Roster sync:** CSV upsert updates existing students by email on re-import; an optional "remove students not in this file" mode keeps a class roster in lockstep with a school's SIS export.
 
@@ -551,11 +584,13 @@ Rubric Maker is an installable **PWA**: open it in a browser, choose "Install ap
 
 ## Accessibility
 
-Rubric Maker targets **WCAG 2.1 AAA** where physically possible (button/large-text contrast uses the 4.5:1 bar; link/body text targets 7:1). `src/utils/contrastCheck.ts` audits every theme bundle, accent preset, and CEFR badge color in CI.
+Rubric Maker targets **WCAG 2.1 AAA** contrast where physically possible (button/large-text contrast uses the 4.5:1 bar; link/body text targets 7:1). `src/utils/contrastCheck.ts` audits every theme bundle, accent preset, and CEFR badge color in the unit tests.
 
+- **Automated gate:** CI runs axe-core (WCAG 2.0/2.1/2.2 A + AA and best practices) against every route in light and dark mode and fails on new serious or critical violations; remaining known issues are tracked in a baseline file until fixed.
 - **Keyboard:** full keyboard dragging in the Rubric Builder, a global `:focus-visible` outline, and a translated skip-to-content link.
 - **Focus management:** modals trap focus and restore it to the triggering element on close.
-- **Screen readers:** drag handles and proctoring flags carry translatable `aria-label`s; every page is covered by an axe-core page suite in CI (all 39 previously-uncovered pages added in Phase 31).
+- **Screen readers:** drag handles and proctoring flags carry translatable `aria-label`s, the page `lang` follows the chosen interface language, and English test/essay content is marked as English so it is read with the right voice.
+- **Reading support:** a dyslexia-friendly display mode, **Read aloud** buttons on every piece of teacher feedback in the portal and on shared feedback links (browser voice, works offline), and a per-student read-aloud accommodation for tests.
 
 ---
 
@@ -564,6 +599,7 @@ Rubric Maker targets **WCAG 2.1 AAA** where physically possible (button/large-te
 - **"Tour this page"** — an interactive Joyride walkthrough is available on most major pages (Rubric Builder, Export, Statistics, Grading, Comparative Grading, Essays, Tests, Activity Dashboard, CEFR Overview, Speaking, Student Profile, Students, and more).
 - **Contextual tooltips** — a hover/click help icon (`HelpPopover`) next to less-obvious controls, including the score modifier, the LWW sync indicator (Admin → Database), and proctoring flags on Test Results / Live Monitor.
 - **In-app Docs page** — the sidebar question-mark icon opens the Docs page with a route map, glossary, and keyboard-shortcut reference.
+- **Search** — `Ctrl/Cmd+K` (or the Topbar search icon) searches rubrics, tests, students, classes and essays at once. Narrow with `type:test`, `class:5A`, `year:jaar-3` or `track:havo`; typing a student's and a rubric's name together jumps straight to that grading page. The Topbar class selector sets an **active class** that the Dashboard, Students, Rubrics, Tests and Statistics pages follow. Students get their own search in the portal.
 - All tour and tooltip text is translated across all 5 locales.
 
 ---

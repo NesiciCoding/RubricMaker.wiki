@@ -1,6 +1,6 @@
 # Student Portal
 
-A private space where your students can see their work, study, and talk to you — no email address or account sign-up needed.
+A private space where your students can see their work, study, and talk to you. Single activities work from a share link without any account; the full portal needs a sign-in.
 
 > **For students:** this page explains what you can do in the portal. Your teacher gives you a **share link or QR code** — scan it or open it, and you're in.
 
@@ -11,7 +11,7 @@ A private space where your students can see their work, study, and talk to you �
 | Method | How it works |
 |---|---|
 | **Share link / QR code** | Your teacher shares a link (or shows a QR code) for a specific activity — self-assessment, essay, test, flashcards, or feedback |
-| **Portal link** | With Supabase connected, your teacher can link your email so the portal opens directly for you when you sign in |
+| **Sign in to the portal** | With Supabase connected, sign in with the account your teacher linked to you — Google, Microsoft, an emailed one-time code, or a password your teacher set. Your teacher can also open your portal from the Students page (**View portal**) |
 | **Message links** | If your teacher messages you, the link takes you straight to the conversation |
 
 The portal is **read-only to the world**: only the teacher's link works, and each student only ever sees their own data.
@@ -28,13 +28,24 @@ The portal is **read-only to the world**: only the teacher's link works, and eac
 
 *Student portal home with My Work and messages.*
 
-### My Work
+The portal has four tabs:
 
-A single list of everything assigned to you — essays and tests — grouped into **Overdue / Planned / Completed**, each with its status and due date.
+| Tab | What's in it |
+|---|---|
+| **Home** | News flashes and notices |
+| **Assignments** | Essays, tests and flashcard decks to do — grouped into **Overdue / Planned / Completed** with status (not started, in progress, submitted) and due date. Tests open in one click |
+| **Feedback** | Your grades, teacher replies and peer reviews |
+| **Progress** | Score history, CEFR progress and practice suggestions |
 
-### My Progress
+The header has a search box (your own rubrics, tests, essays and decks), a theme toggle, and a **language** menu (English, Dutch, French, German, Spanish, or *Automatic* to follow your browser).
 
-Your own **CEFR radar chart** — how you're doing per criterion across the rubrics your teacher has graded for you. Shown once you have at least 3 graded criteria.
+### Grades and feedback
+
+Each grade card shows the level you reached, what that level means, the letter grade and which percentages it covers, and any **voice feedback** your teacher recorded. Every written comment has a **Read aloud** button that uses your browser's voice (works offline, sends nothing anywhere); the same button is on shared feedback links.
+
+### Progress chart
+
+A radar chart of your own per-criterion scores, combined across every rubric you've been graded on or filtered to one rubric. Shown once you have at least 3 different graded criteria.
 
 ### Self-assessment
 
@@ -49,6 +60,7 @@ If your teacher shares a self-assessment link, you score yourself against the ru
 ### Tests & practice
 
 - Take assigned tests (one question at a time for adaptive placement tests) with an optional timer and a colour-coded question palette — flag questions for review and come back to them
+- If your teacher turned on **read-aloud** for you, passages, questions and answer options can be read aloud in every test
 - **Practice mode** tests let you retake and show per-question explanations afterwards; **listening** questions have an audio player
 - **Placement tests** adapt to your level as you go, ending with a provisional CEFR estimate
 
@@ -74,13 +86,17 @@ Some teachers share your CEFR overview and learning-path recommendations (which 
 
 ## FAQ for students
 
-**Do I need to create an account?** No. You only need the link your teacher gives you. (If your school uses Supabase and your teacher linked your email, you may be asked to verify it once.)
+**Do I need to create an account?** Not for a single activity — the link your teacher gives you is enough. For the full portal you sign in with the account your teacher linked to you.
+
+**The sign-in code email never arrives.** School mail filters sometimes block it. Ask your teacher to set a password for you instead.
 
 **Can I see other students' work?** No. The portal only ever shows your own data.
 
 **What happens if I lose the link?** Ask your teacher — they can generate a new one.
 
-**Can I use my phone?** Yes — the portal works on phones, tablets, and computers.
+**Can I use my phone?** Yes — the portal works on phones, tablets, and computers, and can be added to your home screen like an app.
+
+**Where is the privacy information?** The portal links to a student version of the privacy page (`/privacy`).
 
 **Is my writing private?** Your essays, answers, and messages are visible to you and your teacher only.
 
@@ -89,6 +105,7 @@ Some teachers share your CEFR overview and learning-path recommendations (which 
 ## For teachers: sharing and monitoring
 
 - Generate **share links and QR codes** from the Rubrics/Students/Tests/Essays pages (see [Features](Features) → Student Management)
+- Open a student's portal with **View portal** on the Students page, set or reset a student's password there, and turn on the read-aloud accommodation
 - The **Live Monitor** shows presence and progress while students take tests or write essays
 - Read **read receipts** for news flashes and **learner insights** for flashcards
 - The portal is only available when **Supabase is connected** — see [Supabase Sync](Supabase-Sync)

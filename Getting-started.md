@@ -28,7 +28,7 @@ The **sidebar** has two tiers: an icon rail on the far left for the main areas (
 
 *The two-tier sidebar.*
 
-The **Dashboard** (Overview) shows your rubrics, students, grades, and any classes that need attention.
+The **Dashboard** (Overview) shows your rubrics, students, grades, and any classes that need attention. Press **Ctrl/Cmd+K** anywhere to search rubrics, tests, students, classes and essays, and use the class selector in the top bar to focus the main pages on one class.
 
 ![Dashboard with stat cards and at-risk panel](images/dashboard-overview.png)
 
@@ -46,7 +46,7 @@ The fastest way to get a feel for the app:
 
 ## 5. First real workflow
 
-1. **Create a rubric** — Assessments → Rubrics → *New rubric*. Give it a name, add criteria (rows) and performance levels (columns), and pick a scoring mode.
+1. **Create a rubric** — Assessments → Rubrics → *New rubric*. Start blank, from a template or starter, or import an existing Word/PDF rubric table. Give it a name, add criteria (rows) and performance levels (columns), and pick a scoring mode.
 2. **Add students** — Students → *Add student*, or import a class list from CSV.
 3. **Grade** — open the rubric, pick a student, click a level cell per criterion, add feedback, save.
 4. **Export** — Insights → Export to produce a PDF/Word report, or print directly from the rubric.
@@ -56,6 +56,7 @@ The fastest way to get a feel for the app:
 - **Sync & sharing** — connect a Supabase backend for multi-device sync and colleague sharing: [Supabase Sync](Supabase-Sync).
 - **Student portal** — share a link/QR code so students can self-assess, submit essays, take tests, study flashcards, and message you: [Student Portal](Student-Portal).
 - **Full tool reference** — every feature explained: [Features](Features).
+- **Install it** — add Rubric Maker to your desktop or home screen from the browser's install option; it keeps working offline.
 
 ---
 

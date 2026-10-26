@@ -40,7 +40,17 @@ Build decks by hand **or import cards** from:
 - `.csv` / `.xlsx` (not legacy `.xls` — save as `.xlsx`/CSV)
 - `.docx` / `.txt`
 
+The first column, or the text before a separator (tab, semicolon, dash, colon), becomes the front.
+
+Decks can also be **seeded from a text**: the passage level check in the Test Builder and the text screening on the Vocabulary page turn the words above a target CEFR level into a pre-teaching deck, with definitions filled from the bundled WordNet pack (online look-ups only for words it lacks).
+
 > 📷 **Screenshot needed — manual capture:** `images/flashcard-deck-editor.png` — deck editor with front/back, phonetic/POS fields, and import. See [Manual Capture](Manual-Capture).
+
+---
+
+## Turning a deck into test questions
+
+**Generate test questions** on a deck page builds matching, multiple-choice, cloze (from each card's example sentence) and categorize (by part of speech) questions and adds them to the question bank, tagged with the deck name — study a deck, then quiz exactly that deck. See [Tests & Practice](Tests-and-Practice).
 
 ---
 
@@ -81,7 +91,7 @@ Insight rows click through to the student's profile.
 Students can create their **own decks** from the portal's "My flashcards" section:
 
 - Private to them by default (owned by their portal session, hidden from every teacher deck list)
-- Optional one-tap **"Share with my teacher"** — surfaces the deck **read-only** in the teacher's library, badged "From a student"
+- Optional one-tap **"Share with my teacher"** — surfaces the deck **read-only** in the teacher's library, badged "From a student"; the student can unshare at any time
 - Sharing flips a flag on the student's own record rather than cloning it, so the student stays the owner and the teacher can't edit or delete it
 
 ---

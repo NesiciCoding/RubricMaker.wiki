@@ -31,15 +31,32 @@ The test engine is a full assessment tool, separate from rubrics and essays. It 
 | True / False | — |
 | Short-answer | Auto-scored, case-insensitive; supports **alternative answers** (pipe-separated list) |
 | Open (essay) | Graded manually |
-| Fill-the-gap (cloze) | `{{gap}}` syntax or the click-to-insert **gap pill** in the rich-text prompt; optional dropdown variants |
+| Fill-the-gap (cloze) | `{{gap}}` syntax or the click-to-insert **gap pill** in the rich-text prompt; a dropdown variant offers options per gap. Tick **Word formation** for FCE/CAE Part 3 style gaps with the stem in brackets, e.g. `her {{happiness}}(HAPPY)` |
+| Word-bank fill-in | Students drag (or select-then-click, keyboard-friendly) word or sentence tiles into the gaps; extra distractor tiles, each tile used once by default. Suits A1–B1 word boxes and FCE Part 6 gapped texts |
+| Grid (matrix) | Several statements sharing answer columns (True / False / Not given, A / B / C, or FCE Part 7 matching); each statement scored separately with partial credit |
+| Dictation | Students type what they hear; scored by word-by-word alignment with your text (no speech recognition), case and punctuation ignored |
+| Key word transformation | FCE/CAE Part 4: complete the second sentence using the key word unchanged, within a word limit (default 2–5) shown live; accepted answers written as `part one//part two`, each part earns half |
+| Error correction | Proofreading: mark fragments as `[[wrong\|right]]` or `[[fine]]`; one mark for finding each error, one for fixing it, optional penalty for wrong picks. Students never receive the corrections |
+| Sentence builder | A1–A2 word order: rebuild a sentence from shuffled word tiles; several orders can be accepted; all-or-nothing or longest-correct-run scoring |
 | Hot text | `[[clickable fragment]]` passages |
 | Matching | Pair items; pairs can be shuffled per student |
 | Ordering | Drag to order; optional images/hints |
 | Categorize | Group items into categories |
 | Numeric | Auto-scored with a **tolerance** range |
-| Audio-response | Student records a spoken answer in the browser (teacher-configurable recording cap); played back and graded manually |
+| Audio-response | Student records a spoken answer in the browser (teacher-configurable recording cap); optional **preparation time** with a visible cue card, after which recording starts automatically. Played back and graded manually |
 
 Question prompts and section passages use the same rich-text editor as essays (bold, tables, sub/superscript, links). Every question type has an in-context **help button** explaining how to author and answer it.
+
+### Authoring aids (all rule-based, no AI)
+
+- **Generate gaps** (cloze questions) — rewrites a pasted passage into gaps: fixed-ratio / C-test, part-of-speech gaps (prepositions, articles, modals, past-tense verbs), above-level vocabulary for a CEFR level, or academic (AWL/NAWL) words. Review before saving.
+- **Passage level check** — a section's passage shows whether it is on-level for the target CEFR level, lists the words above it, and can seed a pre-teaching flashcard deck from them.
+- **Tolerant answer matching** — per short-answer question or open gap, opt in to ignore punctuation and curly quotes, treat contractions as equal, accept British/American spelling, or accept one-letter slips in words of 5+ letters. The same rules run in the browser and on the server.
+- **Suggest distractors** (multiple-choice and dropdown gaps) — other word forms, common EFL confusables (make/do, say/tell, since/for) and same-level words; click to add.
+- **Listening controls** — a play limit per clip (e.g. 2, as in Cambridge exams) with a visible counter and each play logged; text read by the browser voice instead of a file (fine for practice — upload a clip for graded tests); a transcript revealed after submission in practice mode; audio on individual options for minimal pairs. The limit is enforced in the browser, so it deters rather than prevents replays.
+- **Rubric-scored tasks** — attach a rubric to an open or audio-response question and score it per criterion on the results page; the rubric total maps onto the question's points and per-criterion CEFR levels feed the CEFR overview.
+- **Writing insights** — under each typed open answer, a teacher-only panel with word count, CEFR vocabulary profile against the target level, a grammar profile and the linked rubric's required vocabulary. It never leaves the browser and never suggests a score.
+- **From a flashcard deck** — *Generate test questions* on a deck page adds matching, multiple-choice, cloze and categorize questions for that deck to the question bank.
 
 > 📷 **Screenshot needed — manual capture:** `images/test-builder-cloze-gap.png` — the gap pill in a cloze prompt. See [Manual Capture](Manual-Capture).
 
@@ -82,7 +99,7 @@ All engines produce a **provisional CEFR estimate** (with an uncertainty band), 
 
 ## Assigning & sharing
 
-Assign a test to a class — each student gets a **unique share link** (no account needed). With Supabase connected, test-taking goes through anonymous-auth edge functions; without it, share links work from `localStorage` too (per-device). The due date shows in the test list and defaults into each assignment's deadline.
+Assign a test to a class — each student gets a **unique share link** (no account needed). Questions the builder flags as unanswerable (e.g. no correct option) block assigning until they are fixed. With Supabase connected, test-taking goes through anonymous-auth edge functions; without it, share links work from `localStorage` too (per-device). The due date shows in the test list and defaults into each assignment's deadline.
 
 ---
 
@@ -95,6 +112,8 @@ Assign a test to a class — each student gets a **unique share link** (no accou
 - **Audio player** above listening questions
 - Reading/listening **sections** presented above their questions
 - Optional Safe Exam Browser gate
+- **Read-aloud accommodation** — enable it per student on the Students page to have passages, prompts and options read aloud in every test mode, graded tests included. A badge on the results page shows it was on.
+- Passages, prompts and options are marked as English content, so screen readers and read-aloud use an English voice whatever the interface language.
 
 > 📷 **Screenshot needed — manual capture:** `images/student-test-taking.png` — student test page with palette and timer. See [Manual Capture](Manual-Capture).
 
@@ -111,7 +130,12 @@ Assign a test to a class — each student gets a **unique share link** (no accou
 - **Late badge** when `submittedAt > dueDate` (visibility only)
 - **Class-average adjustment** — a reversible, audited curve; raw scores are always preserved alongside the adjustment
 - **Summary export** — PDF or Word summary for one student or the whole class; whole-class CSV with per-question and per-skill accuracy columns
-- Grade-scale mapping to final marks
+- Grade-scale mapping to final marks; the CSV export includes points, max points, grade and status, plus Magister/SOMtoday gradebook presets
+
+### Paper and offline submissions
+
+- **Import submission code** (Tests list) — a student who couldn't submit online hands in a code instead; paste it and the submission is created or updated.
+- **Scan answer sheet** (Tests list → a test) — photograph or import a student's filled-in CITO-style answer sheet, tap the four corners to straighten it, and multiple-choice/true-false bubbles are read by mark detection while short-answer, numeric and open text is read by on-device OCR. Review every answer before saving. Matching, ordering, fill-the-gap, categorize and hot-text answers aren't detected yet; grade those on the Results page.
 
 ![Test results with per-question accuracy and item analysis](images/test-results-overview.png)
 
