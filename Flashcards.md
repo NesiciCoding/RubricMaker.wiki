@@ -56,7 +56,7 @@ Decks can also be **seeded from a text**: the passage level check in the Test Bu
 
 ## Assignment & scheduling
 
-- Assign a deck to a class from the deck page; students see it under **"My flashcards"** in their portal.
+- Assign a deck to a class from the deck page; students see it in the **Assignments** tab of their portal.
 - Review scheduling uses **FSRS v6** (`ts-fsrs`) — the same algorithm modern Anki uses — with Again / Hard / Good / Easy ratings on every card.
 - Progress **syncs across devices** when Supabase is connected and persists in `localStorage` in local mode.
 
@@ -88,7 +88,7 @@ Insight rows click through to the student's profile.
 
 ## Student-created decks
 
-Students can create their **own decks** from the portal's "My flashcards" section:
+Students can create their **own decks** from the portal's **My own decks** section:
 
 - Private to them by default (owned by their portal session, hidden from every teacher deck list)
 - Optional one-tap **"Share with my teacher"** — surfaces the deck **read-only** in the teacher's library, badged "From a student"; the student can unshare at any time

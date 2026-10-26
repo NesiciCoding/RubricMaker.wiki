@@ -2,6 +2,8 @@
 
 ## 🎯 Overview
 
+> **Status, October 2026:** the live roadmap is now the **Roadmap project board** on GitHub ([NesiciCoding → Projects](https://github.com/NesiciCoding?tab=projects)), and new phases are added there (e.g. by `scripts/roadmap/add-efl-test-builder-phases.sh`). This page is kept as the narrative history. Statuses below were re-checked against merged pull requests on 26 Oct 2026; for anything newer, the board is authoritative.
+
 RubricMaker is a rubric and grading app for teachers: **self-hostable with full functionality** (Supabase backend for persistence, sync, multi-device and multi-teacher features) and **offline-capable with reduced capabilities** — without a Supabase connection it still runs entirely from browser `localStorage`, but cloud-only features (collaboration, student portal, multi-device access) are unavailable. This roadmap lists completed phases first (newest at the top of that section is the most recently shipped), then planned work.
 
 The app is currently deployed and used within a single school. Several deferred/future items below (multi-tenant marketplace, LMS integration, public reporting APIs) are explicitly lower priority until there's a second school or an external integration partner to design against.
@@ -470,11 +472,17 @@ As of Phase 30 only 8 pages plus 4 components had an automated axe check — ove
 
 ---
 
+### Phases 44–49a: EFL Test-Builder Expansion — complete ([PR #556](https://github.com/NesiciCoding/RubricMaker/pull/556), [#594](https://github.com/NesiciCoding/RubricMaker/pull/594)–[#599](https://github.com/NesiciCoding/RubricMaker/pull/599))
+
+Planned in `docs/TEST_BUILDER_EFL_EXPANSION_PLAN.md` and tracked on the project board rather than on this page. Shipped: authoring aids and a per-student read-aloud accommodation (44), tolerant answer matching and distractor suggestions (45), grid and word-bank question types (46), listening and speaking controls — play limits, dictation, option audio, prep time (47), key word transformation and word formation (48a), error correction and sentence builder (48b), and rubric-scored test tasks with writing insights (49a). See [Tests & Practice](Tests-and-Practice).
+
+---
+
 ## 🆕 New Capabilities (proposed, 20 Jul 2026)
 
 Phases 27–31 above all extend a pattern the app already ships somewhere else. The four phases below are different in kind: genuinely new capabilities that don't exist in any form today, verified by grep against the current codebase before proposing (two other candidates researched alongside these — read-aloud/TTS and per-student multiple-choice option shuffling — turned out to already be shipped, for essays and for question/matching-pair order respectively, so they were dropped rather than re-proposed as new). Each still builds on an existing domain and existing infrastructure rather than introducing an unrelated feature; none require an AI/LLM call or a paid dependency, matching the project's standing constraints.
 
-### Phase 32: Live Synchronous Quiz Mode — proposed
+### Phase 32: Live Synchronous Quiz Mode — proposed (no implementation found as of Oct 2026)
 
 Every test today is self-paced: a student opens a share link whenever they want and works through it alone, while the teacher watches asynchronously via `LiveMonitorPage.tsx`'s Realtime presence/answer stream (`useLiveSessionTelemetry.ts`, broadcast channels named `monitor:{kind}:{assignmentKey}`, recently hardened in [PR #332](https://github.com/NesiciCoding/RubricMaker/pull/332)). There is no teacher-paced, whole-class-simultaneous mode anywhere — confirmed by grep, no leaderboard, no lockstep question advance, no live response-distribution view exists.
 
@@ -488,7 +496,9 @@ Every test today is self-paced: a student opens a share link whenever they want 
 
 ---
 
-### Phase 33: Paper Answer-Sheet Scanning — proposed
+### Phase 33: Paper Answer-Sheet Scanning — complete ([PR #508](https://github.com/NesiciCoding/RubricMaker/pull/508)–[#514](https://github.com/NesiciCoding/RubricMaker/pull/514))
+
+> Shipped as handwriting scanning in the grading view plus CITO-style answer-sheet scanning on the Tests page (bubble detection + on-device OCR, always reviewed before saving), with a `scans` bucket and one-year retention. Plan: `docs/PHASE_33_SCAN_OCR_PLAN.md`.
 
 `tesseract.js` is already a dependency used for full-page OCR-to-plain-text on essay/document attachments (`src/utils/textExtraction.ts`), but nothing in the app reads a photographed *paper* test back into structured answers — confirmed by grep, no bubble/OMR/answer-sheet concept exists anywhere. This is the one genuinely new capability among the four with a real accuracy caveat, so it's scoped conservatively.
 
@@ -501,7 +511,7 @@ Every test today is self-paced: a student opens a share link whenever they want 
 
 ---
 
-### Phase 34: Deterministic Writing Analytics for Essays — proposed
+### Phase 34: Deterministic Writing Analytics for Essays — complete ([PR #575](https://github.com/NesiciCoding/RubricMaker/pull/575))
 
 Extends the EFL feature backlog's "Writing Workshop Feedback Mode" — Phase 26 shipped its document-view/inline-comment half; this is the still-open statistics/trend half. Confirmed by grep: `wordCount` exists only as a display counter (`essayExport.ts`, `LiveDraftPanel.tsx`), no sentence-length variance, transition-word detection, readability scoring, or cross-task weakness trend exists anywhere in `src/utils/`.
 
@@ -513,7 +523,7 @@ Extends the EFL feature backlog's "Writing Workshop Feedback Mode" — Phase 26 
 
 ---
 
-### Phase 35: Parent/Guardian Read-Only Portal — proposed
+### Phase 35: Parent/Guardian Read-Only Portal — proposed (no implementation found as of Oct 2026)
 
 The app's share-code architecture (`studentShareCode.ts`/`essayShareCode.ts`/`testShareCode.ts`, `/feedback/:code`, `/preview/:code`, anonymous-Supabase-auth edge functions like `get-test-assignment`) is real, reusable infrastructure — but there is no parent-facing surface, and `Student` has no guardian contact field at all (confirmed by grep across `src/types/index.ts`). This is a wholly new user-facing role, not an extension of the existing student portal.
 
@@ -543,7 +553,7 @@ Goals line → per-rubric bar chart; Framework rose re-encoded to area-proportio
 date-sorted trends + tooltip dates; sticky heatmap name column). Phases 38 and 40–42
 below remain proposed, now with their design decisions resolved and specced in full.
 
-### Phase 36: Rubrics & Tests — List/Card View Parity — proposed
+### Phase 36: Rubrics & Tests — List/Card View Parity — complete ([PR #359](https://github.com/NesiciCoding/RubricMaker/pull/359))
 
 Both list pages are cards-only today; the mockup adds a Cards/List toggle to each,
 per the Card/List segmented-toggle pattern now documented in Architecture.md.
@@ -563,7 +573,7 @@ per the Card/List segmented-toggle pattern now documented in Architecture.md.
 
 ---
 
-### Phase 37: CEFR Overview & Statistics — Mockup Polish — proposed
+### Phase 37: CEFR Overview & Statistics — Mockup Polish — complete ([PR #360](https://github.com/NesiciCoding/RubricMaker/pull/360), [#361](https://github.com/NesiciCoding/RubricMaker/pull/361))
 
 Both pages already match the mockup closely (confirmed by direct page audit); this
 phase is intentionally small.
@@ -582,7 +592,7 @@ phase is intentionally small.
 
 ---
 
-### Phase 38: Students Roster Redesign — Cohort Chips — proposed
+### Phase 38: Students Roster Redesign — Cohort Chips — complete ([PR #363](https://github.com/NesiciCoding/RubricMaker/pull/363))
 
 **Decision resolved (was open):** switch `StudentsPage.tsx` from its left-hand
 per-class tab list (one class visible at a time, single `activeClass` persisted to
@@ -636,7 +646,7 @@ have filled it were folded into their sibling phases 28.5 and 29.6 instead (see 
 of this section). Listed here only so the 36–42 range has no silent gap; no work is
 planned under this number.
 
-### Phase 40: Grading Page Redesign — proposed (large, high-risk)
+### Phase 40: Grading Page Redesign — complete ([PR #373](https://github.com/NesiciCoding/RubricMaker/pull/373): criterion × level grid behind a Cards/Grid toggle)
 
 `GradeStudent.tsx` is the app's most complex page and the mockup's biggest structural
 ask: a literal criterion×level grid (per the spec in Architecture.md) instead of the
@@ -673,7 +683,7 @@ rather than being scoped as a normal-sized phase item.
 
 ---
 
-### Phase 41: Student Portal Navigation & Focus-Mode Redesign — proposed (large)
+### Phase 41: Student Portal Navigation & Focus-Mode Redesign — complete ([PR #374](https://github.com/NesiciCoding/RubricMaker/pull/374), [#375](https://github.com/NesiciCoding/RubricMaker/pull/375), [#378](https://github.com/NesiciCoding/RubricMaker/pull/378), [#379](https://github.com/NesiciCoding/RubricMaker/pull/379))
 
 The student portal (`StudentPortalPage.tsx`) is currently one scroll-jump page, not
 the mockup's Home/Assignments/Feedback/Progress tab bar; essay writing and test-
@@ -715,7 +725,9 @@ taking are separate top-level routes (`StudentEssayPage.tsx` at `/essay/:code`,
 
 ---
 
-### Phase 42: Vocabulary Insights Consolidation — proposed (medium)
+### Phase 42: Vocabulary Insights Consolidation — complete
+
+> The Vocabulary page now has a cross-deck flashcard overview panel next to the essay word-level profile and text screening. The profiler integration shipped in [PR #480](https://github.com/NesiciCoding/RubricMaker/pull/480), which GitHub titles "Phase 42" (see Phase 43 below).
 
 Cross-deck teacher analytics is currently scattered rather than absent:
 `VocabularyDashboardPage.tsx` covers essay-derived CEFR word-level profiles (not
@@ -746,11 +758,13 @@ deterministic `src/utils/` modules (matching the rule-based
 an edge function — is decided in this phase's own planning. Constraints hold: no AI, no
 paid dependencies, offline-capable, deterministic. The near-term deliverable is only
 the cross-deck flashcard consolidation plus a hub shell scoped to accept these tools;
-the profiler integration is broken out as **[Phase 43](#phase-43-cefr-word-level-profiler-integration-vocabkitchen-cli--proposed-large)** (below), whose word-level half this one prepares the ground for.
+the profiler integration is broken out as **Phase 43** (below), whose word-level half this one prepares the ground for.
 
 ---
 
-### Phase 43: CEFR Word-Level Profiler Integration (VocabKitchen-CLI) — proposed (large)
+### Phase 43: CEFR Word-Level Profiler Integration (VocabKitchen-CLI) — complete ([PR #480](https://github.com/NesiciCoding/RubricMaker/pull/480), numbered Phase 42 there)
+
+> Shipped as the generated 64k-word CEFR index plus AWL/NAWL scoring (`src/data/cefrLevels.ts`, `academicWordLists.ts`; provenance in `docs/VOCAB_WORDLISTS_PROVENANCE.md`) and text screening on the Vocabulary page.
 
 Expands Phase 42's "forward-looking" note into a committed phase. Ports the
 **word-level** half of
@@ -850,7 +864,7 @@ Scoped out and not currently planned — each needs a second school, an external
 - **Unit tests:** Vitest — coverage thresholds raised in Phase 13.1: `lines`/`statements` 65%, `functions` 60%, `branches` 58% (`vite.config.ts`; see `npm run coverage`)
 - **E2E tests:** Playwright, including dedicated `mobile-chrome`, `supabase`, and `chromium-fake-media` (real audio recording, Phase 13.2) projects; the `supabase` project runs in CI on every PR against a real migrated stack (`.github/workflows/ci.yml`'s `e2e-supabase` job)
 - **i18n:** Parity tests across EN, NL, FR, DE, ES locales — new locales must pass the same parity check and be checked against existing UI layout for overflow
-- **Accessibility:** axe-core in CI (WCAG 2.1 AA minimum; AAA contrast enforced via `contrastCheck.ts`). Per-page axe coverage was extended to **all 39** previously-uncovered pages in Phase 31 (split across `pages.a11y.test.tsx`, `pages.admin.a11y.test.tsx`, `pages.student.a11y.test.tsx` for per-worker memory isolation).
+- **Accessibility:** axe-core in CI (WCAG 2.1 AA minimum; AAA contrast enforced via `contrastCheck.ts`). Since then a Playwright **axe gate** (`e2e/specs/51-a11y.spec.ts`, WCAG 2.0/2.1/2.2 A+AA, every route in light and dark, baseline in `e2e/a11y-baseline.json`) runs in CI as well. Per-page axe coverage was extended to **all 39** previously-uncovered pages in Phase 31 (split across `pages.a11y.test.tsx`, `pages.admin.a11y.test.tsx`, `pages.student.a11y.test.tsx` for per-worker memory isolation).
 - **Performance:** Supabase-connected sync latency benchmarks for > 100 rubrics; Lighthouse audited against a production build (Phase 13.3) — re-run after any change to the landing page or its bundle
 - **Pre-commit/pre-push (Phase 13.5):** Husky + lint-staged — `eslint --fix` + `prettier --write` on staged files at commit time, whole-project `npm run typecheck` at push time. Don't bypass with `--no-verify`; if a hook fails, fix the underlying issue.
 
@@ -860,7 +874,9 @@ The project was repositioned in Phase 13/14's maintenance pass ([PR #249](https:
 
 ---
 
-*Last updated: 31 July 2026 — Phase 31 (Accessibility Coverage Catch-Up) shipped as [PR #358](https://github.com/NesiciCoding/RubricMaker/pull/358): all 39 previously-uncovered pages now have an axe test across three suite files (**2798 passing, 0 skipped**), with real violations fixed inline (nested-interactive card, unassociated form labels, unnamed selects/buttons, `aria-selected` without `role="tab"`, heading-order skips). Three pages (`StatisticsPage`, `ModerationQueuePage`, `PeerReviewView`) initially OOM'd the jsdom worker; 31.8 traced it to unstable `useApp()` mock references causing an infinite effect loop, fixed by building the mock value once — all three now render and pass. This branch also merges [PR #357](https://github.com/NesiciCoding/RubricMaker/pull/357) (the dedicated stretched-link nested-interactive fix), ceding `FlashcardsPage` to it. A CodeRabbit review pass was addressed on top: dropped a hardcoded label fallback, extended StatisticsPage a11y to its student/compare views, restored the StudentPortal `Section`/`WorkGroup` heading nesting (h2→h3 rather than a flattened pair), gave the message-context select and the deck-found progress heading dedicated fixes, and hardened the SettingsPage deep-coverage tests (mandatory tab navigation) — the `SettingsPage` `role="tab"` pattern was kept, matching `StudentProfilePage`, which CodeRabbit agreed with. Same session: Phase 29 (Question Bank, Comment Bank & Export Reach) marked complete — all six "expand before add" items shipped as [PR #345](https://github.com/NesiciCoding/RubricMaker/pull/345) (question-bank JSON export, marketplace question-bank items via migration 065, comment-bank usage analytics, PDF style-template support, whole-class test-results CSV, comment-bank sidebar/CEFR-badge restructure). Note Phase 29 landed after Phase 30 in wall-clock order — 30 merged first.
+*Last updated: 26 October 2026 — statuses of Phases 32–43 corrected against merged PRs, Phases 44–49a added, and the project board named as the live roadmap.
+
+Earlier (31 July 2026) — Phase 31 (Accessibility Coverage Catch-Up) shipped as [PR #358](https://github.com/NesiciCoding/RubricMaker/pull/358): all 39 previously-uncovered pages now have an axe test across three suite files (**2798 passing, 0 skipped**), with real violations fixed inline (nested-interactive card, unassociated form labels, unnamed selects/buttons, `aria-selected` without `role="tab"`, heading-order skips). Three pages (`StatisticsPage`, `ModerationQueuePage`, `PeerReviewView`) initially OOM'd the jsdom worker; 31.8 traced it to unstable `useApp()` mock references causing an infinite effect loop, fixed by building the mock value once — all three now render and pass. This branch also merges [PR #357](https://github.com/NesiciCoding/RubricMaker/pull/357) (the dedicated stretched-link nested-interactive fix), ceding `FlashcardsPage` to it. A CodeRabbit review pass was addressed on top: dropped a hardcoded label fallback, extended StatisticsPage a11y to its student/compare views, restored the StudentPortal `Section`/`WorkGroup` heading nesting (h2→h3 rather than a flattened pair), gave the message-context select and the deck-found progress heading dedicated fixes, and hardened the SettingsPage deep-coverage tests (mandatory tab navigation) — the `SettingsPage` `role="tab"` pattern was kept, matching `StudentProfilePage`, which CodeRabbit agreed with. Same session: Phase 29 (Question Bank, Comment Bank & Export Reach) marked complete — all six "expand before add" items shipped as [PR #345](https://github.com/NesiciCoding/RubricMaker/pull/345) (question-bank JSON export, marketplace question-bank items via migration 065, comment-bank usage analytics, PDF style-template support, whole-class test-results CSV, comment-bank sidebar/CEFR-badge restructure). Note Phase 29 landed after Phase 30 in wall-clock order — 30 merged first.
 
 Earlier (26 July 2026) — Phase 30 (Notification Center) shipped as [PR #346](https://github.com/NesiciCoding/RubricMaker/pull/346), scoped up during planning from the original two-source proposal to three (adding moderation-pending), from per-device to cross-device dismissal persistence, and from a single digest toggle to three independent per-category ones.
 

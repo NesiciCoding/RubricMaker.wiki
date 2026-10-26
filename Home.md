@@ -43,9 +43,9 @@ No account is required to start. The app runs fully in the browser and stores da
 | [Supabase Sync](Supabase-Sync) | Cross-device sync, sharing, self-hosting the backend |
 | [Data & Privacy](Data-and-Privacy) | Local storage, GDPR/AVG notes, backup and restore |
 | [Screenshots](Screenshots) | Central checklist of every screenshot used in this wiki |
-| [Manual Capture](Manual-Capture) | Step-by-step instructions for the 14 screenshots that need a human or live services |
+| [Manual Capture](Manual-Capture) | Step-by-step instructions for the 13 screenshots that need a human or live services |
 | [Contributing](Contributing) | How to contribute code or translations |
-| [Roadmap](Roadmap) | Completed phases and planned features |
+| [Roadmap](Roadmap) | Phase history; the live roadmap is the GitHub project board |
 | [FAQ](FAQ) | Frequently asked questions |
 
 ## Repository & live app
