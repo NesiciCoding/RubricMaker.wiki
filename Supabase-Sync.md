@@ -21,11 +21,12 @@ Browser
               ├── AttachmentSync    — file upload/download via Supabase Storage
               ├── EssayAdapter      — essay assignments & submissions
               ├── TestAdapter       — tests, results, placement sessions
+              ├── RecordingSync / ScanSync — speaking recordings, handwriting scans
               └── FeedbackAudioSync — per-criterion voice-feedback audio in Storage
-        └── Supabase Edge Functions — anonymous share-link flows, placement, digests
+        └── Supabase Edge Functions — submissions, placement, notifications, digests, retention
 ```
 
-Components never talk to Supabase directly. `StorageSync` subscribes to state changes, mirrors them to Supabase, hydrates `localStorage` from the DB on reconnect (full hydrate, or a partial refresh of just the changed collections via realtime), and handles the pending queue.
+Components never talk to Supabase directly. `StorageSync` subscribes to state changes, mirrors them to Supabase, hydrates `localStorage` from the DB on reconnect (full hydrate, or a partial refresh of just the changed collections via realtime), and handles the pending queue. The student-rubric collection is cached in IndexedDB rather than `localStorage` so it can't hit the browser quota.
 
 ---
 
@@ -74,6 +75,8 @@ npm run db:status     # print connection info/ports
 
 ## Option B — Cloud Supabase (production / shared)
 
+> Self-hosting the backend instead? Use the official Supabase Docker stack or this repo's `docker-compose.yml`; see [Deployment](Deployment) → Docker and [HestiaCP Maintenance](HestiaCP-Maintenance) for applying migrations and edge functions there.
+
 ### 1. Create a Supabase project
 
 Go to [supabase.com](https://supabase.com) and create a new project.
@@ -82,11 +85,15 @@ Go to [supabase.com](https://supabase.com) and create a new project.
 
 ### 2. Run the database migrations
 
-The **72 migration files** in `supabase/migrations/` set up the full schema, applied sequentially (`NNN_description.sql`; a few CLI-generated timestamped files exist too). Run them in order using the Supabase dashboard SQL editor, or push them via the CLI:
+The **92 migration files** in `supabase/migrations/` set up the full schema, applied sequentially (`NNN_description.sql`, plus one CLI-generated timestamped file). Push them with the CLI:
 
 ```bash
-supabase db push --db-url "postgresql://postgres:<password>@<host>:5432/postgres"
+npx supabase login
+npx supabase link --project-ref <project-ref>
+npx supabase db push --include-all
 ```
+
+Keep `--include-all` on every later push too: `20260617093844_delete_old_attachments_fn.sql` sorts after all the numbered files, so without it the CLI refuses newer numbered migrations as "older than the last remote version". Applying by hand in the SQL editor works as well: run `001` up to the highest number in order, then the timestamped file last.
 
 Selected migrations (not exhaustive — see `supabase/migrations/` for the full sequential history):
 
@@ -102,7 +109,7 @@ Selected migrations (not exhaustive — see `supabase/migrations/` for the full 
 | `016_schools_onboarding.sql` | `schools` table + onboarding flow |
 | `033_tests_tables.sql` | Tests, student attempts, proctoring tables |
 | `034_recordings_storage.sql` | Speaking-session `recordings` bucket |
-| `037_rename_user_role_to_teacher.sql` | `user` role → `teacher`; adds `admin`/`observer` |
+| `037_rename_user_role_to_teacher.sql` | `user` role → `teacher` (roles: `admin`, `teacher`, `student`) |
 | `038_audit_logs.sql` | `audit_logs` table backing Admin → Audit |
 | `040_rubric_marketplace.sql` | Marketplace sharing model |
 | `044_test_assignments.sql` | `test_assignments` (class assignments, due dates) |
@@ -118,6 +125,12 @@ Selected migrations (not exhaustive — see `supabase/migrations/` for the full 
 | `066/067_notification_dismissals*.sql` | Cross-device notification dismissal state |
 | `068_student_flashcard_decks.sql` | Student-created flashcard decks |
 | `069_feedback_audio_storage.sql` | Per-criterion voice-feedback audio bucket |
+| `074_scans_storage.sql` | Handwriting-scan `scans` bucket + `scan_metadata` (kept one academic year) |
+| `083_role_repair_last_admin.sql` | Operators can repair roles; the last admin can't be demoted in the app |
+| `084_erase_student.sql` | Admin → Archive → *Erase permanently* (student + all linked data and files) |
+| `088_site_config_anon_providers.sql` | Logged-out visitors can read which sign-in providers to show |
+| `089_client_logs_bounds.sql` | Row-size limits and 30-day `pg_cron` cleanup of `client_logs` |
+| `091_monitoring_job_failures.sql` | `monitoring.failed_jobs()` for the Grafana job alerts |
 | `2026…_delete_old_attachments_fn.sql` | Housekeeping function (timestamped, CLI-generated) |
 
 ### 3. Connect the app
@@ -134,14 +147,18 @@ All tables follow the same pattern: `id` (text, primary key), `owner_id` (uuid, 
 
 | Table | Description |
 |---|---|
-| `profiles` | One row per auth user; auto-created by trigger |
-| `schools` | School records (onboarding, marketplace scoping) |
+| `profiles` | One row per auth user; auto-created by trigger. `role` is `admin`, `teacher` or `student` |
+| `user_settings` / `user_templates` | Per-user settings and saved templates |
+| `schools` / `school_members` | School records (onboarding, marketplace scoping) and membership |
 | `site_config` | Site-level configuration |
-| `rubrics` / `rubric_versions` | Rubric definitions + separate version history |
+| `rubrics` / `rubric_versions` / `rubric_shares` | Rubric definitions, version history, per-rubric sharing |
 | `classes` / `class_members` | Class definitions; sharing with other teachers (`viewer`/`editor`) |
+| `grading_tasks` / `comparative_matchups` | Co-grading task assignment; comparative-judgement pairs |
 | `students` | Student records, linked to a class |
 | `student_rubrics` | Graded rubrics + peer reviews (`is_peer_review`) |
 | `attachments` | Attachment metadata; file in Storage |
+| `self_assessments` / `speaking_sessions` / `analysis_results` | Student self-assessments, speaking sessions, document-analysis results |
+| `recording_metadata` / `scan_metadata` | Metadata for recordings and handwriting scans; files in Storage |
 | `comment_bank` / `comment_snippets` | Feedback snippets (snippets is the legacy table, kept non-destructively) |
 | `question_bank_items` | Reusable test questions and section bundles |
 | `export_templates` | Mail-merge/style template metadata; file in Storage |
@@ -149,7 +166,10 @@ All tables follow the same pattern: `id` (text, primary key), `owner_id` (uuid, 
 | `favorite_standards` | Saved CSP standard codes |
 | `tests` / `student_tests` / `test_assignments` | Test definitions, attempts/results, class assignments |
 | `essay_assignments` / `essay_submissions` | Essay workspace assignments and submissions |
+| `essay_templates` / `essay_batch_assignments` / `essay_offline_submissions` | Essay templates, batch assignment, offline (paper) submissions |
 | `flashcard_decks` / `flashcard_assignments` / `flashcard_reviews` | Decks (incl. student-owned), assignments, FSRS review state |
+| `standard_mastery_targets` | Per-standard mastery targets |
+| `marketplace_listings` / `marketplace_upvotes` | School Marketplace items and upvotes |
 | `news_flashes` / `news_flash_reads` | Teacher articles + read receipts |
 | `messages` | Student↔teacher threads |
 | `document_comments` | Inline anchored comments on submissions |
@@ -167,9 +187,10 @@ All tables follow the same pattern: `id` (text, primary key), `owner_id` (uuid, 
 | `essays` | Essay submission files |
 | `recordings` | Speaking-session audio recordings |
 | `feedback-audio` | Per-criterion voice-feedback audio (kept out of `student_rubrics.data`) |
+| `scans` | Scanned handwriting images (15 MB max, images only, kept one academic year) |
 | `backups` | Nightly per-owner JSON data dumps |
 
-Access is controlled by storage policies matching `auth.uid()` to the uploader. Recordings also flow through `mediaStore.ts` (IndexedDB) locally and `RecordingSync.ts` for cloud sync.
+Access is controlled by per-bucket storage policies: `attachments` and `export-templates` match the first path folder to `auth.uid()`, while `essays` is keyed on the assignment owner. Check each bucket's migration for the exact rules. Recordings also flow through `mediaStore.ts` (IndexedDB) locally and `RecordingSync.ts` for cloud sync.
 
 ### Edge functions
 
@@ -177,14 +198,17 @@ Access is controlled by storage policies matching `auth.uid()` to the uploader. 
 
 | Function | Purpose |
 |---|---|
-| `get-essay-assignment` / `submit-essay` | Anonymous essay share-link flow |
-| `get-test-assignment` / `submit-test` | Anonymous test share-link flow |
+| `get-essay-assignment` / `submit-essay` | Essay share-link flow; server-side word-count, expiry and duplicate checks |
+| `get-test-assignment` / `submit-test` | Test share-link flow; server-side expiry/duplicate checks, placement replay, Elo item calibration |
+| `get-feedback-audio-url` | Short-lived signed URL so a portal student can play their own voice feedback |
 | `next-placement-question` | Server-authoritative adaptive placement (generator engine) |
-| `notify-student-graded` / `notify-student-message` | Magic-link placeholder emails to students |
+| `notify-student-graded` / `notify-student-message` | Emails a student about a new grade or message (needs SMTP; no-op otherwise) |
 | `scheduled-digest` | Nightly email digest (via `pg_cron`) |
 | `set-student-password` | Student portal password management |
-| `nightly-backup` | Per-owner data dumps to the `backups` bucket |
-| `delete-old-attachments` | Housekeeping for stale attachments |
+| `nightly-backup` | Per-owner data dumps to the `backups` bucket (schedule it yourself) |
+| `delete-old-attachments` | Deletes attachments past the school's retention period and scans older than the academic year (schedule it yourself) |
+
+Scoring, placement routing and seeded shuffling live in `supabase/functions/_shared/`, which the browser imports too, so the server validates exactly what the student's browser computed.
 
 ---
 
@@ -219,11 +243,13 @@ Remote state is the baseline for deletions: a record that exists locally but was
 | Stage | Mechanism |
 |---|---|
 | First connect | Anonymous session — no email required |
-| Upgrade to named account | Email magic-link (OTP) sign-in via Settings |
+| Upgrade to named account | Sign in with Google, Microsoft (personal or Entra ID / school account) or an email one-time code |
 | Sharing rubrics/classes | Both parties need a named (non-anonymous) account |
 | Students | Portal-authenticated via a linked student record (role `student`); optional password set via the `set-student-password` edge function |
 
-Anonymous sessions persist across browser restarts via the Supabase auth cookie. Upgrading to a named account merges the anonymous data into the new user's account.
+Anonymous sessions persist across browser restarts. Upgrading to a named account merges the anonymous data into the new user's account.
+
+Which sign-in buttons appear is set by the `auth_providers` row in `public.site_config` (default: all four — `google`, `azure_personal`, `azure_ad`, `email`). Each listed provider must also be enabled under Authentication → Providers in Supabase. See *Login providers* in [SELF_HOSTING_OPS.md](https://github.com/NesiciCoding/RubricMaker/blob/main/docs/SELF_HOSTING_OPS.md#login-providers).
 
 ---
 

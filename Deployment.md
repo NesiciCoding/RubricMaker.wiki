@@ -31,7 +31,7 @@ Environment variables that influence the build:
 
 The repository ships with GitHub Actions workflows:
 
-- **`.github/workflows/ci.yml`** — runs on every push/PR (type-check, lint, format check, unit tests with coverage, e2e, bundle-size check). When the push is to `main` and all checks pass, its **`deploy-pages`** job builds and publishes to GitHub Pages automatically.
+- **`.github/workflows/ci.yml`** — runs on every push/PR (type-check, lint, format check, unit tests with coverage, sharded e2e, Supabase e2e, the axe accessibility gate, bundle-size check). When the push is to `main`, every check passed and app files changed, its **`deploy-pages`** job builds and publishes to GitHub Pages automatically (docs/CI-only pushes skip the deploy).
 - **`.github/workflows/deploy.yml`** — a **manual** trigger ("Actions → Deploy static content to Pages → Run workflow") to deploy without waiting on CI.
 
 **First-time setup:**
@@ -53,9 +53,12 @@ The recommended self-hosting path is a **full-stack Docker deployment**: Postgre
 ### Quick start (LAN / single machine, HTTP)
 
 ```bash
-cp .env.docker.example .env      # edit SITE_URL if other machines need access
+./scripts/generate-docker-secrets.sh   # creates .env from .env.docker.example with random secrets
+# edit SITE_URL in .env if other machines need access (e.g. http://192.168.1.10:8080)
 docker compose up -d --build
 ```
+
+`docker compose` refuses to start until `POSTGRES_PASSWORD`, `JWT_SECRET`, `ANON_KEY`, `SERVICE_ROLE_KEY` and `JWT_JWKS` are set; the script fills only empty values, so it is safe to re-run.
 
 Open **http://localhost:8080** (or your `SITE_URL`). The stack:
 
@@ -66,19 +69,21 @@ Open **http://localhost:8080** (or your `SITE_URL`). The stack:
 | `auth` | GoTrue (email OTP sign-in) |
 | `rest` | PostgREST API |
 | `storage` | Supabase Storage |
-| `app` | The built front end on nginx (port 8080 → 80), proxying the services above |
+| `app` | The built front end on nginx (port 8080 → 80), proxying the services above. Starts only after `db_migrate` succeeded |
 | `caddy` | Optional HTTPS reverse proxy (`--profile https` only) |
 
 ### Quick start (VPS / public server, HTTPS)
 
 ```bash
-cp .env.docker.example .env
+./scripts/generate-docker-secrets.sh
 # In .env: DOMAIN=rubricmaker.school.nl  and  SITE_URL=https://rubricmaker.school.nl
-# Change JWT_SECRET and POSTGRES_PASSWORD to random values
+# Configure SMTP_* so sign-in codes can be emailed
 docker compose --profile https up -d --build
 ```
 
 Caddy obtains a free Let's Encrypt certificate automatically. Firewall: open ports 80 and 443 (8080 can stay closed to the internet).
+
+For updates, backups (`scripts/backup.sh`, encrypted off-site copies, restore drills) and recommended cron jobs on this stack, see [HestiaCP Maintenance](HestiaCP-Maintenance) (the compose-stack sections apply on any Linux host).
 
 ### Building the app container alone
 
@@ -113,7 +118,7 @@ Step-by-step guides live in the repository's `docs/` folder:
 - [OBSERVABILITY_DASHBOARDS.md](https://github.com/NesiciCoding/RubricMaker/blob/main/docs/OBSERVABILITY_DASHBOARDS.md) — monitoring dashboards
 - [BRANCH_PROTECTION.md](https://github.com/NesiciCoding/RubricMaker/blob/main/docs/BRANCH_PROTECTION.md) — protecting the deployment branch
 
-CI also ships `deploy-vps.yml` and `deploy-hestiacp.yml` workflows for automated deploys to those targets if you configure the required secrets.
+For HestiaCP, `ci.yml`'s `deploy-hestiacp` job deploys automatically after every green push to `main` that changed app files; `deploy-hestiacp.yml` is the manual version that skips CI. Secrets, ownership and updates are covered in [HestiaCP Maintenance](HestiaCP-Maintenance).
 
 ---
 

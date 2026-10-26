@@ -76,21 +76,21 @@ PDF and Word (.docx) reports (including branded mail-merge templates), CSV score
 
 ### How often should I back up?
 
-Regularly — especially on shared/managed devices. Use **Settings → General → Export backup** (or the admin flow in **Settings → Administration**). See [Data & Privacy](Data-and-Privacy).
+Regularly — especially on shared/managed devices. Use **Settings → Teaching → Export backup** (or the admin flow in **Settings → Administration**). Self-hosted servers also need a server backup — see [HestiaCP Maintenance](HestiaCP-Maintenance). See [Data & Privacy](Data-and-Privacy).
 
 ### Where do backups go?
 
-They download as a JSON file to your device. With Supabase connected, nightly per-owner backups are also written to the `backups` storage bucket.
+They download as a JSON file to your device. With Supabase connected, the server operator can also schedule nightly per-owner snapshots to the `backups` storage bucket, and on a self-hosted server full database + file backups with an encrypted off-site copy.
 
 ## Roles & administration
 
 ### What do the roles mean?
 
-`teacher` (default for staff), `admin` (full control — users, schools, database, retention, audit), `observer` (read-only access), and `student` (portal access). Roles are enforced via Supabase Row-Level Security. See [Features](Features) → Admin Dashboard.
+`teacher` (default for staff), `admin` (full control — users, schools, database, retention, audit), and `student` (portal access). Roles are enforced via Supabase Row-Level Security. See [Features](Features) → Admin Dashboard.
 
 ### Can I delete a student permanently?
 
-Students can be soft-deleted, then **Restore** or **Anonymize** from Admin → Archive. Anonymizing scrubs personal data while keeping aggregate grade history for reporting.
+Yes. Archive the student, then in Admin → Archive choose **Restore**, **Anonymize** (scrubs personal data, keeps aggregate grade history) or **Erase permanently** (deletes the student and everything linked to them, from this device and the database). Copies in earlier backups are not affected — see [Data & Privacy](Data-and-Privacy).
 
 ### Who can see the audit log?
 
@@ -119,6 +119,14 @@ By design, only one tab can run the app at a time (a Web Locks API lock prevents
 ### Sync says "Failed to connect"
 
 Check the URL (https:// for cloud, `http://127.0.0.1:54321` for local) and that the anon key is the full JWT string — see [Supabase Sync](Supabase-Sync) → Troubleshooting.
+
+### Nobody can sign in as admin any more
+
+An operator can promote an account directly in the database — see *Admin recovery* in [SELF_HOSTING_OPS.md](https://github.com/NesiciCoding/RubricMaker/blob/main/docs/SELF_HOSTING_OPS.md#admin-recovery).
+
+### Students don't receive the sign-in code email
+
+School mail filters often block Supabase's one-time-code emails. Check the server's SMTP settings, or set a password for the student instead (teachers can set or reset a student's password on the Students page; this needs the `set-student-password` edge function).
 
 ### My data is out of sync between devices
 
