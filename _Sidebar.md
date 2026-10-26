@@ -20,7 +20,7 @@
 - [Architecture](Architecture)
 - [Internationalisation](Internationalisation)
 - [Contributing](Contributing)
-- [Roadmap](Roadmap)
+- [Roadmap (project board)](https://github.com/NesiciCoding/RubricMaker/projects)
 
 **Wiki upkeep**
 - [Screenshots](Screenshots)

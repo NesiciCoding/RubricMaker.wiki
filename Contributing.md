@@ -110,4 +110,4 @@ Questions that aren't bugs belong in [Discussions](https://github.com/NesiciCodi
 
 ## Suggesting features
 
-Open a new issue with the **Feature Request** form (it adds the `enhancement` label). Describe the use case first (the *why*), then the proposed solution. Feature requests with a clear educator use case are more likely to be accepted.
+Open a new issue with the **Feature Request** form (it adds the `enhancement` label). Describe the use case first (the *why*), then the proposed solution. Feature requests with a clear educator use case are more likely to be accepted. Planned work is tracked in [issues](https://github.com/NesiciCoding/RubricMaker/issues) and on the [project board](https://github.com/NesiciCoding/RubricMaker/projects) — check there first to avoid duplicates.

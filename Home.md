@@ -45,7 +45,7 @@ No account is required to start. The app runs fully in the browser and stores da
 | [Screenshots](Screenshots) | Central checklist of every screenshot used in this wiki |
 | [Manual Capture](Manual-Capture) | Step-by-step instructions for the 13 screenshots that need a human or live services |
 | [Contributing](Contributing) | How to contribute code or translations |
-| [Roadmap](Roadmap) | Phase history; the live roadmap is the GitHub project board |
+| Roadmap | Tracked in [GitHub issues](https://github.com/NesiciCoding/RubricMaker/issues) and the [project board](https://github.com/NesiciCoding/RubricMaker/projects) |
 | [FAQ](FAQ) | Frequently asked questions |
 
 ## Repository & live app
