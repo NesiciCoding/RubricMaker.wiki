@@ -21,7 +21,7 @@ No account is required to start. The app runs fully in the browser and stores da
 |---|---|
 | **Teachers** who just want to use the app | [Getting started](Getting-started) → [Features](Features) |
 | **Students** using the portal | [Student Portal](Student-Portal) |
-| **School IT / admins** setting it up | [Installation](Installation) → [Deployment](Deployment) → [Supabase Sync](Supabase-Sync) |
+| **School IT / admins** setting it up | [Installation](Installation) → [Deployment](Deployment) → [Supabase Sync](Supabase-Sync) → [HestiaCP Maintenance](HestiaCP-Maintenance) |
 | **Developers** contributing code | [Development Guide](Development-Guide) → [Architecture](Architecture) → [Contributing](Contributing) |
 | **Privacy officers** | [Data & Privacy](Data-and-Privacy) |
 
@@ -33,6 +33,7 @@ No account is required to start. The app runs fully in the browser and stores da
 | [Installation](Installation) | Prerequisites, install steps, and first run |
 | [Development Guide](Development-Guide) | Dev server, scripts, testing, and linting |
 | [Deployment](Deployment) | GitHub Pages, Docker, VPS/self-hosted, Vercel/Netlify |
+| [HestiaCP Maintenance](HestiaCP-Maintenance) | Updating a HestiaCP VPS install, ops scripts, backups, and recommended cron jobs |
 | [Features](Features) | Full feature reference for educators |
 | [Tests & Practice](Tests-and-Practice) | Test builder, question types, practice & placement modes, live monitor, question bank |
 | [Flashcards](Flashcards) | Anki-style decks, FSRS scheduling, learner insights |

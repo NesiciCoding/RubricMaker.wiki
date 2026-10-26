@@ -108,6 +108,7 @@ Step-by-step guides live in the repository's `docs/` folder:
 
 - [SELF_HOSTING_OPS.md](https://github.com/NesiciCoding/RubricMaker/blob/main/docs/SELF_HOSTING_OPS.md) — general self-hosting operations (backups via `scripts/backup.sh`, restore, cloud import/export)
 - [HESTIACP_SETUP.md](https://github.com/NesiciCoding/RubricMaker/blob/main/docs/HESTIACP_SETUP.md) — HestiaCP walkthrough
+- [HestiaCP: updates & maintenance](HestiaCP-Maintenance) — updating the app and database, the ops scripts, and the recommended cron jobs on a HestiaCP VPS
 - [VIRTUALMIN_SETUP.md](https://github.com/NesiciCoding/RubricMaker/blob/main/docs/VIRTUALMIN_SETUP.md) — Virtualmin walkthrough
 - [OBSERVABILITY_DASHBOARDS.md](https://github.com/NesiciCoding/RubricMaker/blob/main/docs/OBSERVABILITY_DASHBOARDS.md) — monitoring dashboards
 - [BRANCH_PROTECTION.md](https://github.com/NesiciCoding/RubricMaker/blob/main/docs/BRANCH_PROTECTION.md) — protecting the deployment branch
