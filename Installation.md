@@ -4,7 +4,7 @@
 
 | Tool | Minimum version | Notes |
 |---|---|---|
-| [Node.js](https://nodejs.org) | **20** | The CI pipeline currently uses Node 24; anything 20+ works locally |
+| [Node.js](https://nodejs.org) | **20.19** (22 LTS or newer recommended) | Vite 8 needs Node 20.19+ or 22.12+. CI uses Node 24 |
 | npm | **10** | Bundled with Node 20+ — no separate install needed |
 | Git | any | For cloning the repository |
 | A modern browser | — | Chrome, Edge, Firefox, or Safari |
@@ -84,18 +84,18 @@ All should complete without errors on a clean install. `npm run check` runs all 
 
 ### `npm install` fails with peer dependency errors
 
-Make sure you are on Node 20 or later:
+Make sure you are on Node 20.19 or later (22 LTS recommended):
 
 ```bash
-node --version   # should print v20.x.x or higher
+node --version   # should print v20.19.x, v22.12.x or higher
 ```
 
 If you have multiple Node versions installed, use [nvm](https://github.com/nvm-sh/nvm) or [fnm](https://github.com/Schniz/fnm) to switch:
 
 ```bash
-nvm use 20
+nvm use 22
 # or
-fnm use 20
+fnm use 22
 ```
 
 ### Port 5173 is already in use

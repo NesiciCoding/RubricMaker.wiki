@@ -55,7 +55,7 @@ Example: `feat/voice-grading-nl` or `fix/export-pdf-unicode`.
   - Type-check (`npm run typecheck`)
   - Lint (`npm run lint`) and format check (`npm run format:check`)
   - Unit tests with coverage (`npm run coverage`) — thresholds in `vite.config.ts` are enforced
-  - Playwright e2e for UI-affecting changes
+  - Playwright e2e (sharded across browsers), the Supabase-integration specs and the axe accessibility gate
 - If your change affects the UI, include a screenshot or short screen recording in the PR description.
 - If your change adds a user-facing string, add the translation key to **all five** locale files: `en.json`, `nl.json`, `fr.json`, `de.json`, `es.json` (CI enforces parity).
 - If your change ships a user-facing page or feature, keep the **docs triad** in sync: the in-app Docs page (`src/pages/DocsPage.tsx`), the README feature list, and the landing page feature cards.
@@ -64,12 +64,13 @@ Example: `feat/voice-grading-nl` or `fix/export-pdf-unicode`.
 
 ## Writing tests
 
-- Co-locate unit tests with their source file in a `__tests__/` subdirectory.
+- Put unit tests next to their source file (`foo.ts` → `foo.test.ts`) or in a `__tests__/` subdirectory.
 - Use `src/test-utils/renderWithProviders.tsx` for components that need React Context.
 - Test behaviour, not implementation. Check what the user sees and does, not internal state.
-- Mock only what you must (browser APIs, external services). Prefer testing against real implementations where possible.
+- Mock only what you must (external services, browser APIs jsdom lacks). Don't mock `localStorage` globally; tests use jsdom's implementation.
 - Add a Playwright e2e spec in `e2e/specs/` for meaningful user flows (see [Development Guide](Development-Guide)).
-- Flaky tests get **quarantined**, not deleted — see the quarantine tooling in the repo (`scripts/ci-quarantine-detect.py`, `quarantine-unit.json`).
+- Add every new route to `A11Y_ROUTES` (`e2e/fixtures/a11y.fixture.ts`) so the accessibility gate covers it.
+- Flaky tests get **quarantined**, not deleted — see *Flaky-test quarantine* in the [Development Guide](Development-Guide#flaky-test-quarantine).
 
 ---
 
@@ -80,6 +81,12 @@ Example: `feat/voice-grading-nl` or `fix/export-pdf-unicode`.
 - Keep components under ~300 lines. If a component grows beyond that, consider splitting out sub-components.
 - No CSS-in-JS library. Use inline `style` props referencing the existing global CSS custom properties (`--accent`, `--text`, `--bg-elevated`, etc.) so theming and dark/light mode keep working.
 - No comments explaining *what* the code does — only comments explaining *why* something non-obvious is done.
+- Shared domain types live in `src/types/index.ts`; don't redefine those shapes inline.
+- State stays in `AppContext` (no Redux/Zustand), and persistence goes through `src/store/storage.ts`, never `localStorage` directly.
+
+## Out of scope
+
+Rubric Maker deliberately has **no AI/LLM content generation**: no auto-grading, auto-feedback, or rubric generation from a prompt. Pull requests that add such features will not be merged. Rule-based features (e.g. the learning-path recommendations) are fine.
 
 ---
 
@@ -93,15 +100,14 @@ If you spot a missing or incorrect translation in any of the five locales, you c
 
 ## Reporting bugs
 
-Open an issue on GitHub with:
-1. A clear title describing the problem.
-2. Steps to reproduce.
-3. What you expected to happen.
-4. What actually happened (screenshots help).
-5. Browser and OS version.
+Open a new issue and pick the **Bug Report** form. It asks for steps to reproduce, what you expected, what actually happened (screenshots help), and your browser and OS.
+
+**Security vulnerabilities** must not go in a public issue: report them privately through [GitHub's advisory form](https://github.com/NesiciCoding/RubricMaker/security/advisories/new) (see `SECURITY.md`).
+
+Questions that aren't bugs belong in [Discussions](https://github.com/NesiciCoding/RubricMaker/discussions).
 
 ---
 
 ## Suggesting features
 
-Open an issue with the `enhancement` label. Describe the use case first (the *why*), then the proposed solution. Feature requests with a clear educator use case are more likely to be accepted.
+Open a new issue with the **Feature Request** form (it adds the `enhancement` label). Describe the use case first (the *why*), then the proposed solution. Feature requests with a clear educator use case are more likely to be accepted.
